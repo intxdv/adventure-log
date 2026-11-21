@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { useMotionEngine } from './hooks/useMotionEngine';
 import { Preloader } from './components/Preloader';
 import { TacticalNav } from './components/TacticalNav';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
@@ -45,9 +46,11 @@ export const App: React.FC = () => {
           <Hero isAppLoaded={isAppLoaded} />
           <About />
           <SelectedExpeditions />
-          <Suspense fallback={null}>
-            <HeroCompass3D isVisible={isAppLoaded} />
-          </Suspense>
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <HeroCompass3D isVisible={isAppLoaded} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
         <FieldArsenal />
       </main>
