@@ -30,6 +30,7 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
   const draftingPenDotRef = useRef<SVGCircleElement>(null);
 
   const [isLoaded, setIsLoaded] = useState(false);
+  const [hasWebGLError, setHasWebGLError] = useState(false);
   const triggerAssembleRef = useRef<(() => void) | null>(null);
   const toggleExplodedRef = useRef<(() => void) | null>(null);
 
@@ -86,12 +87,20 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     let xRest = computeRestX(camera.aspect);
     let yRest = computeRestY(camera.aspect);
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+    } catch (err) {
+      console.warn('[HeroCompass3D] WebGL context creation failed. Fallback graceful mode enabled.', err);
+      setHasWebGLError(true);
+      return;
+    }
+
     renderer.setSize(width, height);
     const isMobileViewport = width <= 768;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobileViewport ? 1.25 : 2));
@@ -99,12 +108,30 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     renderer.toneMapping = THREE.NoToneMapping;
 
     // Line-art Ink Outline Pass
-    const effect = new OutlineEffect(renderer, {
-      defaultThickness: 0.0036,
-      defaultColor: [0.06, 0.06, 0.06],
-      defaultAlpha: 1.0,
-      defaultKeepAlive: true,
-    });
+    let effect: OutlineEffect;
+    try {
+      effect = new OutlineEffect(renderer, {
+        defaultThickness: 0.0036,
+        defaultColor: [0.06, 0.06, 0.06],
+        defaultAlpha: 1.0,
+        defaultKeepAlive: true,
+      });
+    } catch (err) {
+      console.warn('[HeroCompass3D] OutlineEffect creation failed. Fallback graceful mode enabled.', err);
+      renderer.dispose();
+      setHasWebGLError(true);
+      return;
+    }
+
+    let animId: number = 0;
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      console.warn('[HeroCompass3D] WebGL context lost.');
+      if (animId) cancelAnimationFrame(animId);
+      setHasWebGLError(true);
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost, false);
 
     // 2. High-Contrast Crisp Studio Lighting (Technical Drawing Aesthetics)
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.6);
@@ -650,7 +677,6 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     };
 
     // 5. Render Loop with Drafting Circle, Exploded Assembly & Penetration Dynamics
-    let animId: number;
     let isIntersecting = true;
     const clock = new THREE.Clock();
 
@@ -981,6 +1007,7 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
       window.removeEventListener('deviceorientation', handleDeviceOrientation);
       window.removeEventListener('devicemotion', handleDeviceMotion);
       window.removeEventListener('touchstart', requestDevicePermission);
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
 
@@ -1012,6 +1039,10 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
       toggleExplodedRef.current?.();
     }
   };
+
+  if (hasWebGLError) {
+    return null;
+  }
 
   return (
     <div
