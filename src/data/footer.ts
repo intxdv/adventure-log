@@ -22,7 +22,7 @@ export const FOOTER_NAV_LINKS: FooterNavLink[] = [
 export const FOOTER_SOCIAL_LINKS: FooterSocialLink[] = [
   { label: 'GitHub', url: 'https://github.com/intxdv', icon: '/icons/github.svg', note: 'intxdv' },
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/syafiq-abiyyu-taqi/', icon: '/icons/linkedin.svg', note: 'Syafiq Abiyyu Taqi' },
-  { label: 'X', url: 'https://x.com/intxdv', icon: '/icons/x.svg', note: '@intxdv' },
+  { label: 'X', url: 'https://x.com/selvagant', icon: '/icons/x.svg', note: '@selvagant' },
   { label: 'Instagram', url: 'https://instagram.com/intxdv', icon: '/icons/instagram.svg', note: '@intxdv' },
   { label: 'Gmail', url: 'mailto:selvagant@gmail.com', icon: '/icons/gmail.svg', note: 'selvagant@gmail.com' },
 ];
