@@ -5,9 +5,9 @@ import { TacticalNav } from './components/TacticalNav';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { About } from './components/About';
-import { SelectedExpeditions } from './components/SelectedExpeditions';
-import { FieldArsenal } from './components/FieldArsenal';
+import { Profile } from './components/Profile';
+import { Works } from './components/Works';
+import { Skills } from './components/Skills';
 import { Footer } from './components/Footer';
 import TargetCursor from './TargetCursor';
 
@@ -44,15 +44,15 @@ export const App: React.FC = () => {
       <main id="main-content">
         <div id="hero-stage-wrapper" className="hero-stage-wrapper">
           <Hero isAppLoaded={isAppLoaded} />
-          <About />
-          <SelectedExpeditions />
+          <Profile />
+          <Works />
           <ErrorBoundary fallback={null}>
             <Suspense fallback={null}>
               <HeroCompass3D isVisible={isAppLoaded} />
             </Suspense>
           </ErrorBoundary>
         </div>
-        <FieldArsenal />
+        <Skills />
       </main>
       <Footer />
     </div>

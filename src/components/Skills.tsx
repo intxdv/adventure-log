@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
-import { initialArsenal } from '../data/arsenal';
+import { initialSkills } from '../data/skills';
 import AccordionGallery from './ui/AccordionGallery';
 import type { AccordionGalleryItem } from './ui/AccordionGallery';
-import './FieldArsenal.css';
+import './Skills.css';
 
 gsap.registerPlugin(ScrollToPlugin);
 
-export const FieldArsenal: React.FC = () => {
+export const Skills: React.FC = () => {
   const [activePillarIndex, setActivePillarIndex] = useState<number>(0);
 
-  // Map arsenal pillars directly with complete dossier specs
-  const galleryItems: AccordionGalleryItem[] = initialArsenal.map((pillar) => ({
+  // Map skills pillars directly with complete specs
+  const galleryItems: AccordionGalleryItem[] = initialSkills.map((pillar) => ({
     id: pillar.id,
     image: pillar.image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop',
     label: pillar.title,
@@ -26,7 +26,7 @@ export const FieldArsenal: React.FC = () => {
   }));
 
   return (
-    <section id="arsenal" className="arsenal-section hairline-b" aria-labelledby="arsenal-heading">
+    <section id="skills" className="arsenal-section hairline-b" aria-labelledby="arsenal-heading">
       <div className="arsenal-container">
 
         {/* Section Header: Horizontal Tri-Column Alignment (Badge, Title, Telemetry) */}
@@ -50,7 +50,7 @@ export const FieldArsenal: React.FC = () => {
             {/* Right Column: Inventory Telemetry */}
             <div className="arsenal-header-right font-mono">
               <span className="arsenal-telemetry-meta">
-                CORE FOCUS: 03 PILLARS // {initialArsenal.reduce((acc, p) => acc + p.skills.length, 0)} SPECS
+                CORE FOCUS: 03 PILLARS // {initialSkills.reduce((acc, p) => acc + p.skills.length, 0)} SPECS
               </span>
             </div>
           </div>
@@ -59,7 +59,7 @@ export const FieldArsenal: React.FC = () => {
         {/* Tactical Pillar Selector Navigation Bar (Centered) */}
         <div className="arsenal-control-bar font-mono" role="toolbar" aria-label="Capabilities Pillar Navigation">
           <div className="arsenal-nav-tabs">
-            {initialArsenal.map((pillar, idx) => {
+            {initialSkills.map((pillar, idx) => {
               const shortLabel = pillar.code;
               const isActive = activePillarIndex === idx;
 
@@ -104,4 +104,4 @@ export const FieldArsenal: React.FC = () => {
   );
 };
 
-export default FieldArsenal;
+export default Skills;

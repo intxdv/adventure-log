@@ -1,6 +1,6 @@
 import type { ArsenalPillar } from '../types';
 
-export const initialArsenal: ArsenalPillar[] = [
+export const initialSkills: ArsenalPillar[] = [
   {
     id: 'fullstack-mobile',
     pillarIndex: '01',

@@ -229,9 +229,9 @@ export const Hero: React.FC<HeroProps> = ({ isAppLoaded = true }) => {
       return;
     }
 
-    const aboutSection = document.getElementById('about');
-    if (aboutSection) {
-      aboutSection.scrollIntoView({ behavior: 'smooth' });
+    const profileSection = document.getElementById('profile');
+    if (profileSection) {
+      profileSection.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -302,7 +302,7 @@ export const Hero: React.FC<HeroProps> = ({ isAppLoaded = true }) => {
           {/* Center Tactical Motto / Datum (Interactive link to Field Log / Bio) */}
           <div className="hero-top-datum font-mono">
             <a
-              href="#about"
+              href="#profile"
               onClick={handleNavigateToBio}
               className="hero-top-motto font-serif hero-top-motto-link"
               aria-label="Navigate to Field Log / Bio"
