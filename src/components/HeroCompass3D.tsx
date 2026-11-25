@@ -422,9 +422,12 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     let currentWarp = 0;
 
     const handleWarp = (e: Event) => {
-      const customEvent = e as CustomEvent<{ progress: number }>;
+      const customEvent = e as CustomEvent<{ progress: number; immediate?: boolean }>;
       if (typeof customEvent.detail?.progress === 'number') {
         targetWarp = customEvent.detail.progress;
+        if (customEvent.detail.immediate) {
+          currentWarp = targetWarp;
+        }
 
         // Auto-close on scroll: if in exploded mode and user scrolls, immediately snap close
         if (isManualExploded && targetWarp > 0.005) {
@@ -443,6 +446,8 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     };
 
     window.addEventListener('adventure:compass-warp', handleWarp);
+    // Sync initial warp state if HeroCompass3D mounted after ScrollTrigger already settled
+    window.dispatchEvent(new CustomEvent('adventure:compass-sync-request'));
 
     // Close on scroll interaction (wheel/touch)
     const handleScrollClose = () => {

@@ -11,6 +11,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
     const rafId = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         ScrollTrigger.refresh();
+        ScrollTrigger.update();
       });
     });
     return () => cancelAnimationFrame(rafId);
@@ -20,6 +21,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let footerMouseMoveHandler: ((e: MouseEvent) => void) | null = null;
     let footerOrientationHandler: ((e: DeviceOrientationEvent) => void) | null = null;
+    let compassSyncHandler: (() => void) | null = null;
 
     // Re-calibrate ScrollTrigger when tab wakes up from sleep or session restore (Gecko/Zen Browser Tab Unload)
     const handleVisibilityChange = () => {
@@ -38,8 +40,16 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       }
     };
 
+    const handlePreloaderReset = () => {
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        ScrollTrigger.update();
+      });
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('adventure:preloader-reset', handlePreloaderReset);
 
     const ctx = gsap.context(() => {
       // 0. Accessible Fallback for Reduced Motion
@@ -58,18 +68,26 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       if (stageWrapper && aboutSection) {
         let currentExpIndex = -1;
 
+        const dispatchCompassWarp = (progress: number, immediate = false) => {
+          const compassWarp = Math.min(1.0, Math.max(0.0, progress / 0.11));
+          window.dispatchEvent(
+            new CustomEvent('adventure:compass-warp', { detail: { progress: compassWarp, immediate } })
+          );
+        };
+
         const portalTimeline = gsap.timeline({
           scrollTrigger: {
             trigger: stageWrapper,
             start: 'top top',
             end: 'bottom bottom',
             scrub: 0.6,
+            onRefresh: (self) => {
+              self.animation?.progress(self.progress);
+              dispatchCompassWarp(self.progress, true);
+            },
             onUpdate: (self) => {
               // Coordinate 3D Compass Warp (Hero -> Black Void transition: 0.00 -> 0.11)
-              const compassWarp = Math.min(1.0, Math.max(0.0, self.progress / 0.11));
-              window.dispatchEvent(
-                new CustomEvent('adventure:compass-warp', { detail: { progress: compassWarp } })
-              );
+              dispatchCompassWarp(self.progress);
 
               // Coordinate Notch Dock appearance
               if (notchHeader) {
@@ -129,6 +147,13 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           },
         });
 
+        compassSyncHandler = () => {
+          if (portalTimeline.scrollTrigger) {
+            dispatchCompassWarp(portalTimeline.scrollTrigger.progress, true);
+          }
+        };
+        window.addEventListener('adventure:compass-sync-request', compassSyncHandler);
+
         // 1a. Reset display and ensure bio container is 100% hidden initially
         portalTimeline.set('#profile', { display: 'flex', opacity: 0 }, 0);
         portalTimeline.set('.about-container', { opacity: 0 }, 0);
@@ -136,12 +161,14 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('#expeditions-swiss-container', { opacity: 0, pointerEvents: 'none' }, 0);
 
         // Konten kiri Hero (judul & bio) meredup lembut di awal scroll
-        portalTimeline.to(
+        portalTimeline.fromTo(
           '.hero-left-col, .hero-top-bar',
+          { opacity: 1 },
           {
             opacity: 0,
             duration: 0.28,
             ease: 'power1.out',
+            immediateRender: false,
           },
           0.04
         );
@@ -594,6 +621,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       ctx.revert();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('adventure:preloader-reset', handlePreloaderReset);
+      if (compassSyncHandler) {
+        window.removeEventListener('adventure:compass-sync-request', compassSyncHandler);
+      }
       if (footerMouseMoveHandler) {
         window.removeEventListener('mousemove', footerMouseMoveHandler);
       }

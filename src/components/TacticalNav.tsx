@@ -13,7 +13,7 @@ const DEFAULT_SECTIONS: NavSection[] = [
   { id: 'profile', index: '01', label: 'PROFILE', alt: '01' },
   { id: 'works', index: '02', label: 'WORKS', alt: '02' },
   { id: 'skills', index: '03', label: 'SKILLS', alt: '03' },
-  { id: 'logbook', index: '04', label: 'LOGBOOK', alt: '04' },
+  { id: 'logbook', index: '04', label: 'VISITOR LOG', alt: '04' },
   { id: 'footer', index: '05', label: 'CONTACT', alt: '05' },
 ];
 
@@ -22,7 +22,7 @@ const MOBILE_LABELS: Record<string, string> = {
   profile: 'PROFILE',
   works: 'WORKS',
   skills: 'SKILLS',
-  logbook: 'LOGBOOK',
+  logbook: 'VISITOR LOG',
   footer: 'CONTACT',
 };
 

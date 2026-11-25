@@ -6,12 +6,31 @@ interface PreloaderProps {
   onComplete?: () => void;
 }
 
+const PRELOADER_SEEN_KEY = 'adventure-log:preloader-seen';
+
+const hasSeenPreloaderInSession = (): boolean => {
+  try {
+    return window.sessionStorage.getItem(PRELOADER_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const markPreloaderSeenInSession = (): void => {
+  try {
+    window.sessionStorage.setItem(PRELOADER_SEEN_KEY, '1');
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+};
+
 export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const { isReady, progress: targetAssetProgress } = useAssetReadiness();
   const [displayedProgress, setDisplayedProgress] = useState(0);
   const [isRevealing, setIsRevealing] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
+  const isRepeatVisitRef = useRef(hasSeenPreloaderInSession());
   const hasTriggeredRevealRef = useRef(false);
   const currentProgressRef = useRef(0);
   const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,18 +66,27 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     hasTriggeredRevealRef.current = true;
 
     setDisplayedProgress(100);
+    markPreloaderSeenInSession();
 
-    // Zen pacing: hold 100% for 350ms before smooth curtain lift
+    // Release body overflow & reset scroll behind the still-opaque curtain during the hold window
+    document.body.style.overflow = '';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
+
+    const holdDuration = isRepeatVisitRef.current ? 200 : 350;
+
+    // Zen pacing: hold 100% briefly before smooth curtain lift
     pauseTimerRef.current = setTimeout(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
       setIsRevealing(true);
       // Smooth curtain fade transition (750ms)
       dismissTimerRef.current = setTimeout(() => {
-        document.body.style.overflow = '';
         setIsDismissed(true);
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
         onComplete?.();
       }, 750);
-    }, 350);
+    }, holdDuration);
   }, [onComplete]);
 
   // Smoothly interpolate displayed progress across a measured ~2.0s curve, bound to true asset readiness
@@ -67,7 +95,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
     let animationFrameId: number;
     let startTime: number | null = null;
-    const minDuration = 2000; // 2.0s calm, dignified loading curve
+    const minDuration = isRepeatVisitRef.current ? 1000 : 2000; // Shorter 1s curve on repeat visits in same tab session
 
     const updateProgress = (timestamp: number) => {
       if (hasTriggeredRevealRef.current) return;

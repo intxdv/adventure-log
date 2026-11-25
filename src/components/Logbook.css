@@ -6,8 +6,7 @@
   position: relative;
   z-index: 10;
   background-color: var(--color-canvas);
-  padding: var(--space-4xl) 0;
-  border-top: 1px solid var(--hairline-base);
+  padding: var(--space-4xl) 0 clamp(14rem, 26vh, 22rem);
 }
 
 .logbook-container {
@@ -299,8 +298,6 @@
   justify-content: center;
   gap: 16px;
   padding: 56px 24px;
-  border: 1px dashed var(--hairline-strong);
-  border-radius: 2px;
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   color: var(--color-ink-muted);
@@ -359,7 +356,7 @@
 /* Mobile Adjustments */
 @media (max-width: 768px) {
   .logbook-section {
-    padding: var(--space-3xl) 0;
+    padding: var(--space-3xl) 0 clamp(8rem, 16vh, 12rem);
   }
 
   .logbook-header {
