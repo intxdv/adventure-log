@@ -129,7 +129,17 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
         return;
       }
 
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
       const tl = gsap.timeline({ onComplete: resolve });
+
+      if (prefersReducedMotion) {
+        tl.fromTo(packet, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: 'power1.out' });
+        return;
+      }
+
       tl.fromTo(
         packet,
         { y: -30, scaleY: 1, rotateX: 0, opacity: 1 },

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { fetchApprovedMemos, formatRelativeTime } from '../lib/firebase';
 import type { LogbookMemo } from '../types';
 import { MemoStudioModal } from './MemoStudioModal';
@@ -13,6 +13,8 @@ export const Logbook: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isStudioOpen, setIsStudioOpen] = useState<boolean>(false);
+  const [isWallRevealed, setIsWallRevealed] = useState<boolean>(false);
+  const wallRef = useRef<HTMLDivElement>(null);
 
   const loadMemos = useCallback(async () => {
     setIsLoading(true);
@@ -30,6 +32,28 @@ export const Logbook: React.FC = () => {
   useEffect(() => {
     loadMemos();
   }, [loadMemos]);
+
+  useEffect(() => {
+    if (isLoading || memos.length === 0 || isWallRevealed) return;
+    const wallEl = wallRef.current;
+    if (!wallEl || typeof IntersectionObserver === 'undefined') {
+      setIsWallRevealed(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsWallRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(wallEl);
+    return () => observer.disconnect();
+  }, [isLoading, memos.length, isWallRevealed]);
 
   return (
     <section id="logbook" className="logbook-section" aria-labelledby="logbook-heading">
@@ -76,19 +100,30 @@ export const Logbook: React.FC = () => {
             <span>THE WALL IS EMPTY. BE THE FIRST TO DROP A MEMO.</span>
           </div>
         ) : (
-          <div className="scrapbook-wall" role="list" aria-label="Pinned visitor memos">
+          <div
+            ref={wallRef}
+            className={`scrapbook-wall ${isWallRevealed ? 'is-revealed' : ''}`}
+            role="list"
+            aria-label="Pinned visitor memos"
+          >
             {memos.map((memo, index) => {
               const paperClass = PAPER_VARIANTS[index % PAPER_VARIANTS.length];
               const tilt = TILT_ANGLES[index % TILT_ANGLES.length];
               const tapeClass = TAPE_POSITIONS[index % TAPE_POSITIONS.length];
               const logNumber = String(memos.length - index).padStart(3, '0');
+              const staggerDelay = `${Math.min(index, 8) * 45}ms`;
 
               return (
                 <article
                   key={memo.id}
                   role="listitem"
                   className={`scrapbook-slip ${paperClass} ${tapeClass} ${memo.is_pinned ? 'is-pinned' : ''}`}
-                  style={{ '--slip-tilt': `${tilt}deg` } as React.CSSProperties}
+                  style={
+                    {
+                      '--slip-tilt': `${tilt}deg`,
+                      '--slip-delay': staggerDelay,
+                    } as React.CSSProperties
+                  }
                 >
                   {/* Masking Tape Elements */}
                   <span className="masking-tape masking-tape-a" aria-hidden="true" />

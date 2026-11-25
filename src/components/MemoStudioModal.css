@@ -12,6 +12,14 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
+  opacity: 1;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+  .memo-studio-backdrop {
+    opacity: 0;
+  }
 }
 
 .memo-studio-shell {
@@ -28,6 +36,39 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@starting-style {
+  .memo-studio-shell {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+}
+
+@keyframes memoStageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes memoBadgePop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* Topbar */
@@ -178,8 +219,13 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-out-quad),
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
     background-color var(--duration-fast) var(--ease-out-quad);
+}
+
+.memo-primary-btn:active:not(:disabled),
+.memo-secondary-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .memo-primary-btn {
@@ -188,10 +234,12 @@
   border: 1px solid var(--color-ink);
 }
 
-.memo-primary-btn:hover:not(:disabled) {
-  background-color: var(--color-olive);
-  border-color: var(--color-olive);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .memo-primary-btn:hover:not(:disabled) {
+    background-color: var(--color-olive);
+    border-color: var(--color-olive);
+    transform: translateY(-2px);
+  }
 }
 
 .memo-primary-btn:disabled {
@@ -206,6 +254,12 @@
 }
 
 /* Stage 2: Typewriter & Letter Paper */
+.memo-identity-card,
+.memo-writing-stage,
+.memo-result-card {
+  animation: memoStageEnter 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
 .memo-writing-stage {
   position: relative;
   display: flex;
@@ -316,12 +370,18 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out-quad),
-    transform var(--duration-fast) var(--ease-out-quad);
+    transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.memo-send-btn:hover:not(:disabled) {
-  background-color: var(--color-ink);
-  transform: translateY(-1px);
+.memo-send-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .memo-send-btn:hover:not(:disabled) {
+    background-color: var(--color-ink);
+    transform: translateY(-1px);
+  }
 }
 
 .memo-send-btn:disabled {
@@ -534,5 +594,28 @@
   .memo-send-btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+.memo-result-badge.is-success {
+  animation: memoBadgePop 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memo-studio-backdrop,
+  .memo-studio-shell,
+  .memo-letter-paper,
+  .memo-primary-btn,
+  .memo-secondary-btn,
+  .memo-send-btn {
+    transition: opacity 150ms ease;
+    transform: none !important;
+  }
+
+  .memo-identity-card,
+  .memo-writing-stage,
+  .memo-result-card,
+  .memo-result-badge.is-success {
+    animation: none;
   }
 }

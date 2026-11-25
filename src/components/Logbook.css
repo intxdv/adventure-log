@@ -103,15 +103,25 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-out-quad),
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
     background-color var(--duration-fast) var(--ease-out-quad),
     border-color var(--duration-fast) var(--ease-out-quad);
 }
 
-.logbook-cta-btn:hover {
-  background-color: var(--color-olive);
-  border-color: var(--color-olive);
-  transform: translateY(-2px);
+.logbook-cta-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .logbook-cta-btn:hover {
+    background-color: var(--color-olive);
+    border-color: var(--color-olive);
+    transform: translateY(-2px);
+  }
+
+  .logbook-cta-btn:hover .logbook-cta-arrow {
+    transform: translate(2px, -2px);
+  }
 }
 
 .logbook-cta-btn:focus-visible {
@@ -121,10 +131,6 @@
 
 .logbook-cta-arrow {
   transition: transform var(--duration-fast) var(--ease-out-quad);
-}
-
-.logbook-cta-btn:hover .logbook-cta-arrow {
-  transform: translate(2px, -2px);
 }
 
 /* Scrapbook Wall Grid */
@@ -146,16 +152,38 @@
   border-radius: 2px;
   border: 1px solid var(--hairline-strong);
   box-shadow: 0 8px 24px rgba(24, 26, 24, 0.06), 0 1px 3px rgba(24, 26, 24, 0.04);
-  transform: rotate(var(--slip-tilt, 0deg));
-  transition: transform var(--duration-normal) var(--ease-out-expo),
+  opacity: 0;
+  transform: translateY(14px) rotate(var(--slip-tilt, 0deg));
+  transition: opacity 340ms cubic-bezier(0.23, 1, 0.32, 1) var(--slip-delay, 0ms),
+    transform 340ms cubic-bezier(0.23, 1, 0.32, 1) var(--slip-delay, 0ms),
     box-shadow var(--duration-normal) var(--ease-out-expo);
-  will-change: transform;
 }
 
-.scrapbook-slip:hover {
-  transform: rotate(0deg) translateY(-6px);
-  box-shadow: 0 18px 36px rgba(24, 26, 24, 0.1), 0 4px 10px rgba(24, 26, 24, 0.05);
-  z-index: 2;
+.scrapbook-wall.is-revealed .scrapbook-slip {
+  opacity: 1;
+  transform: translateY(0) rotate(var(--slip-tilt, 0deg));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scrapbook-wall.is-revealed .scrapbook-slip:hover {
+    transform: rotate(0deg) translateY(-6px);
+    box-shadow: 0 18px 36px rgba(24, 26, 24, 0.1), 0 4px 10px rgba(24, 26, 24, 0.05);
+    transition-delay: 0ms;
+    z-index: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrapbook-slip {
+    opacity: 1;
+    transform: rotate(var(--slip-tilt, 0deg));
+    transition: opacity 150ms ease;
+  }
+
+  .logbook-cta-btn,
+  .logbook-cta-arrow {
+    transition: none;
+  }
 }
 
 .scrapbook-slip.paper-ivory {
