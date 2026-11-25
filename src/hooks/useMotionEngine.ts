@@ -161,12 +161,14 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('#expeditions-swiss-container', { opacity: 0, pointerEvents: 'none' }, 0);
 
         // Konten kiri Hero (judul & bio) meredup lembut di awal scroll
-        portalTimeline.to(
+        portalTimeline.fromTo(
           '.hero-left-col, .hero-top-bar',
+          { opacity: 1 },
           {
             opacity: 0,
             duration: 0.28,
             ease: 'power1.out',
+            immediateRender: false,
           },
           0.04
         );

@@ -34,7 +34,7 @@
   width: 100%;
   position: relative;
   border-bottom: 1.5px solid var(--color-ink);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition: transform 0.5s ease;
   z-index: 20;
   pointer-events: auto;
 }
