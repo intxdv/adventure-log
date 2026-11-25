@@ -40,8 +40,16 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       }
     };
 
+    const handlePreloaderReset = () => {
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        ScrollTrigger.update();
+      });
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('adventure:preloader-reset', handlePreloaderReset);
 
     const ctx = gsap.context(() => {
       // 0. Accessible Fallback for Reduced Motion
@@ -611,6 +619,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       ctx.revert();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('adventure:preloader-reset', handlePreloaderReset);
       if (compassSyncHandler) {
         window.removeEventListener('adventure:compass-sync-request', compassSyncHandler);
       }
