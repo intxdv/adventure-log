@@ -8,6 +8,7 @@ import './Works.css';
 
 // 4 Top Featured Works matching Robert Aperios editorial showcase
 const FEATURED_EXPEDITIONS = initialWorks.filter((exp) => exp.featured).slice(0, 4);
+const TOTAL_WORKS_COUNT = String(initialWorks.length).padStart(2, '0');
 
 const CAROUSEL_ITEMS = FEATURED_EXPEDITIONS.map((exp) => ({
   image: exp.image || '',
@@ -269,9 +270,9 @@ export const Works: React.FC = () => {
                   type="button"
                   className="swiss-all-projects-btn font-mono"
                   onClick={() => setIsRepoModalOpen(true)}
-                  title="Explore complete repository archive of all 07 projects"
+                  title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
                 >
-                  <span>ALL PROJECTS [07]</span>
+                  <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
                   <span className="btn-arrow" aria-hidden="true">↗</span>
                 </button>
               </div>
@@ -617,7 +618,7 @@ const CompleteArchiveModal: React.FC<CompleteArchiveModalProps> = ({
       <div className="dossier-modal-container archive-modal-wide hairline-box">
         <div className="dossier-modal-top font-mono">
           <div className="dossier-modal-header-meta">
-            <span className="dossier-index-badge">ARCHIVE // 07 ENTRIES</span>
+            <span className="dossier-index-badge">ARCHIVE // {TOTAL_WORKS_COUNT} ENTRIES</span>
             <span className="dossier-meta-sep">//</span>
             <span className="dossier-meta-tag">COMPLETE EXPEDITION REPOSITORY</span>
           </div>

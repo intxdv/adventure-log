@@ -516,7 +516,7 @@
   justify-content: center;
   position: relative;
   min-height: 44px;
-  min-width: 32px;
+  min-width: 44px;
 }
 
 .swiss-step-btn::before {
@@ -537,12 +537,13 @@
   transform: scaleX(0.45);
   transform-origin: left center;
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.32s ease;
-  will-change: transform;
 }
 
-.swiss-step-btn:hover .swiss-step-dash {
-  background: rgba(74, 88, 68, 0.6);
-  transform: scaleX(0.65);
+@media (hover: hover) and (pointer: fine) {
+  .swiss-step-btn:hover .swiss-step-dash {
+    background: rgba(74, 88, 68, 0.6);
+    transform: scaleX(0.65);
+  }
 }
 
 .swiss-step-btn.is-active .swiss-step-dash {
@@ -561,6 +562,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -572,8 +574,10 @@
   pointer-events: auto;
 }
 
-.swiss-source-link:hover {
-  opacity: 0.7;
+@media (hover: hover) and (pointer: fine) {
+  .swiss-source-link:hover {
+    opacity: 0.7;
+  }
 }
 
 /* Grand Archive CTA - Placed strictly on the final project (04) */
@@ -633,10 +637,6 @@
 .swiss-archive-highlight-btn .cta-arrow {
   transition: transform 0.2s ease;
   font-size: 0.82rem;
-}
-
-.swiss-archive-highlight-btn:hover .cta-arrow {
-  transform: translate(3px, -3px);
 }
 
 .swiss-archive-highlight-btn.inline-compact {
@@ -730,6 +730,7 @@
   background: transparent;
   border: 1px solid var(--hairline-base);
   padding: 5px 12px;
+  min-height: 44px;
   border-radius: 2px;
   cursor: pointer;
   font-size: 0.7rem;
@@ -739,13 +740,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.dossier-close-btn:hover {
-  background-color: var(--color-ink);
-  color: var(--color-canvas);
-  border-color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .dossier-close-btn:hover {
+    background-color: var(--color-ink);
+    color: var(--color-canvas);
+    border-color: var(--color-ink);
+  }
 }
 
 .dossier-modal-body {
@@ -967,17 +974,19 @@
   color: var(--color-canvas);
 }
 
-.dossier-action-btn.primary:hover {
-  background-color: var(--color-olive);
-}
-
 .dossier-action-btn.secondary {
   border: 1px solid var(--hairline-base);
   color: var(--color-ink);
 }
 
-.dossier-action-btn.secondary:hover {
-  background-color: #FFFFFF;
+@media (hover: hover) and (pointer: fine) {
+  .dossier-action-btn.primary:hover {
+    background-color: var(--color-olive);
+  }
+
+  .dossier-action-btn.secondary:hover {
+    background-color: #FFFFFF;
+  }
 }
 
 /* Archive rows */
@@ -1033,19 +1042,11 @@
   transition: transform 0.2s ease;
 }
 
-.archive-row-card:hover .archive-row-idx {
-  transform: translateX(2px);
-}
-
 .archive-row-title {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--color-ink);
   transition: color 0.2s ease;
-}
-
-.archive-row-card:hover .archive-row-title {
-  color: var(--color-olive);
 }
 
 .archive-row-cat {
@@ -1071,11 +1072,21 @@
     transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.archive-row-card:hover .archive-row-btn {
-  background: var(--color-ink);
-  color: #FFFFFF;
-  border-color: var(--color-ink);
-  transform: translateX(2px);
+@media (hover: hover) and (pointer: fine) {
+  .archive-row-card:hover .archive-row-idx {
+    transform: translateX(2px);
+  }
+
+  .archive-row-card:hover .archive-row-title {
+    color: var(--color-olive);
+  }
+
+  .archive-row-card:hover .archive-row-btn {
+    background: var(--color-ink);
+    color: #FFFFFF;
+    border-color: var(--color-ink);
+    transform: translateX(2px);
+  }
 }
 
 /* Animations */
@@ -1357,6 +1368,7 @@
 
   .archive-row-card {
     padding: 8px 10px;
+    min-height: 44px;
   }
 
   .archive-row-left {
@@ -1397,5 +1409,30 @@
 
   .swiss-editorial-summary {
     font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swiss-counter-track,
+  .swiss-dossier-btn,
+  .swiss-dossier-btn .btn-arrow,
+  .swiss-all-projects-btn,
+  .swiss-all-projects-btn .btn-arrow,
+  .swiss-step-dash,
+  .swiss-source-link,
+  .swiss-archive-highlight-btn,
+  .swiss-archive-highlight-btn .cta-arrow,
+  .dossier-close-btn,
+  .dossier-action-btn,
+  .archive-row-card,
+  .archive-row-idx,
+  .archive-row-title,
+  .archive-row-btn {
+    transition: none;
+  }
+
+  .dossier-modal-backdrop,
+  .dossier-modal-container {
+    animation: none;
   }
 }
