@@ -11,6 +11,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
     const rafId = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         ScrollTrigger.refresh();
+        ScrollTrigger.update();
       });
     });
     return () => cancelAnimationFrame(rafId);
@@ -73,6 +74,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             end: 'bottom bottom',
             scrub: 0.6,
             onRefresh: (self) => {
+              self.animation?.progress(self.progress);
               dispatchCompassWarp(self.progress, true);
             },
             onUpdate: (self) => {
