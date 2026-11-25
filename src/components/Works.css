@@ -281,6 +281,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   border-bottom: 1px solid rgba(18, 21, 18, 0.15);
   padding-bottom: 6px;
   margin-bottom: 1px;
@@ -291,12 +293,14 @@
   font-weight: 700;
   color: var(--color-olive);
   letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
 .swiss-box-idx {
   font-size: 0.6rem;
   color: rgba(18, 21, 18, 0.5);
   letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 .swiss-editorial-summary {
@@ -1049,17 +1053,17 @@
 }
 
 /* Responsive Media Queries */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .swiss-grid {
-    grid-template-columns: minmax(280px, 1.15fr) minmax(440px, 2fr);
+    grid-template-columns: minmax(320px, 1.15fr) minmax(420px, 1.85fr);
   }
 
   .swiss-depth-carousel-wrapper {
-    max-width: 680px;
+    max-width: 640px;
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 900px) {
   .swiss-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
