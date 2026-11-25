@@ -73,7 +73,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
 
-    const holdDuration = isRepeatVisitRef.current ? 150 : 350;
+    const holdDuration = isRepeatVisitRef.current ? 200 : 350;
 
     // Zen pacing: hold 100% briefly before smooth curtain lift
     pauseTimerRef.current = setTimeout(() => {
@@ -95,7 +95,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
     let animationFrameId: number;
     let startTime: number | null = null;
-    const minDuration = isRepeatVisitRef.current ? 500 : 2000; // Shorter curve on repeat visits in same tab session
+    const minDuration = isRepeatVisitRef.current ? 1000 : 2000; // Shorter 1s curve on repeat visits in same tab session
 
     const updateProgress = (timestamp: number) => {
       if (hasTriggeredRevealRef.current) return;
