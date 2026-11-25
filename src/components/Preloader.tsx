@@ -6,12 +6,31 @@ interface PreloaderProps {
   onComplete?: () => void;
 }
 
+const PRELOADER_SEEN_KEY = 'adventure-log:preloader-seen';
+
+const hasSeenPreloaderInSession = (): boolean => {
+  try {
+    return window.sessionStorage.getItem(PRELOADER_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const markPreloaderSeenInSession = (): void => {
+  try {
+    window.sessionStorage.setItem(PRELOADER_SEEN_KEY, '1');
+  } catch {
+    // Ignore storage access errors in restricted browsing modes
+  }
+};
+
 export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const { isReady, progress: targetAssetProgress } = useAssetReadiness();
   const [displayedProgress, setDisplayedProgress] = useState(0);
   const [isRevealing, setIsRevealing] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
+  const isRepeatVisitRef = useRef(hasSeenPreloaderInSession());
   const hasTriggeredRevealRef = useRef(false);
   const currentProgressRef = useRef(0);
   const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,13 +66,16 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     hasTriggeredRevealRef.current = true;
 
     setDisplayedProgress(100);
+    markPreloaderSeenInSession();
 
-    // Release body overflow & reset scroll behind the still-opaque curtain during the 350ms hold
+    // Release body overflow & reset scroll behind the still-opaque curtain during the hold window
     document.body.style.overflow = '';
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
 
-    // Zen pacing: hold 100% for 350ms before smooth curtain lift
+    const holdDuration = isRepeatVisitRef.current ? 150 : 350;
+
+    // Zen pacing: hold 100% briefly before smooth curtain lift
     pauseTimerRef.current = setTimeout(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
       window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
@@ -64,7 +86,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
         onComplete?.();
       }, 750);
-    }, 350);
+    }, holdDuration);
   }, [onComplete]);
 
   // Smoothly interpolate displayed progress across a measured ~2.0s curve, bound to true asset readiness
@@ -73,7 +95,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
     let animationFrameId: number;
     let startTime: number | null = null;
-    const minDuration = 2000; // 2.0s calm, dignified loading curve
+    const minDuration = isRepeatVisitRef.current ? 500 : 2000; // Shorter curve on repeat visits in same tab session
 
     const updateProgress = (timestamp: number) => {
       if (hasTriggeredRevealRef.current) return;
