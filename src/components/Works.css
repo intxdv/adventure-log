@@ -92,6 +92,7 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: clamp(0.4rem, 1vh, 0.8rem);
+  padding-right: clamp(0rem, 4vw, 3.75rem);
   margin-top: 0;
 }
 
@@ -178,6 +179,10 @@
 .swiss-stage-summary-row .swiss-editorial-summary {
   max-width: 58ch;
   flex: 1 1 280px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Zone 3: 4-Item Hairline Expedition Selector Rail */
@@ -607,9 +612,9 @@
 
 .swiss-depth-carousel-wrapper {
   width: 100%;
-  max-width: 860px;
+  max-width: 780px;
   flex: 1;
-  min-height: clamp(340px, 48vh, 460px);
+  min-height: clamp(220px, 34vh, 360px);
   position: relative;
   display: flex;
   align-items: center;
