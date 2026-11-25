@@ -66,7 +66,7 @@ const PortfolioExperience: React.FC = () => {
 };
 
 export const App: React.FC = () => {
-  const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+  const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/wanderer');
 
   if (isAdminRoute) {
     return (
