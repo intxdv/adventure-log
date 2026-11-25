@@ -131,10 +131,10 @@
   text-transform: uppercase;
 }
 
-/* 2. Two-Column Swiss Layout Grid */
+/* 2. Three-Zone Swiss Combination Dial Layout Grid */
 .swiss-grid {
   display: grid;
-  grid-template-columns: minmax(310px, 1.2fr) minmax(500px, 2.8fr);
+  grid-template-columns: minmax(210px, 0.72fr) minmax(420px, 1.58fr) minmax(230px, 0.8fr);
   border-top: 1px solid rgba(18, 21, 18, 0.2);
   border-bottom: 1px solid rgba(18, 21, 18, 0.2);
   flex: 1;
@@ -142,6 +142,151 @@
   margin: clamp(0.5rem, 1.2vh, 1rem) 0;
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Zone 1: Combination Dial Column */
+.swiss-col-dial {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-right: 1px solid rgba(18, 21, 18, 0.2);
+  min-width: 0;
+  overflow: visible;
+  position: relative;
+}
+
+/* Zone 2 Top Meta & Summary Row */
+.swiss-stage-top-meta {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.swiss-stage-summary-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.swiss-stage-summary-row .swiss-editorial-summary {
+  max-width: 58ch;
+  flex: 1 1 280px;
+}
+
+/* Zone 3: 4-Item Hairline Expedition Selector Rail */
+.swiss-col-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(0.8rem, 1.4vw, 1.3rem);
+  border-left: 1px solid rgba(18, 21, 18, 0.2);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.swiss-rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-olive, #4A5844);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(18, 21, 18, 0.14);
+}
+
+.swiss-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.swiss-rail-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 10px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid rgba(18, 21, 18, 0.14);
+  border-left: 3px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.swiss-rail-item.is-active {
+  background: #FFFFFF;
+  border-color: rgba(18, 21, 18, 0.28);
+  border-left-color: var(--color-olive, #4A5844);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .swiss-rail-item:not(.is-active):hover {
+    background: rgba(255, 255, 255, 0.6);
+    border-color: rgba(18, 21, 18, 0.28);
+  }
+}
+
+.swiss-rail-item:active {
+  transform: scale(0.985);
+}
+
+.swiss-rail-thumb {
+  width: 56px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: #141714;
+  border: 1px solid rgba(18, 21, 18, 0.14);
+}
+
+.swiss-rail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.swiss-rail-idx {
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  color: var(--color-olive, #4A5844);
+  font-weight: 700;
+}
+
+.swiss-rail-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #121512;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swiss-rail-cat {
+  font-size: 0.56rem;
+  color: rgba(18, 21, 18, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ==========================================================================
@@ -1105,7 +1250,11 @@
 /* Responsive Media Queries */
 @media (max-width: 1080px) {
   .swiss-grid {
-    grid-template-columns: minmax(320px, 1.15fr) minmax(420px, 1.85fr);
+    grid-template-columns: minmax(200px, 0.72fr) 1fr;
+  }
+
+  .swiss-col-rail {
+    display: none;
   }
 
   .swiss-depth-carousel-wrapper {
@@ -1120,33 +1269,22 @@
     overflow-y: auto;
   }
 
-  .swiss-col-left {
+  .swiss-col-dial {
     border-right: none;
-    border-bottom: 1px solid rgba(18, 21, 18, 0.2);
-    padding: 1.2rem;
+    border-bottom: 1px dashed rgba(18, 21, 18, 0.18);
+    padding: 0.45rem 0.75rem;
   }
 
-  .swiss-counter-reel {
-    height: 3.2rem;
-  }
-
-  .swiss-counter-num {
-    height: 3.2rem;
-    font-size: 3.2rem;
-  }
-
-  .swiss-col-stage {
-    padding: 1rem;
-  }
-
-  .swiss-stage-bottom-bar {
+  .swiss-stage-top-meta {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: stretch;
+    gap: 8px;
   }
-}
 
-@media (max-width: 900px) {
+  .swiss-stage-summary-row {
+    display: none;
+  }
+
   .expeditions-swiss-container {
     padding-top: calc(var(--space-2xl) + 24px);
     padding-bottom: clamp(1rem, 2vh, 1.8rem);
@@ -1162,43 +1300,9 @@
     font-size: clamp(2.2rem, 8vw, 3.4rem);
   }
 
-  .swiss-col-left {
-    padding: 0.5rem 0.75rem 0.6rem;
-    max-height: none;
-    overflow: visible;
-    border-bottom: 1px dashed rgba(18, 21, 18, 0.18);
-  }
-
-  .swiss-left-content {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    height: auto;
-  }
-
-  .swiss-left-top {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-  }
-
-  .swiss-counter-reel {
-    height: 2.2rem;
-    flex-shrink: 0;
-  }
-
-  .swiss-counter-num {
-    height: 2.2rem;
-    font-size: 2.2rem;
-    line-height: 2.2rem;
-  }
-
   .swiss-project-dynamic-details {
     min-width: 0;
-    flex: 1;
+    width: 100%;
   }
 
   .swiss-left-project-info {
@@ -1211,12 +1315,6 @@
     white-space: normal;
     line-height: 1.15;
     word-break: break-word;
-  }
-
-  /* Keep category & status visible on mobile for immediate context; hide verbose spec box */
-  .swiss-left-body,
-  .swiss-project-role {
-    display: none !important;
   }
 
   .swiss-project-cat {
@@ -1256,7 +1354,7 @@
   }
 
   .swiss-depth-carousel-wrapper {
-    min-height: clamp(240px, 35vh, 320px);
+    min-height: clamp(220px, 32vh, 300px);
   }
 
   .swiss-stage-bottom-bar {

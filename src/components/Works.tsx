@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { initialWorks } from '../data/works';
 import type { Expedition } from '../types';
 import EditorialStage from './ui/EditorialStage';
+import CombinationDial from './ui/CombinationDial';
 import './Works.css';
 
 // 4 Top Featured Works matching Robert Aperios editorial showcase
@@ -13,6 +14,12 @@ const TOTAL_WORKS_COUNT = String(initialWorks.length).padStart(2, '0');
 const CAROUSEL_ITEMS = FEATURED_EXPEDITIONS.map((exp) => ({
   image: exp.image || '',
   alt: `${exp.title} exhibition display`,
+  title: exp.title,
+}));
+
+const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
+  id: exp.id,
+  index: `0${idx + 1}`,
   title: exp.title,
 }));
 
@@ -175,122 +182,84 @@ export const Works: React.FC = () => {
           </div>
         </header>
 
-        {/* 2. Two-Column Swiss Layout Grid (Sketched Architecture) */}
+        {/* 2. Three-Zone Swiss Combination Dial Layout */}
         <div className="swiss-grid">
-          {/* LEFT PANEL: Dynamic Dossier Sidebar (Counter + Title + Specs + Tech Stack + Dossier Button) */}
-          <div className="swiss-col-left">
-            <div className="swiss-left-content">
-              {/* TOP ANCHOR: Index Reel, Title Block & Technical Specifications */}
-              <div className="swiss-left-top">
-                <div className="swiss-counter-reel">
-                  <div
-                    className="swiss-counter-track font-display"
-                    style={{
-                      transform: `translateY(-${activeIndex * 25}%)`,
-                    }}
-                    aria-live="polite"
-                    aria-atomic="true"
-                  >
-                    <div className="swiss-counter-num">01</div>
-                    <div className="swiss-counter-num">02</div>
-                    <div className="swiss-counter-num">03</div>
-                    <div className="swiss-counter-num">04</div>
-                  </div>
-                </div>
-
-                {/* Dynamic Project Details with GPU-composited micro-reveal (no DOM remount) */}
-                <div ref={detailsRef} className="swiss-project-dynamic-details">
-                  {/* Project Title & Metadata */}
-                  <div className="swiss-left-project-info font-mono">
-                    <h3 className="swiss-project-title font-display">
-                      {currentExpedition.title}
-                    </h3>
-                    <div className="swiss-project-cat">
-                      {currentExpedition.categoryLabel.toUpperCase()}
-                    </div>
-                    <div className="swiss-project-role">
-                      ROLE: {currentExpedition.role.toUpperCase()}
-                    </div>
-                    <div className="swiss-project-status">
-                      <span className="status-dot">●</span>
-                      <span>{currentExpedition.year} // {currentExpedition.status.toUpperCase()}</span>
-                    </div>
-                  </div>
-
-                  {/* Mid Section: Editorial Narrative, Impact & Arsenal Telemetry (Option A) */}
-                  <div className="swiss-left-body font-mono">
-                    <div className="swiss-box-header font-mono">
-                      <span className="swiss-box-kicker">[ EXPEDITION SPECIFICATION ]</span>
-                      <span className="swiss-box-idx">{currentExpedition.indexNumber}</span>
-                    </div>
-
-                    <p className="swiss-editorial-summary">
-                      {(currentExpedition.dossier?.englishSummary || currentExpedition.summary).toUpperCase()}
-                    </p>
-
-                    {currentExpedition.dossier?.impact?.[0] && (
-                      <div className="swiss-impact-callout">
-                        <span className="impact-kicker">[ KEY ARCHITECTURAL IMPACT ]</span>
-                        <p className="impact-detail">
-                          {currentExpedition.dossier.impact[0].toUpperCase()}
-                        </p>
-                      </div>
-                    )}
-
-                    <div className="swiss-stack-section">
-                      <span className="swiss-stack-label">[ CAPABILITIES TELEMETRY ]</span>
-                      <div className="swiss-stack-pills">
-                        {currentExpedition.stack.slice(0, 5).map((tech) => (
-                          <span key={tech} className="swiss-tech-pill">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Anchor: Action Buttons Row (View Dossier + All Projects) */}
-              <div className="swiss-left-bottom">
-                <button
-                  type="button"
-                  className="swiss-dossier-btn font-mono"
-                  onClick={() => {
-                    setOpenedFromArchive(false);
-                    setActiveDossier(currentExpedition);
-                  }}
-                  title={`Open technical dossier for ${currentExpedition.title}`}
-                >
-                  <span>VIEW DOSSIER</span>
-                  <span className="btn-arrow" aria-hidden="true">↗</span>
-                </button>
-
-                <button
-                  type="button"
-                  className="swiss-all-projects-btn font-mono"
-                  onClick={() => setIsRepoModalOpen(true)}
-                  title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
-                >
-                  <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
-                  <span className="btn-arrow" aria-hidden="true">↗</span>
-                </button>
-              </div>
-            </div>
+          {/* ZONE 1: Half-Bleed Combination Dial Lock */}
+          <div className="swiss-col-dial">
+            <CombinationDial
+              items={DIAL_ITEMS}
+              activeIndex={activeIndex}
+              onSelect={(idx) => goToProject(idx, true)}
+            />
           </div>
 
-          {/* RIGHT PANEL: 2D GPU-Composited Editorial Stage + Unified Tactical Datum Bar */}
+          {/* ZONE 2: Active Expedition Showcase + 2D Editorial Stage */}
           <div className="swiss-col-stage">
-            <div className="swiss-depth-carousel-wrapper">
-              <EditorialStage
-                items={CAROUSEL_ITEMS}
-                activeIndex={activeIndex}
-                onChange={(idx) => goToProject(idx, true)}
-                showControls={true}
-              />
+            <div ref={detailsRef} className="swiss-project-dynamic-details">
+              <div className="swiss-stage-top-meta">
+                <div className="swiss-left-project-info font-mono">
+                  <div className="swiss-project-status">
+                    <span className="status-dot">●</span>
+                    <span>{currentExpedition.indexNumber} // {currentExpedition.year} // {currentExpedition.status.toUpperCase()}</span>
+                  </div>
+                  <h3 className="swiss-project-title font-display">
+                    {currentExpedition.title}
+                  </h3>
+                  <div className="swiss-project-cat">
+                    {currentExpedition.categoryLabel.toUpperCase()} — {currentExpedition.role.toUpperCase()}
+                  </div>
+                </div>
+
+                <div className="swiss-left-bottom">
+                  <button
+                    type="button"
+                    className="swiss-dossier-btn font-mono"
+                    onClick={() => {
+                      setOpenedFromArchive(false);
+                      setActiveDossier(currentExpedition);
+                    }}
+                    title={`Open technical dossier for ${currentExpedition.title}`}
+                  >
+                    <span>VIEW DOSSIER</span>
+                    <span className="btn-arrow" aria-hidden="true">↗</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="swiss-all-projects-btn font-mono"
+                    onClick={() => setIsRepoModalOpen(true)}
+                    title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
+                  >
+                    <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
+                    <span className="btn-arrow" aria-hidden="true">↗</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="swiss-depth-carousel-wrapper">
+                <EditorialStage
+                  items={CAROUSEL_ITEMS}
+                  activeIndex={activeIndex}
+                  onChange={(idx) => goToProject(idx, true)}
+                  showControls={true}
+                />
+              </div>
+
+              <div className="swiss-stage-summary-row font-mono">
+                <p className="swiss-editorial-summary">
+                  {(currentExpedition.dossier?.englishSummary || currentExpedition.summary).toUpperCase()}
+                </p>
+                <div className="swiss-stack-pills">
+                  {currentExpedition.stack.slice(0, 4).map((tech) => (
+                    <span key={tech} className="swiss-tech-pill">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            {/* Tactical Datum Bar beneath Stage: Step Indicator on Left, Action CTA on Right */}
+            {/* Tactical Datum Bar beneath Stage */}
             <div className="swiss-stage-bottom-bar font-mono">
               <div className="swiss-step-nav" role="tablist" aria-label="Expedition showcase navigation">
                 <div className="swiss-step-track">
@@ -342,6 +311,45 @@ export const Works: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* ZONE 3: 4-Item Hairline Expedition Selector Rail */}
+          <aside className="swiss-col-rail" aria-label="Featured expeditions index">
+            <div className="swiss-rail-header font-mono">
+              <span>[ EXPEDITION INDEX ]</span>
+              <span>0{activeIndex + 1} / 0{FEATURED_EXPEDITIONS.length}</span>
+            </div>
+            <div className="swiss-rail-list" role="listbox" aria-label="Select featured expedition">
+              {FEATURED_EXPEDITIONS.map((exp, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={exp.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isActive}
+                    className={`swiss-rail-item${isActive ? ' is-active' : ''}`}
+                    onClick={() => goToProject(idx, true)}
+                  >
+                    <img
+                      src={exp.image}
+                      alt=""
+                      className="swiss-rail-thumb"
+                      width={96}
+                      height={54}
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden="true"
+                    />
+                    <div className="swiss-rail-meta font-mono">
+                      <span className="swiss-rail-idx">0{idx + 1} // {exp.year}</span>
+                      <span className="swiss-rail-title font-display">{exp.title}</span>
+                      <span className="swiss-rail-cat">{exp.categoryLabel}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
         </div>
       </div>
 
