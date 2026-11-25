@@ -274,8 +274,9 @@
   border: none;
   background: transparent;
   resize: vertical;
-  font-size: 1.12rem;
-  line-height: 1.65;
+  font-family: 'Special Elite', var(--font-serif);
+  font-size: 1.06rem;
+  line-height: 1.68;
   color: var(--color-ink);
   outline: none;
   box-sizing: border-box;

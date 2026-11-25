@@ -47,9 +47,12 @@
 }
 
 .logbook-headline-italic {
+  font-family: 'Daydream', var(--font-display);
   color: var(--color-olive);
-  font-style: italic;
-  font-weight: 500;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.72em;
+  letter-spacing: 0.02em;
 }
 
 .logbook-subtitle {
@@ -230,10 +233,11 @@
 /* Quote Body */
 .slip-quote {
   margin: 0;
-  font-size: 1.08rem;
-  line-height: 1.58;
+  font-family: 'Special Elite', var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.65;
   color: var(--color-ink);
-  font-style: italic;
+  font-style: normal;
 }
 
 /* Signature Footer */

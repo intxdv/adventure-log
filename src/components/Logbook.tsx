@@ -39,7 +39,7 @@ export const Logbook: React.FC = () => {
           <div className="logbook-header-left">
             <span className="tag-badge font-mono">[ 04 // LOGBOOK ]</span>
             <h2 id="logbook-heading" className="logbook-headline font-display">
-              Visitor <em className="logbook-headline-italic font-serif">logbook.</em>
+              Visitor <em className="logbook-headline-italic">logbook.</em>
             </h2>
             <p className="logbook-subtitle font-body">
               Notes, trail thoughts, and dispatches pinned to the board. Leave a memo in the
@@ -106,11 +106,10 @@ export const Logbook: React.FC = () => {
                     <span className="slip-postmark-id">
                       POSTMARK // #{logNumber} · {formatRelativeTime(memo.created_at)}
                     </span>
-                    {memo.is_pinned && <span className="slip-pinned-stamp">PINNED ★</span>}
                   </div>
 
                   {/* Message Body */}
-                  <blockquote className="slip-quote font-serif">
+                  <blockquote className="slip-quote">
                     “{memo.message}”
                   </blockquote>
 
