@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.2.0] - 2026-11-25
+
+### 🚀 What's New / Added
+- **[visitor logbook]** Implementasi section **Visitor Logbook** (`#logbook`) bergaya Scrapbook Wall dengan tipografi `Hitobito` & `Special Elite`, masking tape, serta CTA `LEAVE A MEMO ↗`.
+- **[memo studio & postbox]** Modal interaktif untuk menulis memo: pengisian identitas, Olive Typewriter SVG berlapis untuk desktop, Direct Paper untuk mobile, dan animasi lipat kertas 3D GSAP ke Postbox.
+- **[firebase backend]** Integrasi Cloud Firestore & Firebase Auth (`adventure-log-selvagant-157`) lengkap dengan fallback local sandbox mode dan `firestore.rules` terverifikasi (`isAdmin()` khusus curator terautentikasi, validasi tipe/panjang payload, serta forced `is_approved == false` pada submit publik).
+- **[curator console]** Halaman moderasi `/wanderer` dengan autentikasi Firebase Email/Password untuk menyetujui, menyematkan (pin), atau menghapus memo pengunjung.
+- **[analytics]** Pelacakan funnel Visitor Logbook via Umami (`logbook_open_studio`, `logbook_identity_done`, `logbook_memo_sent`).
+
+### 🔄 Changed & Improvements
+- **[motion & accessibility]** Penambahan staggered reveal `IntersectionObserver` (1100ms, 260ms stagger, reverse out-animation 420ms), transisi modal `@starting-style`, dan dukungan penuh `prefers-reduced-motion`.
+- **[works & skills]** Perbaikan breakpoint responsif di bawah 1120px dan 900px untuk mencegah clipping serta text wrapping pada badge/kicker, serta pembaruan header datum ke `SELVAGANT`.
+
+### 🔒 Security
+- **[rules & auth]** Hardening `firestore.rules` untuk mencegah spoofing `is_approved`/`is_pinned` saat pembuatan memo publik dan membatasi fallback PIN sandbox lokal di `AdminLogbook.tsx` hanya pada `import.meta.env.DEV`.
+
+---
+
 ## [v1.1.0] - 2026-11-20
 
 ### 🚀 What's New / Added
