@@ -1096,7 +1096,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .expeditions-swiss-container {
     padding-top: calc(var(--space-2xl) + 24px);
     padding-bottom: clamp(1rem, 2vh, 1.8rem);
