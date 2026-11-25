@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { fetchApprovedMemos, formatRelativeTime } from '../lib/firebase';
+import { trackEvent } from '../lib/analytics';
 import type { LogbookMemo } from '../types';
 import { MemoStudioModal } from './MemoStudioModal';
 import './Logbook.css';
@@ -77,7 +78,10 @@ export const Logbook: React.FC = () => {
           <div className="logbook-header-right">
             <button
               type="button"
-              onClick={() => setIsStudioOpen(true)}
+              onClick={() => {
+                trackEvent('logbook_open_studio');
+                setIsStudioOpen(true);
+              }}
               className="logbook-cta-btn cursor-target font-mono"
               aria-label="Open memo typewriter studio"
             >

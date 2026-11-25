@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { submitMemo } from '../lib/firebase';
+import { trackEvent } from '../lib/analytics';
 import './MemoStudioModal.css';
 
 export interface MemoStudioModalProps {
@@ -91,6 +92,7 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
   const handleIdentitySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    trackEvent('logbook_identity_done');
     setStage('writing');
   };
 
@@ -166,6 +168,8 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
     const [res] = await Promise.all([submitPromise, animPromise]);
 
     if (res.ok) {
+      const device = typeof window !== 'undefined' && window.innerWidth <= 768 ? 'mobile' : 'desktop';
+      trackEvent('logbook_memo_sent', { device });
       setStage('done');
       onSubmitted();
     } else {
