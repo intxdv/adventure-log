@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: dispatches
+    // Document ID: auto-generated document ID
+    // Fields:
+    //   - name: string (required, 1..60 chars) - Visitor display name
+    //   - handle: string | null (optional, <= 60 chars) - Social handle or affiliation
+    //   - message: string (required, 1..500 chars) - Logbook dispatch message
+    //   - is_approved: boolean (required, MUST be false on public create) - Moderation status
+    //   - is_pinned: boolean (optional, MUST be false or absent on public create) - Pinned status
+    //   - created_at: timestamp | string (required, immutable on update) - Creation timestamp or ISO 8601 string
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user is an admin
+    // Note: Prototype check per specification; consider restricting to custom claims
+    // or verified allowlisted emails before production launch.
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email != null;
+    }
+
+    // Check if the user owns the resource (for user-scoped documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length within bounds
+    function validStringLength(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen;
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 19 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // Validate created_at is either a Firestore timestamp or a bounded ISO 8601 string
+    function isValidCreatedAt(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    // Validate optional nullable string (absent, null, or string <= maxLen)
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // Validate optional boolean field
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidDispatch(data) {
+      return hasOnlyAllowedFields([
+          'name',
+          'handle',
+          'message',
+          'is_approved',
+          'is_pinned',
+          'created_at'
+        ]) &&
+        hasRequiredFields(['name', 'message', 'is_approved', 'created_at']) &&
+        validStringLength(data.name, 1, 60) &&
+        isValidOptionalNullableString(data, 'handle', 60) &&
+        validStringLength(data.message, 1, 500) &&
+        data.is_approved is bool &&
+        isValidOptionalBool(data, 'is_pinned') &&
+        isValidCreatedAt(data.created_at);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /dispatches/{dispatchId} {
+      // Public can read only approved dispatches; admins can read all dispatches
+      allow read: if resource.data.is_approved == true || isAdmin();
+
+      // Public can create unapproved, unpinned dispatches with strict schema validation
+      allow create: if isValidDispatch(request.resource.data) &&
+        request.resource.data.is_approved == false &&
+        (!('is_pinned' in request.resource.data) || request.resource.data.is_pinned == false);
+
+      // Only admins can update dispatches (e.g. approve/pin), preserving schema & created_at
+      allow update: if isAdmin() &&
+        isValidDispatch(request.resource.data) &&
+        areImmutableFieldsUnchanged(['created_at']);
+
+      // Only admins can delete dispatches
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

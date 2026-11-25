@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { fetchApprovedMemos, formatRelativeTime } from '../lib/supabase';
+import { fetchApprovedMemos, formatRelativeTime } from '../lib/firebase';
 import type { LogbookMemo } from '../types';
 import { MemoStudioModal } from './MemoStudioModal';
 import './Logbook.css';
