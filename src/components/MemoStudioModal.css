@@ -1,0 +1,537 @@
+/* ==========================================================================
+   Memo Studio Modal — Identity, Olive Typewriter & Postbox Drop Animation
+   ========================================================================== */
+
+.memo-studio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background-color: rgba(24, 26, 24, 0.86);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.memo-studio-shell {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background-color: var(--color-canvas);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  padding: clamp(20px, 3vw, 36px);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Topbar */
+.memo-studio-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline-base);
+}
+
+.memo-studio-topbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.memo-studio-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-olive);
+}
+
+.memo-studio-from-chip {
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--hairline-base);
+  border-radius: 2px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.memo-studio-from-chip:disabled {
+  cursor: default;
+}
+
+.chip-edit-hint {
+  color: var(--color-olive);
+  font-weight: 600;
+}
+
+.memo-studio-close-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 2px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out-quad);
+}
+
+.memo-studio-close-btn:hover {
+  background-color: var(--color-canvas-subtle);
+}
+
+/* Stage 1: Identity Card */
+.memo-identity-card {
+  max-width: 520px;
+  width: 100%;
+  margin: 12px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.memo-step-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--color-olive);
+}
+
+.memo-identity-title {
+  margin: 8px 0 6px;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  line-height: 1.05;
+  color: var(--color-ink);
+}
+
+.memo-identity-title em {
+  color: var(--color-olive);
+}
+
+.memo-identity-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-ink-muted);
+}
+
+.memo-identity-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.memo-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.memo-field-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+}
+
+.memo-field-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-ink);
+  box-sizing: border-box;
+}
+
+.memo-field-input:focus {
+  outline: 2px solid var(--color-olive);
+  outline-offset: 1px;
+  background-color: var(--color-canvas);
+}
+
+.memo-primary-btn,
+.memo-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out-quad),
+    background-color var(--duration-fast) var(--ease-out-quad);
+}
+
+.memo-primary-btn {
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  border: 1px solid var(--color-ink);
+}
+
+.memo-primary-btn:hover:not(:disabled) {
+  background-color: var(--color-olive);
+  border-color: var(--color-olive);
+  transform: translateY(-2px);
+}
+
+.memo-primary-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.memo-secondary-btn {
+  background-color: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--hairline-strong);
+}
+
+/* Stage 2: Typewriter & Letter Paper */
+.memo-writing-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.typewriter-back-layer {
+  width: 100%;
+  max-width: 720px;
+  margin-bottom: -48px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.tw-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.memo-letter-paper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 520px;
+  background-color: #fffef9;
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 10px 30px rgba(24, 26, 24, 0.12);
+  padding: 24px 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform: translateY(var(--paper-feed, 0px));
+  transition: transform 180ms var(--ease-out-quad);
+}
+
+.memo-paper-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline-base);
+}
+
+.memo-paper-to-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--color-olive);
+  font-weight: 600;
+}
+
+.memo-paper-handle {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.memo-paper-textarea {
+  width: 100%;
+  min-height: 170px;
+  border: none;
+  background: transparent;
+  resize: vertical;
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.memo-paper-textarea::placeholder {
+  color: var(--color-ink-faint);
+  font-style: italic;
+}
+
+.memo-paper-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--hairline-base);
+}
+
+.memo-char-count {
+  font-size: 0.68rem;
+  color: var(--color-ink-muted);
+}
+
+.memo-send-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  background-color: var(--color-olive);
+  color: var(--color-canvas);
+  border: none;
+  border-radius: 2px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out-quad),
+    transform var(--duration-fast) var(--ease-out-quad);
+}
+
+.memo-send-btn:hover:not(:disabled) {
+  background-color: var(--color-ink);
+  transform: translateY(-1px);
+}
+
+.memo-send-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Front Typewriter Keys */
+.typewriter-front-layer {
+  width: 100%;
+  max-width: 720px;
+  margin-top: -18px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.typewriter-front-layer.is-typing .tw-key-even {
+  transform: translateY(3px);
+}
+
+.typewriter-front-layer.is-typing .tw-key-odd {
+  transform: translateY(1.5px);
+}
+
+/* Stage 3: Postbox Fold & Drop */
+.memo-postbox-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  gap: 20px;
+}
+
+.postbox-assembly {
+  position: relative;
+  width: 340px;
+  height: 260px;
+}
+
+.postbox-back-svg,
+.postbox-front-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.postbox-back-svg {
+  z-index: 1;
+}
+
+.postbox-slot-clip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 68px;
+  overflow: hidden;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.folded-letter-packet {
+  width: 196px;
+  height: 92px;
+  background-color: #fffef9;
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center top;
+  position: relative;
+}
+
+.folded-letter-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  background: linear-gradient(180deg, #efece4 0%, #fffef9 100%);
+  border-bottom: 1px solid var(--hairline-base);
+}
+
+.folded-letter-label {
+  margin-top: 16px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--color-olive);
+  font-weight: 700;
+}
+
+.postbox-front-svg {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.postbox-indicator-led {
+  position: absolute;
+  top: 38px;
+  right: 48px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-sage-accent);
+  z-index: 4;
+  opacity: 0.35;
+}
+
+.postbox-sending-label {
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  color: var(--color-olive);
+  font-weight: 700;
+}
+
+/* Stage 4: Result Card */
+.memo-result-card {
+  max-width: 520px;
+  width: 100%;
+  margin: 24px auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.memo-result-badge {
+  padding: 5px 12px;
+  border-radius: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.memo-result-badge.is-success {
+  background-color: #e9ece6;
+  color: var(--color-olive);
+  border: 1px solid var(--color-olive-border);
+}
+
+.memo-result-badge.is-error {
+  background-color: #fae8e4;
+  color: #9e2a1b;
+  border: 1px solid rgba(158, 42, 27, 0.25);
+}
+
+.memo-result-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  color: var(--color-ink);
+}
+
+.memo-result-title em {
+  color: var(--color-olive);
+}
+
+.memo-result-desc {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+.memo-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Mobile Responsive: Hide Typewriter Chassis, Keep Direct Paper Clean */
+@media (max-width: 768px) {
+  .memo-studio-backdrop {
+    padding: 10px;
+  }
+
+  .memo-studio-shell {
+    padding: 18px;
+    max-height: 94vh;
+  }
+
+  .typewriter-back-layer,
+  .typewriter-front-layer {
+    display: none;
+  }
+
+  .memo-letter-paper {
+    transform: none !important;
+    padding: 18px;
+    box-shadow: 0 4px 16px rgba(24, 26, 24, 0.08);
+  }
+
+  .memo-paper-textarea {
+    min-height: 200px;
+  }
+
+  .memo-paper-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .memo-send-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
