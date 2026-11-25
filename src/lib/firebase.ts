@@ -49,49 +49,6 @@ export const auth: Auth | null = app ? getAuth(app) : null;
 const COLLECTION_NAME = 'dispatches';
 const LOCAL_STORAGE_KEY = 'adventure_log_memos_v1';
 
-const SEED_MEMOS: LogbookMemo[] = [
-  {
-    id: 'seed-042',
-    name: 'Alex Rivera',
-    handle: '@alex.design · Studio North',
-    message:
-      "The 3D compass choreography and Swiss editorial typography feel super intentional. Cleanest developer portfolio I've seen this year — let's collaborate soon!",
-    is_approved: true,
-    is_pinned: true,
-    created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-041',
-    name: 'Dzikri Rabbani',
-    handle: '@dzikriii24 · Fullstack Dev',
-    message:
-      'Mantap banget konsep Adventure Log-nya! Dari Preloader sampe Skills transisinya mulus parah. Keep shipping!',
-    is_approved: true,
-    is_pinned: false,
-    created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-040',
-    name: 'Maya Lin',
-    handle: '@mayalin · Product Lead',
-    message:
-      'Love the tactile editorial direction. The pacing across each case study feels like reading a curated field journal.',
-    is_approved: true,
-    is_pinned: false,
-    created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: 'seed-039',
-    name: 'Kevin Pratama',
-    handle: '@kvn.dev',
-    message:
-      'The XHTML Reader case study and live footnotes architecture is super thoughtful engineering.',
-    is_approved: true,
-    is_pinned: false,
-    created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-];
-
 function toIsoString(value: unknown): string {
   if (typeof value === 'string') return value;
   if (
@@ -130,14 +87,12 @@ function sortMemos(memos: LogbookMemo[], pinnedFirst = false): LogbookMemo[] {
 function readLocalMemos(): LogbookMemo[] {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(SEED_MEMOS));
-      return SEED_MEMOS;
-    }
+    if (!raw) return [];
     const parsed = JSON.parse(raw) as LogbookMemo[];
-    return Array.isArray(parsed) ? parsed : SEED_MEMOS;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((m) => typeof m?.id === 'string' && !m.id.startsWith('seed-'));
   } catch {
-    return SEED_MEMOS;
+    return [];
   }
 }
 

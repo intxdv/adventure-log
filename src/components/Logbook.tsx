@@ -104,8 +104,22 @@ export const Logbook: React.FC = () => {
             </button>
           </div>
         ) : memos.length === 0 ? (
-          <div className="logbook-state-box font-mono">
-            <span>THE WALL IS EMPTY. BE THE FIRST TO DROP A MEMO.</span>
+          <div className="logbook-state-box logbook-empty-state">
+            <p className="logbook-empty-copy font-body">
+              The wall is quiet for now. Be the first to leave a memo.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                trackEvent('logbook_open_studio');
+                setIsStudioOpen(true);
+              }}
+              className="logbook-empty-link cursor-target font-mono"
+              aria-label="Open memo typewriter studio"
+            >
+              <span>LEAVE THE FIRST MEMO</span>
+              <span className="logbook-cta-arrow" aria-hidden="true">↗</span>
+            </button>
           </div>
         ) : (
           <div

@@ -307,6 +307,45 @@
   text-align: center;
 }
 
+.logbook-empty-state {
+  flex-direction: column;
+  gap: 12px;
+  padding: 64px 24px;
+}
+
+.logbook-empty-copy {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  color: var(--color-ink-muted);
+}
+
+.logbook-empty-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 4px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-ink);
+  color: var(--color-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.logbook-empty-link:hover {
+  opacity: 0.72;
+}
+
+.logbook-empty-link:hover .logbook-cta-arrow {
+  transform: translate(2px, -2px);
+}
+
 .logbook-retry-btn {
   padding: 8px 16px;
   background-color: var(--color-ink);
