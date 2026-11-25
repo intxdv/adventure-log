@@ -372,6 +372,29 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       }
 
       // ======================================================================
+      // 4b. VISITOR LOGBOOK HEADER REVEAL (MATCHING SKILLS HEADER)
+      // ======================================================================
+      const logbookSection = document.getElementById('logbook');
+      if (logbookSection && !prefersReducedMotion) {
+        gsap.fromTo(
+          '.logbook-header-left > *, .logbook-header-right',
+          { autoAlpha: 0, y: 28 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            stagger: 0.08,
+            duration: 0.85,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: logbookSection,
+              start: 'top 82%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+
+      // ======================================================================
       // 5. FOOTER MULTI-STAGE ENTRANCE & LAYERED CHOREOGRAPHY
       // ======================================================================
       const footerSection = document.getElementById('footer');
