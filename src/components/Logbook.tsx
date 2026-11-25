@@ -66,7 +66,7 @@ export const Logbook: React.FC = () => {
         {/* Editorial Header */}
         <header className="logbook-header">
           <div className="logbook-header-left">
-            <span className="tag-badge font-mono">[ 04 // LOGBOOK ]</span>
+            <span className="tag-badge font-mono">[ 04 // VISITOR LOG ]</span>
             <h2 id="logbook-heading" className="logbook-headline font-display">
               Visitor <em className="logbook-headline-italic">Log.</em>
             </h2>
