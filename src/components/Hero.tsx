@@ -99,7 +99,7 @@ export const Hero: React.FC<HeroProps> = ({ isAppLoaded = true }) => {
       }
 
       // Tampilkan Top Bar, Kicker, Compass, dan Phrase Bio secara serempak
-      gsap.to('.hero-top-bar', {
+      gsap.to('.hero-top-bar-inner', {
         opacity: 1,
         y: 0,
         duration: 0.65,
@@ -289,8 +289,8 @@ export const Hero: React.FC<HeroProps> = ({ isAppLoaded = true }) => {
       onClick={handleHeroClick}
     >
       {/* 1. Minimalist Top Bar (Khusus Hero, full bleed edge-to-edge) */}
-      <div className={`hero-top-bar ${!hasStartedLoop ? 'is-initial-hidden' : ''} ${isScrolled ? 'is-scrolled' : ''}`}>
-        <div className="hero-top-bar-inner">
+      <div className={`hero-top-bar ${isScrolled ? 'is-scrolled' : ''}`}>
+        <div className={`hero-top-bar-inner ${!hasStartedLoop ? 'is-initial-hidden' : ''}`}>
           <a href="#hero" className="hero-top-logo" aria-label="Selvagant Archive Home">
             <img
               src="/logo/Logo SVG/Logo-text-deep-ink.svg"

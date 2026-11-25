@@ -54,7 +54,7 @@
   box-sizing: border-box;
 }
 
-.hero-top-bar.is-initial-hidden {
+.hero-top-bar-inner.is-initial-hidden {
   opacity: 0;
   transform: translateY(-14px);
   pointer-events: none;
