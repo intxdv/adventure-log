@@ -16,7 +16,8 @@ export const FOOTER_NAV_LINKS: FooterNavLink[] = [
   { index: '01', label: 'Profile', href: '#profile' },
   { index: '02', label: 'Works', href: '#works' },
   { index: '03', label: 'Skills', href: '#skills' },
-  { index: '04', label: 'Contact', href: '#footer' },
+  { index: '04', label: 'Logbook', href: '#logbook' },
+  { index: '05', label: 'Contact', href: '#footer' },
 ];
 
 export const FOOTER_SOCIAL_LINKS: FooterSocialLink[] = [

@@ -13,7 +13,8 @@ const DEFAULT_SECTIONS: NavSection[] = [
   { id: 'profile', index: '01', label: 'PROFILE', alt: '01' },
   { id: 'works', index: '02', label: 'WORKS', alt: '02' },
   { id: 'skills', index: '03', label: 'SKILLS', alt: '03' },
-  { id: 'footer', index: '04', label: 'CONTACT', alt: '04' },
+  { id: 'logbook', index: '04', label: 'LOGBOOK', alt: '04' },
+  { id: 'footer', index: '05', label: 'CONTACT', alt: '05' },
 ];
 
 const MOBILE_LABELS: Record<string, string> = {
@@ -21,6 +22,7 @@ const MOBILE_LABELS: Record<string, string> = {
   profile: 'PROFILE',
   works: 'WORKS',
   skills: 'SKILLS',
+  logbook: 'LOGBOOK',
   footer: 'CONTACT',
 };
 
@@ -29,7 +31,7 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   const [scrollPct, setScrollPct] = useState<number>(0);
   const [altimeter, setAltimeter] = useState<number>(280);
   const [navFloatIdx, setNavFloatIdx] = useState<number>(0);
-  const [pipCoords, setPipCoords] = useState<number[]>([22, 86, 150, 214, 278]);
+  const [pipCoords, setPipCoords] = useState<number[]>([22, 86, 150, 214, 278, 342]);
 
   const spineRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -90,17 +92,26 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
               floatProgress = 2.0 + Math.min(1.0, (stageProgress - 0.76) / 0.24);
             }
           } else {
-            // Past stageWrapper: 3 (Arsenal) -> 4 (Footer)
+            // Past stageWrapper: 3 (Skills) -> 4 (Logbook) -> 5 (Footer)
+            const logbookElem = document.getElementById('logbook');
+            const footerElem = document.getElementById('footer');
             const arsenalStart = stageTop + maxScroll;
-            const footerDist = Math.max(1, docHeight - arsenalStart);
-            const postScroll = Math.min(footerDist, Math.max(0, scrollY - arsenalStart));
-            floatProgress = 3.0 + postScroll / footerDist;
+            const logbookTop = logbookElem ? logbookElem.offsetTop : arsenalStart + 600;
+            const footerTop = footerElem ? footerElem.offsetTop : docHeight;
+
+            if (scrollY < logbookTop) {
+              const dist = Math.max(1, logbookTop - arsenalStart);
+              floatProgress = 3.0 + Math.min(1.0, (scrollY - arsenalStart) / dist);
+            } else {
+              const dist = Math.max(1, Math.min(docHeight, footerTop) - logbookTop);
+              floatProgress = 4.0 + Math.min(1.0, (scrollY - logbookTop) / dist);
+            }
           }
         } else {
-          floatProgress = docHeight > 0 ? (scrollY / docHeight) * 4.0 : 0;
+          floatProgress = docHeight > 0 ? (scrollY / docHeight) * 5.0 : 0;
         }
 
-        const clampedFloat = Math.max(0, Math.min(4.0, floatProgress));
+        const clampedFloat = Math.max(0, Math.min(5.0, floatProgress));
         setNavFloatIdx(clampedFloat);
 
         // Determine activeId based on rounded threshold for labels & dark theme
@@ -112,6 +123,8 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
           setActiveId('works');
         } else if (clampedFloat < 3.5) {
           setActiveId('skills');
+        } else if (clampedFloat < 4.5) {
+          setActiveId('logbook');
         } else {
           setActiveId('footer');
         }

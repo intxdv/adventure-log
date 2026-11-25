@@ -49,6 +49,10 @@
   align-items: center;
 }
 
+.arsenal-header-left .tag-badge {
+  white-space: nowrap;
+}
+
 .arsenal-header-center {
   display: flex;
   flex-direction: column;
@@ -90,13 +94,11 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
   .arsenal-headline {
     white-space: normal;
   }
-}
 
-@media (max-width: 960px) {
   .arsenal-header-row {
     grid-template-columns: 1fr;
     gap: var(--space-sm);

@@ -1,0 +1,348 @@
+/* ==========================================================================
+   Visitor Logbook — Scrapbook Wall Section
+   ========================================================================== */
+
+.logbook-section {
+  position: relative;
+  z-index: 10;
+  background-color: var(--color-canvas);
+  padding: var(--space-4xl) 0;
+  border-top: 1px solid var(--hairline-base);
+}
+
+.logbook-container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 5vw, 80px);
+  box-sizing: border-box;
+}
+
+/* Header */
+.logbook-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding-bottom: var(--space-xl);
+  margin-bottom: var(--space-2xl);
+  border-bottom: 1px solid var(--hairline-base);
+}
+
+.logbook-header-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 640px;
+}
+
+.logbook-headline {
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.logbook-headline-italic {
+  font-family: 'Hitobito', var(--font-display);
+  color: var(--color-olive);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 1.18em;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+.logbook-subtitle {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+
+.logbook-header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.logbook-meta-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--color-olive);
+  font-weight: 600;
+}
+
+.logbook-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-olive);
+}
+
+.logbook-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 28px;
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color var(--duration-fast) var(--ease-out-quad),
+    border-color var(--duration-fast) var(--ease-out-quad);
+}
+
+.logbook-cta-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .logbook-cta-btn:hover {
+    background-color: var(--color-olive);
+    border-color: var(--color-olive);
+    transform: translateY(-2px);
+  }
+
+  .logbook-cta-btn:hover .logbook-cta-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.logbook-cta-btn:focus-visible {
+  outline: 2px solid var(--color-olive);
+  outline-offset: 3px;
+}
+
+.logbook-cta-arrow {
+  transition: transform var(--duration-fast) var(--ease-out-quad);
+}
+
+/* Scrapbook Wall Grid */
+.scrapbook-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: clamp(24px, 3vw, 36px);
+  padding: 16px 4px;
+}
+
+/* Individual Paper Slip */
+.scrapbook-slip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 26px 24px;
+  border-radius: 2px;
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 8px 24px rgba(24, 26, 24, 0.06), 0 1px 3px rgba(24, 26, 24, 0.04);
+  opacity: 0;
+  transform: translateY(28px) scale(0.94) rotate(var(--slip-tilt, 0deg));
+  transition: opacity 420ms cubic-bezier(0.23, 1, 0.32, 1) 0ms,
+    transform 420ms cubic-bezier(0.23, 1, 0.32, 1) 0ms,
+    box-shadow var(--duration-normal) var(--ease-out-expo);
+}
+
+.scrapbook-wall.is-revealed .scrapbook-slip {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotate(var(--slip-tilt, 0deg));
+  transition: opacity 1100ms cubic-bezier(0.23, 1, 0.32, 1) var(--slip-delay, 0ms),
+    transform 1100ms cubic-bezier(0.23, 1, 0.32, 1) var(--slip-delay, 0ms),
+    box-shadow var(--duration-normal) var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scrapbook-wall.is-revealed .scrapbook-slip:hover {
+    transform: rotate(0deg) translateY(-6px);
+    box-shadow: 0 18px 36px rgba(24, 26, 24, 0.1), 0 4px 10px rgba(24, 26, 24, 0.05);
+    transition-delay: 0ms;
+    z-index: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrapbook-slip {
+    opacity: 1;
+    transform: rotate(var(--slip-tilt, 0deg));
+    transition: opacity 150ms ease;
+  }
+
+  .logbook-cta-btn,
+  .logbook-cta-arrow {
+    transition: none;
+  }
+}
+
+.scrapbook-slip.paper-ivory {
+  background-color: var(--color-canvas);
+}
+
+.scrapbook-slip.paper-cream {
+  background-color: var(--color-canvas-subtle);
+}
+
+.scrapbook-slip.paper-olive {
+  background-color: #e9ece6;
+  border-color: var(--color-olive-border);
+}
+
+/* Masking Tape */
+.masking-tape {
+  position: absolute;
+  width: 74px;
+  height: 22px;
+  background-color: rgba(214, 206, 184, 0.78);
+  border-left: 1px dashed rgba(24, 26, 24, 0.14);
+  border-right: 1px dashed rgba(24, 26, 24, 0.14);
+  box-shadow: 0 1px 2px rgba(24, 26, 24, 0.08);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tape-top-center .masking-tape-a {
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.tape-diagonal-right .masking-tape-a {
+  top: -8px;
+  right: 18px;
+  width: 64px;
+  transform: rotate(28deg);
+}
+
+.tape-top-corners .masking-tape-a {
+  top: -9px;
+  left: -12px;
+  width: 58px;
+  transform: rotate(-32deg);
+}
+
+.tape-top-corners .masking-tape-b {
+  top: -9px;
+  right: -12px;
+  width: 58px;
+  transform: rotate(30deg);
+}
+
+/* Postmark Header */
+.slip-postmark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--color-olive);
+  font-weight: 600;
+}
+
+.slip-pinned-stamp {
+  padding: 3px 8px;
+  border: 1px solid var(--color-olive);
+  border-radius: 999px;
+  font-size: 0.62rem;
+  color: var(--color-olive);
+}
+
+/* Quote Body */
+.slip-quote {
+  margin: 0;
+  font-family: 'Special Elite', var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+  font-style: normal;
+}
+
+/* Signature Footer */
+.slip-signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--hairline-base);
+  font-size: 0.72rem;
+  color: var(--color-ink);
+}
+
+.slip-author-name {
+  font-weight: 700;
+}
+
+.slip-author-handle {
+  color: var(--color-ink-muted);
+}
+
+/* Empty / Loading / Error State */
+.logbook-state-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 56px 24px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: 2px;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+
+.logbook-retry-btn {
+  padding: 8px 16px;
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  border: none;
+  border-radius: 2px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+  .logbook-section {
+    padding: var(--space-3xl) 0;
+  }
+
+  .logbook-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .logbook-header-right {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .logbook-cta-btn {
+    width: 100%;
+  }
+
+  .scrapbook-wall {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .scrapbook-slip {
+    transform: rotate(0deg);
+  }
+}

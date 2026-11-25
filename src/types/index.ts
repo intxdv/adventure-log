@@ -54,3 +54,13 @@ export interface ArsenalPillar {
   tools: string[];
   image?: string;
 }
+
+export interface LogbookMemo {
+  id: string;
+  name: string;
+  handle?: string | null;
+  message: string;
+  is_approved: boolean;
+  is_pinned?: boolean;
+  created_at: string;
+}

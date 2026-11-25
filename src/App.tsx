@@ -8,6 +8,7 @@ import { Hero } from './components/Hero';
 import { Profile } from './components/Profile';
 import { Works } from './components/Works';
 import { Skills } from './components/Skills';
+import { Logbook } from './components/Logbook';
 import { Footer } from './components/Footer';
 import TargetCursor from './TargetCursor';
 
@@ -16,7 +17,11 @@ const HeroCompass3D = lazy(() =>
   import('./components/HeroCompass3D').then((m) => ({ default: m.HeroCompass3D }))
 );
 
-export const App: React.FC = () => {
+const AdminLogbook = lazy(() =>
+  import('./pages/AdminLogbook').then((m) => ({ default: m.AdminLogbook }))
+);
+
+const PortfolioExperience: React.FC = () => {
   const [isAppLoaded, setIsAppLoaded] = React.useState(false);
   useMotionEngine(isAppLoaded);
 
@@ -53,10 +58,25 @@ export const App: React.FC = () => {
           </ErrorBoundary>
         </div>
         <Skills />
+        <Logbook />
       </main>
       <Footer />
     </div>
   );
+};
+
+export const App: React.FC = () => {
+  const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/wanderer');
+
+  if (isAdminRoute) {
+    return (
+      <Suspense fallback={null}>
+        <AdminLogbook />
+      </Suspense>
+    );
+  }
+
+  return <PortfolioExperience />;
 };
 
 export default App;
