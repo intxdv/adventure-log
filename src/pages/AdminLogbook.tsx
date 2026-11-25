@@ -15,7 +15,7 @@ import './AdminLogbook.css';
 
 type FilterTab = 'pending' | 'approved' | 'all';
 
-const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || '123157';
+const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || (import.meta.env.DEV ? '123157' : '');
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
 
 export const AdminLogbook: React.FC = () => {
