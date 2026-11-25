@@ -15,7 +15,7 @@ import './AdminLogbook.css';
 
 type FilterTab = 'pending' | 'approved' | 'all';
 
-const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || '2026';
+const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || '123157';
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
 
 export const AdminLogbook: React.FC = () => {
@@ -304,7 +304,7 @@ export const AdminLogbook: React.FC = () => {
                     type="password"
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="Enter PIN (default: 2026)"
+                    placeholder="Enter curator PIN"
                     className="admin-input font-mono"
                     autoFocus
                   />
