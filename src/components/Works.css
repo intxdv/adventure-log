@@ -1000,6 +1000,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 46px;
+  box-sizing: border-box;
   padding: 12px 16px;
   border: 1px solid var(--hairline-subtle);
   border-radius: 2px;
@@ -1368,7 +1370,8 @@
 
   .archive-row-card {
     padding: 8px 10px;
-    min-height: 44px;
+    min-height: 46px;
+    box-sizing: border-box;
   }
 
   .archive-row-left {
