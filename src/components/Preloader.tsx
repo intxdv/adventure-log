@@ -48,17 +48,18 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
     setDisplayedProgress(100);
 
-    // Reset scroll & sync ScrollTrigger behind the still-opaque curtain during the 350ms hold
+    // Release body overflow & reset scroll behind the still-opaque curtain during the 350ms hold
+    document.body.style.overflow = '';
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
 
     // Zen pacing: hold 100% for 350ms before smooth curtain lift
     pauseTimerRef.current = setTimeout(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
       setIsRevealing(true);
       // Smooth curtain fade transition (750ms)
       dismissTimerRef.current = setTimeout(() => {
-        document.body.style.overflow = '';
         setIsDismissed(true);
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
         onComplete?.();
