@@ -39,26 +39,21 @@ export const Logbook: React.FC = () => {
           <div className="logbook-header-left">
             <span className="tag-badge font-mono">[ 04 // LOGBOOK ]</span>
             <h2 id="logbook-heading" className="logbook-headline font-display">
-              Visitor <em className="logbook-headline-italic">logbook.</em>
+              Visitor <em className="logbook-headline-italic">Log.</em>
             </h2>
             <p className="logbook-subtitle font-body">
-              Notes, trail thoughts, and dispatches pinned to the board. Leave a memo in the
-              postbox—every note is reviewed before going up on the wall.
+              A small wall for notes from visitors and friends. Reviewed before they go up.
             </p>
           </div>
 
           <div className="logbook-header-right">
-            <div className="logbook-meta-status font-mono">
-              <span className="logbook-status-dot" aria-hidden="true" />
-              <span>POSTBOX OPEN · {memos.length} PINNED</span>
-            </div>
             <button
               type="button"
               onClick={() => setIsStudioOpen(true)}
               className="logbook-cta-btn cursor-target font-mono"
               aria-label="Open memo typewriter studio"
             >
-              <span>WRITE A MEMO</span>
+              <span>LEAVE A MEMO</span>
               <span className="logbook-cta-arrow" aria-hidden="true">↗</span>
             </button>
           </div>
