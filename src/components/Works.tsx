@@ -213,7 +213,7 @@ export const Works: React.FC = () => {
         {/* Top Header Datum Bar */}
         <header className="swiss-header-row">
           <div className="swiss-header-left font-mono">
-            <span className="designer-name">SYAFIQ ABIYYU TAQI</span>
+            <span className="designer-name">SELVAGANT</span>
             <span className="header-sep">//</span>
             <span className="role-tag">ENGINEERING LOGS</span>
           </div>
