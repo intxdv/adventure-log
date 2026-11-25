@@ -34,7 +34,7 @@ export const Logbook: React.FC = () => {
   }, [loadMemos]);
 
   useEffect(() => {
-    if (isLoading || memos.length === 0 || isWallRevealed) return;
+    if (isLoading || memos.length === 0) return;
     const wallEl = wallRef.current;
     if (!wallEl || typeof IntersectionObserver === 'undefined') {
       setIsWallRevealed(true);
@@ -43,17 +43,21 @@ export const Logbook: React.FC = () => {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setIsWallRevealed(true);
-          observer.disconnect();
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setIsWallRevealed(true);
+          } else if (entry.boundingClientRect.top > 0) {
+            // Reset when scrolled back up above the section so exit + re-entry replay cleanly
+            setIsWallRevealed(false);
+          }
         }
       },
-      { threshold: 0.28, rootMargin: '0px 0px -60px 0px' }
+      { threshold: 0.22, rootMargin: '0px 0px -40px 0px' }
     );
 
     observer.observe(wallEl);
     return () => observer.disconnect();
-  }, [isLoading, memos.length, isWallRevealed]);
+  }, [isLoading, memos.length]);
 
   return (
     <section id="logbook" className="logbook-section" aria-labelledby="logbook-heading">
