@@ -27,28 +27,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Check if the authenticated user is an admin
-    // Note: Prototype check per specification; consider restricting to custom claims
-    // or verified allowlisted emails before production launch.
+    // Check if the authenticated user is the verified admin
     function isAdmin() {
-      return isAuthenticated() && request.auth.token.email != null;
-    }
-
-    // Check if the user owns the resource (for user-scoped documents)
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
-    }
-
-    // Verify UID hasn't been tampered with on create
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid;
-    }
-
-    // Ensure UID field is not modified on update
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == resource.data.uid;
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'selvagant@gmail.com';
     }
 
     // Validate required fields exist
