@@ -48,7 +48,7 @@ export const Logbook: React.FC = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.28, rootMargin: '0px 0px -60px 0px' }
     );
 
     observer.observe(wallEl);
@@ -111,7 +111,7 @@ export const Logbook: React.FC = () => {
               const tilt = TILT_ANGLES[index % TILT_ANGLES.length];
               const tapeClass = TAPE_POSITIONS[index % TAPE_POSITIONS.length];
               const logNumber = String(memos.length - index).padStart(3, '0');
-              const staggerDelay = `${Math.min(index, 8) * 180}ms`;
+              const staggerDelay = `${Math.min(index, 8) * 260}ms`;
 
               return (
                 <article
