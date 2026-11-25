@@ -42,7 +42,7 @@ export const Logbook: React.FC = () => {
               Visitor <em className="logbook-headline-italic">Log.</em>
             </h2>
             <p className="logbook-subtitle font-body">
-              A small wall for notes from visitors and friends. Reviewed before they go up.
+              Got a thought, question, or just passing through? Leave a note here.
             </p>
           </div>
 
