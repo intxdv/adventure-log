@@ -13,9 +13,9 @@ export interface FooterSocialLink {
 
 export const FOOTER_NAV_LINKS: FooterNavLink[] = [
   { index: '00', label: 'Intro', href: '#hero' },
-  { index: '01', label: 'Profile', href: '#about' },
-  { index: '02', label: 'Works', href: '#expeditions' },
-  { index: '03', label: 'Skills', href: '#arsenal' },
+  { index: '01', label: 'Profile', href: '#profile' },
+  { index: '02', label: 'Works', href: '#works' },
+  { index: '03', label: 'Skills', href: '#skills' },
   { index: '04', label: 'Contact', href: '#footer' },
 ];
 

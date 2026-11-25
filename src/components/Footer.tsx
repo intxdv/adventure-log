@@ -25,15 +25,15 @@ export const Footer: React.FC = () => {
           window.scrollTo({ top: stageTop, behavior: 'smooth' });
           return;
         }
-        if (id === 'about') {
+        if (id === 'profile') {
           window.scrollTo({ top: stageTop + maxScroll * 0.19, behavior: 'smooth' });
           return;
         }
-        if (id === 'expeditions') {
+        if (id === 'works') {
           window.scrollTo({ top: stageTop + maxScroll * 0.44, behavior: 'smooth' });
           return;
         }
-        if (id === 'arsenal') {
+        if (id === 'skills') {
           window.scrollTo({ top: stageTop + maxScroll, behavior: 'smooth' });
           return;
         }

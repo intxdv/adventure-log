@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import './About.css';
-import { ProfileDossierModal } from './ProfileDossierModal';
+import './Profile.css';
+import { ResumeModal } from './ResumeModal';
 
-export const About: React.FC = () => {
+export const Profile: React.FC = () => {
   const [hasImageError, setHasImageError] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
@@ -17,7 +17,7 @@ export const About: React.FC = () => {
 
   return (
     <section
-      id="about"
+      id="profile"
       className="about-section is-nocturne"
       aria-labelledby="about-heading"
     >
@@ -119,8 +119,8 @@ export const About: React.FC = () => {
         </article>
       </div>
 
-      {/* Profile & Resume Dossier Modal */}
-      <ProfileDossierModal
+      {/* Profile & Resume Modal */}
+      <ResumeModal
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
       />

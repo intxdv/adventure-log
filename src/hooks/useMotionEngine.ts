@@ -51,9 +51,9 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       // 1. HERO -> ABOUT CENTER CIRCLE PORTAL TRANSITION (CLIP-PATH BLOOM)
       // ======================================================================
       const stageWrapper = document.getElementById('hero-stage-wrapper');
-      const aboutSection = document.getElementById('about');
+      const aboutSection = document.getElementById('profile');
       const notchHeader = document.getElementById('top-notch-header');
-      const expeditionsSection = document.getElementById('expeditions');
+      const expeditionsSection = document.getElementById('works');
 
       if (stageWrapper && aboutSection) {
         let currentExpIndex = -1;
@@ -130,9 +130,9 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         });
 
         // 1a. Reset display and ensure bio container is 100% hidden initially
-        portalTimeline.set('#about', { display: 'flex', opacity: 0 }, 0);
+        portalTimeline.set('#profile', { display: 'flex', opacity: 0 }, 0);
         portalTimeline.set('.about-container', { opacity: 0 }, 0);
-        portalTimeline.set('#expeditions', { visibility: 'hidden', pointerEvents: 'none', display: 'none', yPercent: 100 }, 0);
+        portalTimeline.set('#works', { visibility: 'hidden', pointerEvents: 'none', display: 'none', yPercent: 100 }, 0);
         portalTimeline.set('#expeditions-swiss-container', { opacity: 0, pointerEvents: 'none' }, 0);
 
         // Konten kiri Hero (judul & bio) meredup lembut di awal scroll
@@ -253,13 +253,13 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           2.25
         );
 
-        // Background kanvas putih Section 02 siap solid & siapkan container expeditions
+        // Background kanvas putih Section 02 siap solid & siapkan container works
         portalTimeline.set('#expeditions-white-canvas', { opacity: 1 }, 2.20);
-        portalTimeline.set('#expeditions', { display: 'flex', visibility: 'visible', pointerEvents: 'auto' }, 2.20);
+        portalTimeline.set('#works', { display: 'flex', visibility: 'visible', pointerEvents: 'auto' }, 2.20);
 
         // Curtain Slide-Up: Lembaran Section 02 meluncur naik dari bawah secara linear 1:1 scalar scroll
         portalTimeline.fromTo(
-          '#expeditions',
+          '#works',
           { yPercent: 100 },
           {
             yPercent: 0,
@@ -269,8 +269,8 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           2.30
         );
 
-        // Sembunyikan Section 01 (#about) sepenuhnya setelah tirai Section 02 menutup sempurna (t = 3.00)
-        portalTimeline.set('#about', { opacity: 0, visibility: 'hidden', display: 'none' }, 3.00);
+        // Sembunyikan Section 01 (#profile) sepenuhnya setelah tirai Section 02 menutup sempurna (t = 3.00)
+        portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 3.00);
 
         // Munculkan konten showcase proyek Section 02 secara tenang dan proporsional
         portalTimeline.fromTo(
@@ -306,7 +306,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       // ======================================================================
       // 4. SELECTED EXPEDITIONS -> FIELD ARSENAL TRANSITION (DOSSIER SHEET OVERLAP)
       // ======================================================================
-      const arsenalSection = document.getElementById('arsenal') || document.getElementById('field-arsenal');
+      const arsenalSection = document.getElementById('skills') || document.getElementById('arsenal') || document.getElementById('field-arsenal');
       if (arsenalSection) {
 
         // 4c. Centered Header & Tagline Stagger Entrance

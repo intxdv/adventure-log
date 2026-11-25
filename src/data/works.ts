@@ -1,6 +1,6 @@
 import type { Expedition } from '../types';
 
-export const initialExpeditions: Expedition[] = [
+export const initialWorks: Expedition[] = [
   {
     id: 'lapor-fsm',
     indexNumber: 'EXP. 01 / 08',

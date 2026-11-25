@@ -2,22 +2,22 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
-import { initialExpeditions } from '../data/expeditions';
+import { initialWorks } from '../data/works';
 import type { Expedition } from '../types';
 import DepthCarousel from './ui/DepthCarousel';
-import './SelectedExpeditions.css';
+import './Works.css';
 
 gsap.registerPlugin(ScrollToPlugin);
 
-// 4 Top Featured Expeditions matching Robert Aperios editorial showcase
-const FEATURED_EXPEDITIONS = initialExpeditions.filter((exp) => exp.featured).slice(0, 4);
+// 4 Top Featured Works matching Robert Aperios editorial showcase
+const FEATURED_EXPEDITIONS = initialWorks.filter((exp) => exp.featured).slice(0, 4);
 
 const CAROUSEL_ITEMS = FEATURED_EXPEDITIONS.map((exp) => ({
   image: exp.image || '',
   alt: `${exp.title} exhibition display`,
 }));
 
-export const SelectedExpeditions: React.FC = () => {
+export const Works: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
   const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
@@ -76,7 +76,7 @@ export const SelectedExpeditions: React.FC = () => {
   const wheelLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const stage = document.getElementById('expeditions');
+    const stage = document.getElementById('works');
     if (!stage) return;
 
     const onWheel = (e: WheelEvent) => {
@@ -193,9 +193,9 @@ export const SelectedExpeditions: React.FC = () => {
 
   return (
     <section
-      id="expeditions"
+      id="works"
       className="expeditions-perspective-stage"
-      aria-label="Selected Expeditions: Swiss Editorial Showcase"
+      aria-label="Works: Swiss Editorial Showcase"
     >
       {/* 0. Expanding White/Neutral Canvas (Base for Section 3) */}
       <div id="expeditions-white-canvas" className="expeditions-white-canvas" aria-hidden="true" />
@@ -415,7 +415,7 @@ export const SelectedExpeditions: React.FC = () => {
       {/* Full 7-Expedition Repository Index Modal */}
       {isRepoModalOpen && (
         <CompleteArchiveModal
-          expeditions={initialExpeditions}
+          expeditions={initialWorks}
           onSelectDossier={(target) => {
             setOpenedFromArchive(true);
             setActiveDossier(target);

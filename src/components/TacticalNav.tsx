@@ -10,17 +10,17 @@ export interface NavSection {
 
 const DEFAULT_SECTIONS: NavSection[] = [
   { id: 'hero', index: '00', label: 'INTRO', alt: '00' },
-  { id: 'about', index: '01', label: 'PROFILE', alt: '01' },
-  { id: 'expeditions', index: '02', label: 'WORKS', alt: '02' },
-  { id: 'arsenal', index: '03', label: 'SKILLS', alt: '03' },
+  { id: 'profile', index: '01', label: 'PROFILE', alt: '01' },
+  { id: 'works', index: '02', label: 'WORKS', alt: '02' },
+  { id: 'skills', index: '03', label: 'SKILLS', alt: '03' },
   { id: 'footer', index: '04', label: 'CONTACT', alt: '04' },
 ];
 
 const MOBILE_LABELS: Record<string, string> = {
   hero: 'INTRO',
-  about: 'PROFILE',
-  expeditions: 'WORKS',
-  arsenal: 'SKILLS',
+  profile: 'PROFILE',
+  works: 'WORKS',
+  skills: 'SKILLS',
   footer: 'CONTACT',
 };
 
@@ -107,11 +107,11 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         if (clampedFloat < 0.5) {
           setActiveId('hero');
         } else if (clampedFloat < 1.5) {
-          setActiveId('about');
+          setActiveId('profile');
         } else if (clampedFloat < 2.5) {
-          setActiveId('expeditions');
+          setActiveId('works');
         } else if (clampedFloat < 3.5) {
-          setActiveId('arsenal');
+          setActiveId('skills');
         } else {
           setActiveId('footer');
         }
@@ -146,17 +146,17 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         window.scrollTo({ top: stageTop, behavior: 'smooth' });
         return;
       }
-      if (id === 'about') {
-        // Scroll to About resting/reading zone (progress 0.19)
+      if (id === 'profile') {
+        // Scroll to Profile resting/reading zone (progress 0.19)
         window.scrollTo({ top: stageTop + maxScroll * 0.19, behavior: 'smooth' });
         return;
       }
-      if (id === 'expeditions') {
-        // Scroll to Selected Expeditions stage (progress 0.44 - Mock 0)
+      if (id === 'works') {
+        // Scroll to Works stage (progress 0.44 - Mock 0)
         window.scrollTo({ top: stageTop + maxScroll * 0.44, behavior: 'smooth' });
         return;
       }
-      if (id === 'arsenal') {
+      if (id === 'skills') {
         const targetScroll = stageTop + maxScroll;
         window.scrollTo({ top: targetScroll, behavior: 'smooth' });
         return;
@@ -192,7 +192,7 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   return (
     <>
       {/* Desktop Vertical Rail */}
-      <nav className={`tactical-nav-rail ${activeId === 'about' ? 'theme-dark' : ''}`} aria-label="Expedition Sections">
+      <nav className={`tactical-nav-rail ${activeId === 'profile' ? 'theme-dark' : ''}`} aria-label="Expedition Sections">
         {/* Reading Progress Telemetry Header */}
         <div className="tactical-nav-altimeter">
           <span className="alt-label">PROGRESS</span>
@@ -282,7 +282,7 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
 
       {/* Mobile Floating Telemetry Navigation Dock */}
       <nav className="tactical-nav-mobile font-mono" aria-label="Mobile Section Navigation">
-        <div className={`mobile-nav-pill ${activeId === 'about' ? 'theme-dark' : ''}`}>
+        <div className={`mobile-nav-pill ${activeId === 'profile' ? 'theme-dark' : ''}`}>
           <div className="mobile-nav-telemetry">
             <span className="mobile-alt-val">+{altimeter}M</span>
             <span className="mobile-sec-name">[{currentSection.index}] {MOBILE_LABELS[currentSection.id] || currentSection.label}</span>

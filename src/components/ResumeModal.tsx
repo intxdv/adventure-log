@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
-export interface ProfileDossierModalProps {
+export interface ResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-export const ProfileDossierModal: React.FC<ProfileDossierModalProps> = ({ isOpen, onClose }) => {
+export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
   // Prevent background scroll and handle Escape key without touching html/body overflow (which breaks sticky positioning)
   useEffect(() => {
     if (!isOpen) return;
