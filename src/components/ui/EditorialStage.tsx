@@ -238,6 +238,8 @@ export const EditorialStage = ({
             className="editorial-stage__arrow editorial-stage__arrow--prev"
             aria-label="Previous project"
             disabled={safeActive === 0}
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               goTo(safeActive - 1);
@@ -259,6 +261,8 @@ export const EditorialStage = ({
             className="editorial-stage__arrow editorial-stage__arrow--next"
             aria-label="Next project"
             disabled={safeActive === count - 1}
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               goTo(safeActive + 1);
