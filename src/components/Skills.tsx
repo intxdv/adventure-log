@@ -26,7 +26,7 @@ export const Skills: React.FC = () => {
   }));
 
   return (
-    <section id="skills" className="arsenal-section hairline-b" aria-labelledby="arsenal-heading">
+    <section id="skills" className="arsenal-section" aria-labelledby="arsenal-heading">
       <div className="arsenal-container">
 
         {/* Section Header: Horizontal Tri-Column Alignment (Badge, Title, Telemetry) */}
