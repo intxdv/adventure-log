@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { initialWorks } from '../data/works';
 import type { Expedition } from '../types';
-import DepthCarousel from './ui/DepthCarousel';
+import EditorialStage from './ui/EditorialStage';
 import './Works.css';
-
-gsap.registerPlugin(ScrollToPlugin);
 
 // 4 Top Featured Works matching Robert Aperios editorial showcase
 const FEATURED_EXPEDITIONS = initialWorks.filter((exp) => exp.featured).slice(0, 4);
@@ -15,6 +12,7 @@ const FEATURED_EXPEDITIONS = initialWorks.filter((exp) => exp.featured).slice(0,
 const CAROUSEL_ITEMS = FEATURED_EXPEDITIONS.map((exp) => ({
   image: exp.image || '',
   alt: `${exp.title} exhibition display`,
+  title: exp.title,
 }));
 
 export const Works: React.FC = () => {
@@ -25,11 +23,8 @@ export const Works: React.FC = () => {
 
   const isProgrammaticScrollRef = useRef(false);
   const programmaticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const activeIndexRef = useRef(activeIndex);
-
-  useEffect(() => {
-    activeIndexRef.current = activeIndex;
-  }, [activeIndex]);
+  const detailsRef = useRef<HTMLDivElement | null>(null);
+  const isFirstDetailsRenderRef = useRef(true);
 
   // Smooth project navigation with optional ScrollTrigger stage synchronization
   const goToProject = useCallback((newIndex: number, syncScroll = false) => {
@@ -71,85 +66,39 @@ export const Works: React.FC = () => {
     };
   }, [goToProject]);
 
-  // Section-wide discrete wheel listener with 100% symmetric effort for forward & backward swaps
-  const wheelLockRef = useRef(false);
-  const wheelLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  // Lightweight GPU-composited micro-reveal on project swap without DOM remounting
   useEffect(() => {
-    const stage = document.getElementById('works');
-    if (!stage) return;
+    if (isFirstDetailsRenderRef.current) {
+      isFirstDetailsRenderRef.current = false;
+      return;
+    }
+    const el = detailsRef.current;
+    if (!el) return;
 
-    const onWheel = (e: WheelEvent) => {
-      // 1. Guard: If modal is open, let native modal scroll freely
-      if (activeDossier || isRepoModalOpen || document.querySelector('.dossier-modal-backdrop')) return;
-      const modal = (e.target as HTMLElement | null)?.closest(
-        '.dossier-modal-backdrop, .dossier-modal-container, .dossier-modal-body'
-      );
-      if (modal) return;
-
-      // 2. Guard: Only intercept if section 3 is active
-      if (!stage.classList.contains('is-active')) return;
-
-      const delta = e.deltaY;
-      // Filter out small jitter (< 18px)
-      if (Math.abs(delta) < 18) return;
-
-      const currentIdx = activeIndexRef.current;
-
-      // 3. Boundary transitions: Let native scalar scroll flow naturally without hijacking
-      // If at last mockup (3) and scrolling down: allow natural scroll into Section 3 (Skills)
-      if (delta > 0 && currentIdx >= FEATURED_EXPEDITIONS.length - 1) {
-        return;
-      }
-
-      // If at first mockup (0) and scrolling up: allow natural scroll back to Section 1 (About)
-      if (delta < 0 && currentIdx <= 0) {
-        return;
-      }
-
-      // 5. Entrance dwell buffer protection:
-      // If at first mockup (0) and scrolling down, ensure user is docked on mockup 0 before advancing
-      if (delta > 0 && currentIdx === 0) {
-        const stageWrapper = document.getElementById('hero-stage-wrapper');
-        if (stageWrapper) {
-          const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-          const currentScrollRatio = (window.scrollY - stageWrapper.offsetTop) / maxScroll;
-          if (currentScrollRatio < 0.43) {
-            e.preventDefault();
-            if (wheelLockRef.current) return;
-            wheelLockRef.current = true;
-            goToProject(0, true);
-            if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-            wheelLockTimerRef.current = setTimeout(() => {
-              wheelLockRef.current = false;
-            }, 260);
-            return;
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        standard: '(prefers-reduced-motion: no-preference)',
+        reduced: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const isReduced = Boolean(context.conditions?.reduced);
+        gsap.fromTo(
+          el,
+          { autoAlpha: 0.25, y: isReduced ? 0 : 6 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: isReduced ? 0.14 : 0.24,
+            ease: 'power2.out',
+            overwrite: 'auto',
           }
-        }
+        );
       }
+    );
 
-      // 6. Inside Section between mockups:
-      // Intercept wheel and advance exactly 1 step with IDENTICAL effort in both directions
-      e.preventDefault();
-
-      if (wheelLockRef.current) return;
-      wheelLockRef.current = true;
-
-      const nextIdx = delta > 0 ? currentIdx + 1 : currentIdx - 1;
-      goToProject(nextIdx, true);
-
-      if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-      wheelLockTimerRef.current = setTimeout(() => {
-        wheelLockRef.current = false;
-      }, 260);
-    };
-
-    stage.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      stage.removeEventListener('wheel', onWheel);
-      if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-    };
-  }, [activeDossier, isRepoModalOpen, goToProject]);
+    return () => mm.revert();
+  }, [activeIndex]);
 
   // Modal keyboard accessibility (Escape key) & body scroll lock
   useEffect(() => {
@@ -248,8 +197,8 @@ export const Works: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Dynamic Project Details with Soft Micro-Fade & Drift Animation */}
-                <div key={activeIndex} className="swiss-project-dynamic-details">
+                {/* Dynamic Project Details with GPU-composited micro-reveal (no DOM remount) */}
+                <div ref={detailsRef} className="swiss-project-dynamic-details">
                   {/* Project Title & Metadata */}
                   <div className="swiss-left-project-info font-mono">
                     <h3 className="swiss-project-title font-display">
@@ -329,31 +278,14 @@ export const Works: React.FC = () => {
             </div>
           </div>
 
-          {/* RIGHT PANEL: Expansive 3D Visual Stage + Unified Tactical Datum Bar */}
+          {/* RIGHT PANEL: 2D GPU-Composited Editorial Stage + Unified Tactical Datum Bar */}
           <div className="swiss-col-stage">
             <div className="swiss-depth-carousel-wrapper">
-              <DepthCarousel
+              <EditorialStage
                 items={CAROUSEL_ITEMS}
-                cardWidth={720}
-                cardHeight={405}
-                radius={6}
-                tint="#121512"
-                depth={95}
-                spread={30}
-                tilt={4}
-                orientation="vertical"
-                verticalDirection="up"
-                perspective={1200}
-                visibleCards={3}
-                falloff={0.24}
-                blur={0}
-                duration={420}
-                ease="power2.out"
-                loop={false}
-                showControls={true}
-                showIndicators={false}
                 activeIndex={activeIndex}
-                onChange={(idx) => goToProject(idx, false)}
+                onChange={(idx) => goToProject(idx, true)}
+                showControls={true}
               />
             </div>
 

@@ -7,8 +7,8 @@
   grid-row: 1;
   position: sticky;
   top: 0;
-  height: 100vh;
-  min-height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
   width: 100%;
   z-index: 1;
   align-self: start;
@@ -19,6 +19,7 @@
   flex-direction: column;
   justify-content: center;
   box-sizing: border-box;
+  contain: layout style paint;
 }
 
 .expeditions-perspective-stage:not(.is-active) {
@@ -45,7 +46,6 @@
   z-index: 0;
   opacity: 0;
   pointer-events: none;
-  will-change: opacity;
 }
 
 /* 1. Main Swiss Container */
@@ -65,7 +65,6 @@
   height: 100%;
   box-sizing: border-box;
   opacity: 0;
-  will-change: opacity;
 }
 
 /* Crosshair Registration Marks (+) */
@@ -187,8 +186,7 @@
 .swiss-counter-track {
   display: flex;
   flex-direction: column;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  transition: transform 0.52s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .swiss-counter-num {
@@ -216,6 +214,7 @@
   line-height: 1.1;
   color: #121512;
   margin: 0 0 2px 0;
+  text-wrap: balance;
 }
 
 .swiss-project-cat {
@@ -247,24 +246,10 @@
   font-size: 0.55rem;
 }
 
-/* Dynamic Project Details Animation (Soft Micro-Fade & Drift) */
-@keyframes swissDetailsFadeSlide {
-  0% {
-    opacity: 0.15;
-    transform: translateY(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .swiss-project-dynamic-details {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  animation: swissDetailsFadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
 }
 
 /* Mid Section: Editorial Narrative, Impact & Arsenal Telemetry (Option A) */
@@ -377,6 +362,7 @@
   background: transparent;
   border: 1.5px solid #121512;
   padding: 8px 16px;
+  min-height: 44px;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -386,23 +372,32 @@
   gap: 8px;
   cursor: pointer;
   border-radius: 2px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: auto;
   white-space: nowrap;
 }
 
-.swiss-dossier-btn:hover {
-  background: #121512;
-  color: #ecebe8;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .swiss-dossier-btn:hover {
+    background: #121512;
+    color: #ecebe8;
+    transform: translateY(-1px);
+  }
+
+  .swiss-dossier-btn:hover .btn-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.swiss-dossier-btn:active {
+  transform: scale(0.97);
 }
 
 .swiss-dossier-btn .btn-arrow {
-  transition: transform 0.2s ease;
-}
-
-.swiss-dossier-btn:hover .btn-arrow {
-  transform: translate(2px, -2px);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* All Projects / Complete Archive Button (Positioned directly to the right of View Dossier) */
@@ -410,6 +405,7 @@
   background: rgba(74, 88, 68, 0.05);
   border: 1.5px solid var(--color-olive, #4A5844);
   padding: 8px 14px;
+  min-height: 44px;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -419,23 +415,32 @@
   gap: 8px;
   cursor: pointer;
   border-radius: 2px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: auto;
   white-space: nowrap;
 }
 
-.swiss-all-projects-btn:hover {
-  background: var(--color-olive, #4A5844);
-  color: #ecebe8;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .swiss-all-projects-btn:hover {
+    background: var(--color-olive, #4A5844);
+    color: #ecebe8;
+    transform: translateY(-1px);
+  }
+
+  .swiss-all-projects-btn:hover .btn-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.swiss-all-projects-btn:active {
+  transform: scale(0.97);
 }
 
 .swiss-all-projects-btn .btn-arrow {
-  transition: transform 0.2s ease;
-}
-
-.swiss-all-projects-btn:hover .btn-arrow {
-  transform: translate(2px, -2px);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* ==========================================================================
@@ -452,6 +457,7 @@
   background: rgba(255, 255, 255, 0.28);
   min-width: 0;
   box-sizing: border-box;
+  contain: layout style paint;
 }
 
 .swiss-depth-carousel-wrapper {
@@ -579,19 +585,33 @@
   color: #ECEBE8;
   border: 1.5px solid #141714;
   padding: 8px 14px;
+  min-height: 44px;
   border-radius: 2px;
   cursor: pointer;
   text-align: left;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   box-shadow: 0 4px 14px rgba(74, 88, 68, 0.22);
   pointer-events: auto;
 }
 
-.swiss-archive-highlight-btn:hover {
-  background: #141714;
-  color: #ECEBE8;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(18, 21, 18, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .swiss-archive-highlight-btn:hover {
+    background: #141714;
+    color: #ECEBE8;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(18, 21, 18, 0.3);
+  }
+
+  .swiss-archive-highlight-btn:hover .cta-arrow {
+    transform: translate(3px, -3px);
+  }
+}
+
+.swiss-archive-highlight-btn:active {
+  transform: scale(0.97);
 }
 
 .swiss-archive-highlight-btn .cta-kicker {
@@ -638,21 +658,19 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(18, 20, 18, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(18, 20, 18, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(1rem, 3vw, 2.5rem);
   overscroll-behavior: contain;
   touch-action: none;
-  animation: modalBackdropFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalBackdropFadeIn 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .dossier-modal-backdrop.is-stacked {
   z-index: 10000;
-  background: rgba(18, 20, 18, 0.72);
+  background: rgba(18, 20, 18, 0.84);
 }
 
 .dossier-modal-container {
@@ -757,6 +775,7 @@
   letter-spacing: -0.03em;
   color: var(--color-ink);
   margin: 0 0 4px 0;
+  text-wrap: balance;
 }
 
 .dossier-tagline {
@@ -851,6 +870,7 @@
   line-height: 1.6;
   color: var(--color-ink);
   margin: 0;
+  max-width: 62ch;
 }
 
 .dossier-bullet-list {
@@ -922,6 +942,7 @@
 
 .dossier-action-btn {
   padding: 8px 18px;
+  min-height: 44px;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -930,7 +951,15 @@
   align-items: center;
   gap: 8px;
   border-radius: 2px;
-  transition: all 0.2s ease;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dossier-action-btn:active {
+  transform: scale(0.97);
 }
 
 .dossier-action-btn.primary {
@@ -968,18 +997,22 @@
   background-color: var(--color-canvas);
   cursor: pointer;
   user-select: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.archive-row-card:hover {
-  border-color: var(--color-olive);
-  background-color: #FFFFFF;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(18, 21, 18, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .archive-row-card:hover {
+    border-color: var(--color-olive);
+    background-color: #FFFFFF;
+    transform: translateY(-1px);
+  }
 }
 
 .archive-row-card:active {
-  transform: translateY(0);
+  transform: scale(0.99);
 }
 
 .archive-row-card:focus-visible {
@@ -1031,7 +1064,11 @@
   font-weight: 700;
   border-radius: 2px;
   pointer-events: none;
-  transition: all 0.2s ease;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .archive-row-card:hover .archive-row-btn {
@@ -1163,12 +1200,19 @@
     word-break: break-word;
   }
 
-  /* Hide long specifications and secondary metadata on mobile */
+  /* Keep category & status visible on mobile for immediate context; hide verbose spec box */
   .swiss-left-body,
-  .swiss-project-cat,
-  .swiss-project-role,
-  .swiss-project-status {
+  .swiss-project-role {
     display: none !important;
+  }
+
+  .swiss-project-cat {
+    font-size: 0.6rem;
+    margin-bottom: 2px;
+  }
+
+  .swiss-project-status {
+    font-size: 0.56rem;
   }
 
   .swiss-left-bottom {
