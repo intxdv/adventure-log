@@ -1,4 +1,4 @@
-# 🧭 Adventure Log — Digital Field Journal
+# Adventure Log — Digital Field Journal
 
 <p align="center">
   <img src="./public/og-image.png" alt="Adventure Log — Digital Field Journal Preview" width="100%" style="border-radius: 8px;" />
@@ -7,114 +7,155 @@
 > **"A field journal where precision engineering meets organic exploration."**  
 > Digital Field Journal & Engineering Portfolio of **Syafiq Abiyyu Taqi (Taki)** — Software Developer & Builder specializing in Fullstack Web, Applied AI, and Developer Tools.
 
+**Live:** [adventure-log.web.app](https://adventure-log.web.app)
+
 ---
 
-## 🌟 Key Highlights
+## Key Highlights
 
-- **Tactical Cartography Aesthetic**: Cutout notch dock with inverted rounded ears, live Asia/Jakarta (WIB) telemetry clock, geographic coordinates, and tactile paper grain overlay.
-- **Interactive 3D Stage**: Three.js compass viewport (`HeroCompass3D`) with dynamic camera parallax, atmospheric lighting, and procedural materials.
-- **Curated Expeditions**: Detailed showcase for production projects including XHTML Reader Previewer (VS Code & Antigravity Extension), Kagu Voice AI (Browser Extension), NoteCraft (Flutter mobile game), and DBS Foundation Computer Vision Fatigue Screening Tool.
-- **Field Arsenal**: Structured technical capability matrix across 3 core pillars:
+- **Tactical Cartography Aesthetic** — Cutout notch dock with inverted rounded ears, live Asia/Jakarta (WIB) telemetry clock, geographic coordinates, and tactile paper grain overlay.
+- **Interactive 3D Compass** — Three.js compass viewport (`HeroCompass3D`) with dynamic camera parallax, atmospheric lighting, procedural materials, and scroll-driven warp bearing with procedural SFX.
+- **Swiss Editorial Works Stage** — Scroll-coupled `CombinationDial` rotary instrument driving a `ScrollStack` poster timeline through 4 project stations, culminating in a spin-warp void portal to a full Expedition Index vault with category filters and live dossier preview.
+- **Centralized Web Audio SFX** — Procedural sound engine (`soundEngine.ts`) synthesizing mechanical detents, ratchet bursts, compass warp bearings, vault shutters, and UI micro-ticks, controlled by a frameless signal-wave toggle.
+- **Curated Expeditions** — Production projects including XHTML Reader Previewer, Kagu Voice AI, NoteCraft, Aware (DBS Foundation CV Fatigue Screening), Lapor FSM, DipoFeed, Baca di Teras, and ORV Fan-Translation.
+- **Field Arsenal** — Structured technical capability matrix across 3 core pillars:
   - `01` **Fullstack Web Systems** (React 19, TypeScript, Node.js, Express, PostgreSQL, REST APIs)
   - `02` **Applied AI & Machine Learning** (Gemini Live API, Whisper, MediaPipe CV, Local SLMs)
   - `03` **Developer Tooling & Extensions** (VS Code Webviews, WXT, Manifest V3, EPUB3 & OPF standards)
-- **Field Dossier & ATS Resume**: Interactive modal resume viewer with synced career data and one-click download for a single-page ATS-formatted PDF resume (`resume-syafiq-abiyyu-taqi.pdf`).
-- **Privacy Telemetry**: Lightweight, privacy-first analytics powered by Umami.
+- **Visitor Logbook** — Firebase-backed public guestbook with memo studio, curator admin console, and PIN/Google Auth gate.
+- **Resume Editor Dashboard** — Admin-only `/wanderer` route with live PDF preview, side-by-side split editing, Google Auth, and cutting mat backdrop animation.
+- **Field Dossier & ATS Resume** — Interactive modal resume viewer with synced career data and PDF generation via `pdf-lib`.
+- **Privacy Telemetry** — Lightweight, privacy-first analytics powered by Umami.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## Tech Stack & Architecture
 
-- **Core Framework**: React 19, TypeScript, & Vite 8
-- **3D Graphics & Canvas**: Three.js (dynamic lighting, custom geometry, lazy-loaded chunking)
-- **Animation Engine**: GSAP (GreenSock) & ScrollToPlugin
-- **Styling Architecture**: Vanilla CSS with structured design tokens (`tokens.css`, `global.css`, `fonts.css`)
-- **Typography**: `Lufga` (Display), `Newsreader` (Editorial Serif), `Printvetica` (Brutalist Technical Display), and `JetBrains Mono` (Telemetry & Code)
-- **Code Quality & Linter**: Oxlint & TypeScript project references (`tsc -b`)
+| Layer | Technology |
+|---|---|
+| **Core Framework** | React 19, TypeScript, Vite 8 |
+| **3D Graphics** | Three.js (dynamic lighting, custom geometry, lazy-loaded chunking) |
+| **Animation Engine** | GSAP & ScrollTrigger (scroll-coupled timelines, pinning, scrubbing) |
+| **Audio** | Web Audio API procedural synthesizer (`soundEngine.ts`) |
+| **Backend** | Firebase (Firestore, Auth, Hosting, Security Rules) |
+| **PDF** | pdf-lib (ATS generation), pdfjs-dist (canvas preview) |
+| **Styling** | Vanilla CSS with structured design tokens (`tokens.css`, `global.css`, `fonts.css`) |
+| **Typography** | Lufga (Display), Newsreader (Editorial Serif), Printvetica (Brutalist Technical), JetBrains Mono (Telemetry) |
+| **Code Quality** | Oxlint & TypeScript project references (`tsc -b`) |
+| **Hosting** | Firebase Hosting with CSP headers |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 adventure-log/
 ├── public/
-│   ├── fonts/                         # Optimized WOFF2 font assets
-│   ├── images/                        # Background landscapes & expedition mockups
-│   ├── logo/                          # Scalable SVG brand assets
-│   ├── resume-syafiq-abiyyu-taqi.pdf  # 1-page ATS formatted resume
-│   ├── og-image.png                   # 1200x630 social share card
-│   ├── noise.svg                      # Tactile paper grain filter
-│   └── favicon.svg                    # Cartographer compass mark
+│   ├── fonts/                             # Optimized WOFF2 font assets
+│   ├── images/                            # Landscapes, expedition mockups (.webp)
+│   ├── logo/                              # Scalable SVG brand assets
+│   ├── _headers                           # CSP & security response headers
+│   ├── og-image.png                       # 1200x630 social share card
+│   ├── noise.svg                          # Tactile paper grain filter
+│   └── favicon.svg                        # Cartographer compass mark
 ├── src/
-│   ├── assets/                        # Static UI icons & vector assets
-│   ├── components/                    # Modular UI components
-│   │   ├── ui/                        # Reusable presentation widgets
-│   │   │   ├── AccordionGallery.tsx   # Expandable project gallery cards
-│   │   │   ├── DepthCarousel.tsx      # Tactile depth preview carousel
-│   │   │   └── PixelSwap.tsx          # Canvas pixel scramble effect
-│   │   ├── Preloader.tsx              # Asset readiness counter & curtain reveal
-│   │   ├── TacticalNav.tsx            # Floating tactile navigation rail
-│   │   ├── Header.tsx                 # Telemetry notch dock & coordinates
-│   │   ├── Hero.tsx                   # Opening hero narrative
-│   │   ├── HeroCompass3D.tsx          # Interactive 3D Three.js compass
-│   │   ├── About.tsx                  # Profile polaroid, dossier button & narrative
-│   │   ├── ProfileDossierModal.tsx    # Resume modal viewer & PDF downloader
-│   │   ├── SelectedExpeditions.tsx    # Project catalog with category filters
-│   │   ├── FieldArsenal.tsx           # 3-pillar technical capability matrix
-│   │   ├── Footer.tsx                 # Colophon footer & depth landscape stage
-│   │   └── TargetCursor.tsx           # Custom crosshair tactical cursor
-│   ├── data/                          # Typed static dataset (arsenal, expeditions)
-│   ├── hooks/                         # Viewport, telemetry, & interaction hooks
-│   ├── styles/                        # Modular tokens, reset, & typography
-│   ├── types/                         # TypeScript domain contracts
-│   ├── App.tsx                        # Root layout orchestrator
-│   └── main.tsx                       # React application entrypoint
+│   ├── components/
+│   │   ├── admin/                         # Resume Editor dashboard modules
+│   │   │   ├── CuttingMatBackground.tsx   # Animated cutting mat backdrop
+│   │   │   ├── ResumeEditor.tsx           # Sidebar editor with live preview
+│   │   │   ├── LiveSplitPreview.tsx       # Side-by-side PDF preview pane
+│   │   │   ├── PdfCanvasViewer.tsx        # Zoomable PDF canvas renderer
+│   │   │   └── PdfPreviewModal.tsx        # Full-screen PDF preview modal
+│   │   ├── ui/                            # Reusable presentation widgets
+│   │   │   ├── AccordionGallery.tsx       # Expandable project gallery cards
+│   │   │   ├── CombinationDial.tsx        # 4-layer CAD rotary dial instrument
+│   │   │   ├── ScrollStack.tsx            # Scroll-coupled poster stack timeline
+│   │   │   └── Sidebar.tsx                # Composable icon-collapsible sidebar
+│   │   ├── Preloader.tsx                  # Asset readiness counter & curtain reveal
+│   │   ├── TacticalNav.tsx                # Floating navigation rail & SFX toggle
+│   │   ├── Header.tsx                     # Telemetry notch dock & coordinates
+│   │   ├── Hero.tsx                       # Opening hero narrative & parallax stage
+│   │   ├── HeroCompass3D.tsx              # Interactive 3D Three.js compass
+│   │   ├── Profile.tsx                    # Bio section with dossier & resume modal
+│   │   ├── ResumeModal.tsx                # Interactive resume viewer & PDF download
+│   │   ├── Works.tsx                      # Swiss editorial works stage & vault
+│   │   ├── Skills.tsx                     # 3-pillar technical capability matrix
+│   │   ├── Logbook.tsx                    # Public visitor guestbook
+│   │   ├── MemoStudioModal.tsx            # Guestbook memo composer
+│   │   ├── Footer.tsx                     # Colophon footer & depth landscape
+│   │   ├── TargetCursor.tsx               # Custom crosshair tactical cursor
+│   │   └── ErrorBoundary.tsx              # React error boundary fallback
+│   ├── data/                              # Typed static datasets
+│   │   ├── works.ts                       # Expedition project entries
+│   │   ├── skills.ts                      # Arsenal capability definitions
+│   │   ├── resume.ts                      # Resume schema & default baseline
+│   │   └── footer.ts                      # Footer link data
+│   ├── hooks/                             # Custom React hooks
+│   │   ├── useMotionEngine.ts             # GSAP ScrollTrigger orchestrator
+│   │   ├── useAssetReadiness.ts           # Preloader asset tracking
+│   │   └── useWibTime.ts                  # Live WIB timezone clock
+│   ├── lib/
+│   │   ├── firebase.ts                    # Firebase client, Auth & Firestore helpers
+│   │   └── resumePdf.ts                   # pdf-lib ATS resume generator
+│   ├── pages/
+│   │   └── AdminLogbook.tsx               # Curator console & resume editor gate
+│   ├── utils/
+│   │   └── soundEngine.ts                 # Web Audio procedural SFX synthesizer
+│   ├── styles/                            # Design tokens, reset, typography
+│   ├── types/                             # TypeScript domain contracts
+│   ├── App.tsx                            # Root layout & route orchestrator
+│   └── main.tsx                           # React application entrypoint
+├── firestore.rules                        # Firestore security rules
+├── firebase.json                          # Firebase project configuration
+└── package.json                           # Dependencies & scripts
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
-### 1. Prerequisites
-- Node.js 20+ (recommended LTS)
+### Prerequisites
+- Node.js 20+ (LTS recommended)
 - npm 10+
 
-### 2. Installation
-Clone the repository and install dependencies:
+### Installation
 ```bash
 git clone https://github.com/intxdv/adventure-log.git
 cd adventure-log
 npm install
 ```
 
-### 3. Development
-Start the local development server:
+### Development
 ```bash
 npm run dev
 ```
 Open `http://localhost:5173` in your browser.
 
-### 4. Linting
-Run static code analysis using Oxlint:
+### Linting
 ```bash
 npm run lint
 ```
 
-### 5. Production Build
-Compile TypeScript and build the production bundle:
+### Production Build
 ```bash
 npm run build
-```
-
-Preview the production build locally:
-```bash
 npm run preview
 ```
 
 ---
 
-## 📄 License & Attribution
+## Environment Variables
 
-- Built and maintained by [Syafiq Abiyyu Taqi (Taki)](https://github.com/intxdv).
-- © 2026 Syafiq Abiyyu Taqi. **All Rights Reserved**. See [LICENSE](LICENSE) for details.
+| Variable | Purpose |
+|---|---|
+| `VITE_CURATOR_PIN` | PIN for `/wanderer` admin sandbox access |
+| `VITE_FIREBASE_*` | Firebase project configuration keys |
+| `VITE_UMAMI_*` | Umami analytics endpoint & website ID |
+
+---
+
+## License & Attribution
+
+Built and maintained by [Syafiq Abiyyu Taqi (Taki)](https://github.com/intxdv).
+
+© 2026 Syafiq Abiyyu Taqi. **All Rights Reserved**. See [LICENSE](LICENSE) for details.
