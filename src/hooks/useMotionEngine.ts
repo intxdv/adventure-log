@@ -67,6 +67,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
 
       if (stageWrapper && aboutSection) {
         let currentExpIndex = -1;
+        let worksLeaderSynced = false;
 
         const dispatchCompassWarp = (progress: number, immediate = false) => {
           const compassWarp = Math.min(1.0, Math.max(0.0, progress / 0.11));
@@ -142,8 +143,16 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
                     new CustomEvent('adventure:expedition-change', { detail: { index: targetExp } })
                   );
                 }
+
+                if (self.progress >= 0.425 && !worksLeaderSynced) {
+                  worksLeaderSynced = true;
+                  window.dispatchEvent(new CustomEvent('adventure:works-leader-sync'));
+                } else if (self.progress < 0.40) {
+                  worksLeaderSynced = false;
+                }
               } else {
                 currentExpIndex = -1;
+                worksLeaderSynced = false;
               }
             },
           },
@@ -160,7 +169,14 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('#profile', { display: 'flex', opacity: 0 }, 0);
         portalTimeline.set('.about-container', { opacity: 0 }, 0);
         portalTimeline.set('#works', { visibility: 'hidden', pointerEvents: 'none', display: 'none', yPercent: 100 }, 0);
-        portalTimeline.set('#expeditions-swiss-container', { opacity: 0, pointerEvents: 'none' }, 0);
+        portalTimeline.set('#expeditions-swiss-container', { opacity: 1, pointerEvents: 'none' }, 0);
+        portalTimeline.set('#works-entrance-wordmark', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 14, scale: prefersReducedMotion ? 1 : 0.98 }, 0);
+        portalTimeline.set('.swiss-crosshair', { autoAlpha: 0 }, 0);
+        portalTimeline.set('.swiss-col-dial', { autoAlpha: 0, x: prefersReducedMotion ? 0 : -68 }, 0);
+        portalTimeline.set('.cad-leader-overlay', { autoAlpha: 0 }, 0);
+        portalTimeline.set('.swiss-stage-top-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : -28 }, 0);
+        portalTimeline.set('.swiss-stage-bottom-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 30 }, 0);
+        portalTimeline.set('.works-poster-stack-shell', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 88, scale: prefersReducedMotion ? 1 : 0.94 }, 0);
 
         // Konten kiri Hero (judul & bio) meredup lembut di awal scroll
         portalTimeline.fromTo(
@@ -282,37 +298,115 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           2.25
         );
 
-        // Background kanvas putih Section 02 siap solid & siapkan container works
-        portalTimeline.set('#expeditions-white-canvas', { opacity: 1 }, 2.20);
-        portalTimeline.set('#works', { display: 'flex', visibility: 'visible', pointerEvents: 'auto' }, 2.20);
+        // Background kanvas putih Section 02 siap solid & siapkan container works (kosong penuh)
+        portalTimeline.set('#expeditions-white-canvas', { opacity: 1 }, 2.15);
+        portalTimeline.set('#works', { display: 'flex', visibility: 'visible', pointerEvents: 'auto' }, 2.15);
 
-        // Curtain Slide-Up: Lembaran Section 02 meluncur naik dari bawah secara linear 1:1 scalar scroll
+        // Curtain Slide-Up: Lembaran Section 02 kosong meluncur naik menutup layar penuh pada t = 2.75
         portalTimeline.fromTo(
           '#works',
           { yPercent: 100 },
           {
             yPercent: 0,
-            duration: 0.70,
+            duration: 0.60,
             ease: 'none',
           },
-          2.30
+          2.15
         );
 
-        // Sembunyikan Section 01 (#profile) & 3D Hero Compass setelah tirai Section 02 menutup sempurna (t = 3.00)
-        portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 3.00);
-        portalTimeline.set('.hero-compass-3d-wrapper', { visibility: 'hidden', pointerEvents: 'none' }, 2.20);
+        // Sembunyikan Section 01 (#profile) & 3D Hero Compass setelah tirai Section 02 menutup sempurna
+        portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 2.78);
+        portalTimeline.set('.hero-compass-3d-wrapper', { visibility: 'hidden', pointerEvents: 'none' }, 2.15);
+        portalTimeline.set('#expeditions-swiss-container', { pointerEvents: 'auto' }, 2.86);
 
-        // Munculkan konten showcase proyek Section 02 secara tenang dan proporsional
+        // Step 1 (t = 2.86 -> 3.30): Reveal tulisan WORKS fade perlahan di atas kanvas kosong, lalu meredup keluar
         portalTimeline.fromTo(
-          '#expeditions-swiss-container',
-          { opacity: 0, y: 24 },
+          '#works-entrance-wordmark',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 14, scale: prefersReducedMotion ? 1 : 0.98 },
           {
-            opacity: 1,
+            autoAlpha: 1,
             y: 0,
-            duration: 0.40,
-            ease: 'none',
+            scale: 1,
+            duration: 0.22,
+            ease: 'power2.out',
           },
+          2.86
+        );
+        portalTimeline.to(
+          '#works-entrance-wordmark',
+          {
+            autoAlpha: 0,
+            y: prefersReducedMotion ? 0 : -10,
+            scale: prefersReducedMotion ? 1 : 1.01,
+            duration: 0.16,
+            ease: 'power2.in',
+          },
+          3.14
+        );
+        portalTimeline.fromTo(
+          '.swiss-crosshair',
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.24, ease: 'power2.out' },
           2.90
+        );
+
+        // Step 2 (t = 3.24 -> 3.68): Dial masuk dari kiri, judul dari atas, info project dari bawah
+        portalTimeline.fromTo(
+          '.swiss-col-dial',
+          { autoAlpha: 0, x: prefersReducedMotion ? 0 : -68 },
+          {
+            autoAlpha: 1,
+            x: 0,
+            duration: 0.30,
+            ease: 'power3.out',
+          },
+          3.24
+        );
+        portalTimeline.fromTo(
+          '.swiss-stage-top-meta',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : -28 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.28,
+            ease: 'power3.out',
+          },
+          3.26
+        );
+        portalTimeline.fromTo(
+          '.swiss-stage-bottom-meta',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 30 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.28,
+            ease: 'power3.out',
+          },
+          3.28
+        );
+        portalTimeline.fromTo(
+          '.cad-leader-overlay',
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.18,
+            ease: 'power2.out',
+          },
+          3.52
+        );
+
+        // Step 3 (t = 3.48 -> 3.80): Poster project masuk dari bawah seperti perpindahan kartu berikutnya
+        portalTimeline.fromTo(
+          '.works-poster-stack-shell',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 88, scale: prefersReducedMotion ? 1 : 0.94 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.32,
+            ease: 'power3.out',
+          },
+          3.48
         );
 
         // ----------------------------------------------------------------------
