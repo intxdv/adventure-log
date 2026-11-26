@@ -16,6 +16,11 @@
   display: none;
 }
 
+.scroll-stack--controlled {
+  height: 100%;
+  overflow: hidden;
+}
+
 .scroll-stack__inner {
   position: relative;
   padding-inline: 0;

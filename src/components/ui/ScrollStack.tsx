@@ -20,6 +20,7 @@ export interface ScrollStackItemProps {
 
 export interface ScrollStackHandle {
   scrollToIndex: (index: number) => void;
+  setProgress: (progress: number) => void;
 }
 
 export interface ScrollStackProps {
@@ -38,6 +39,7 @@ export interface ScrollStackProps {
   smoothScroll?: boolean;
   snap?: boolean;
   useWindowScroll?: boolean;
+  controlled?: boolean;
   onStackComplete?: () => void;
   onActiveIndexChange?: (index: number) => void;
   onProgressChange?: (progress: number) => void;
@@ -115,6 +117,7 @@ const ScrollStack = forwardRef<ScrollStackHandle, ScrollStackProps>(
       smoothScroll = true,
       snap = false,
       useWindowScroll = false,
+      controlled = false,
       onStackComplete,
       onActiveIndexChange,
       onProgressChange,
@@ -127,11 +130,15 @@ const ScrollStack = forwardRef<ScrollStackHandle, ScrollStackProps>(
     const settingsRef = useRef<StackSettings | null>(null);
     const scheduleRef = useRef<(() => void) | null>(null);
     const glideToIndexRef = useRef<((index: number) => void) | null>(null);
+    const setProgressRef = useRef<((progress: number) => void) | null>(null);
     const items = Children.toArray(children);
 
     useImperativeHandle(ref, () => ({
       scrollToIndex: (index: number) => {
         glideToIndexRef.current?.(index);
+      },
+      setProgress: (progress: number) => {
+        setProgressRef.current?.(progress);
       },
     }));
 
@@ -318,6 +325,24 @@ const ScrollStack = forwardRef<ScrollStackHandle, ScrollStackProps>(
         if (!frame) frame = requestAnimationFrame(update);
       };
 
+      let lastControlledProgress = 0;
+
+      setProgressRef.current = (progress: number) => {
+        const norm = Math.min(1, Math.max(0, progress));
+        lastControlledProgress = norm;
+        if (points.length > 1) {
+          const targetTop = points[0] + norm * (points[points.length - 1] - points[0]);
+          root.scrollTop = targetTop;
+        } else {
+          schedule();
+        }
+        if (frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+        update();
+      };
+
       const step = (now: number) => {
         const dt = Math.max(0.001, Math.min(0.05, (now - last) / 1000));
         last = now;
@@ -404,14 +429,26 @@ const ScrollStack = forwardRef<ScrollStackHandle, ScrollStackProps>(
         settleSoon();
       };
 
-      const observer = new ResizeObserver(schedule);
+      const observer = new ResizeObserver(() => {
+        if (controlled) {
+          update();
+          if (points.length > 1) {
+            root.scrollTop = points[0] + lastControlledProgress * (points[points.length - 1] - points[0]);
+            update();
+          }
+        } else {
+          schedule();
+        }
+      });
       observer.observe(root);
       observer.observe(inner);
-      target.addEventListener('scroll', onScroll, { passive: true });
-      target.addEventListener('wheel', onWheel, { passive: false });
-      target.addEventListener('pointerdown', onPress, { passive: true });
-      window.addEventListener('pointerup', onRelease, { passive: true });
-      window.addEventListener('pointercancel', onRelease, { passive: true });
+      if (!controlled) {
+        target.addEventListener('scroll', onScroll, { passive: true });
+        target.addEventListener('wheel', onWheel, { passive: false });
+        target.addEventListener('pointerdown', onPress, { passive: true });
+        window.addEventListener('pointerup', onRelease, { passive: true });
+        window.addEventListener('pointercancel', onRelease, { passive: true });
+      }
       window.addEventListener('resize', schedule);
       scheduleRef.current = schedule;
       update();
@@ -421,21 +458,30 @@ const ScrollStack = forwardRef<ScrollStackHandle, ScrollStackProps>(
         cancelAnimationFrame(glide);
         window.clearTimeout(rest);
         observer.disconnect();
-        target.removeEventListener('scroll', onScroll);
-        target.removeEventListener('wheel', onWheel);
-        target.removeEventListener('pointerdown', onPress);
-        window.removeEventListener('pointerup', onRelease);
-        window.removeEventListener('pointercancel', onRelease);
+        if (!controlled) {
+          target.removeEventListener('scroll', onScroll);
+          target.removeEventListener('wheel', onWheel);
+          target.removeEventListener('pointerdown', onPress);
+          window.removeEventListener('pointerup', onRelease);
+          window.removeEventListener('pointercancel', onRelease);
+        }
         window.removeEventListener('resize', schedule);
         scheduleRef.current = null;
         glideToIndexRef.current = null;
+        setProgressRef.current = null;
       };
-    }, [useWindowScroll]);
+    }, [useWindowScroll, controlled]);
 
     return (
       <div
         ref={rootRef}
-        className={`scroll-stack ${useWindowScroll ? 'scroll-stack--window' : 'scroll-stack--contained'} ${className}`.trim()}
+        className={`scroll-stack ${
+          useWindowScroll
+            ? 'scroll-stack--window'
+            : controlled
+              ? 'scroll-stack--controlled'
+              : 'scroll-stack--contained'
+        } ${className}`.trim()}
       >
         <div ref={innerRef} className="scroll-stack__inner">
           {items.map((child, index) => {

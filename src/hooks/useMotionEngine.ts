@@ -66,7 +66,6 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       const expeditionsSection = document.getElementById('works');
 
       if (stageWrapper && aboutSection) {
-        let currentExpIndex = -1;
         let worksLeaderSynced = false;
 
         const dispatchCompassWarp = (progress: number, immediate = false) => {
@@ -118,40 +117,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
                 }
               }
 
-              // Synchronize 4 Featured Expeditions continuously based on scroll progress (bidirectional & reverse-safe)
-              // Calibrated for 520vh stage (effective scroll 420vh):
-              // Mock 0: 0.300 -> 0.500 (~84vh generous resting room for first project!)
-              // Mock 1: 0.500 -> 0.590 (~38vh)
-              // Mock 2: 0.590 -> 0.680 (~38vh)
-              // Mock 3: 0.680 -> 0.770 (~38vh)
-              // At 0.770, Section 03 (Technical Capabilities) smoothly slides up over Section 02
-              if (self.progress >= 0.30) {
-                let targetExp = 0;
-                if (self.progress >= 0.72) {
-                  targetExp = 3;
-                } else if (self.progress >= 0.65) {
-                  targetExp = 2;
-                } else if (self.progress >= 0.59) {
-                  targetExp = 1;
-                } else {
-                  targetExp = 0;
-                }
-
-                if (targetExp !== currentExpIndex) {
-                  currentExpIndex = targetExp;
-                  window.dispatchEvent(
-                    new CustomEvent('adventure:expedition-change', { detail: { index: targetExp } })
-                  );
-                }
-
-                if (self.progress >= 0.53 && !worksLeaderSynced) {
-                  worksLeaderSynced = true;
-                  window.dispatchEvent(new CustomEvent('adventure:works-leader-sync'));
-                } else if (self.progress < 0.50) {
-                  worksLeaderSynced = false;
-                }
-              } else {
-                currentExpIndex = -1;
+              if (self.progress >= 0.485 && !worksLeaderSynced) {
+                worksLeaderSynced = true;
+                window.dispatchEvent(new CustomEvent('adventure:works-leader-sync'));
+              } else if (self.progress < 0.46) {
                 worksLeaderSynced = false;
               }
             },
@@ -303,24 +272,24 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('#expeditions-white-canvas', { opacity: 1 }, 2.10);
         portalTimeline.set('#works', { display: 'flex', visibility: 'visible', pointerEvents: 'auto' }, 2.10);
 
-        // Curtain Slide-Up: Lembaran Section 02 kosong meluncur naik menutup layar penuh pada t = 2.65
+        // Curtain Slide-Up: Lembaran Section 02 kosong meluncur naik menutup layar penuh pada t = 2.55
         portalTimeline.fromTo(
           '#works',
           { yPercent: 100 },
           {
             yPercent: 0,
-            duration: 0.55,
+            duration: 0.45,
             ease: 'none',
           },
           2.10
         );
 
         // Sembunyikan Section 01 (#profile) & 3D Hero Compass setelah tirai Section 02 menutup sempurna
-        portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 2.70);
+        portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 2.60);
         portalTimeline.set('.hero-compass-3d-wrapper', { visibility: 'hidden', pointerEvents: 'none' }, 2.10);
-        portalTimeline.set('#expeditions-swiss-container', { pointerEvents: 'auto' }, 2.86);
+        portalTimeline.set('#expeditions-swiss-container', { pointerEvents: 'auto' }, 2.70);
 
-        // Step 1 -> 2 (t = 2.86 -> 3.60): Reveal tulisan WORKS solid besar fade in perlahan & bertahan sejenak
+        // Step 1 -> 2 (t = 2.70 -> 3.32): Reveal tulisan WORKS solid besar fade in perlahan & bertahan sejenak
         portalTimeline.fromTo(
           '#works-entrance-wordmark',
           { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, scale: prefersReducedMotion ? 1 : 0.96 },
@@ -328,52 +297,52 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.44,
+            duration: 0.40,
             ease: 'power2.out',
           },
-          2.86
+          2.70
         );
 
-        // Step 3 (t = 3.60 -> 4.08): WORKS meredup keluar digantikan latar grid kotak-kotak cutting mat & crosshair
+        // Step 3 (t = 3.32 -> 3.76): WORKS meredup keluar digantikan latar grid kotak-kotak cutting mat & crosshair
         portalTimeline.to(
           '#works-entrance-wordmark',
           {
             autoAlpha: 0,
             y: prefersReducedMotion ? 0 : -10,
             scale: prefersReducedMotion ? 1 : 1.03,
-            duration: 0.42,
+            duration: 0.38,
             ease: 'power2.inOut',
           },
-          3.60
+          3.32
         );
         portalTimeline.fromTo(
           '#works-cutting-mat',
           { autoAlpha: 0 },
           {
             autoAlpha: 1,
-            duration: 0.46,
+            duration: 0.42,
             ease: 'power2.out',
           },
-          3.64
+          3.36
         );
         portalTimeline.fromTo(
           '.swiss-crosshair',
           { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.36, ease: 'power2.out' },
-          3.68
+          { autoAlpha: 1, duration: 0.34, ease: 'power2.out' },
+          3.40
         );
 
-        // Step 4 (t = 4.02 -> 4.56): Dial masuk dari kiri, judul dari atas, info project dari bawah
+        // Step 4 (t = 3.68 -> 4.14): Dial masuk dari kiri, judul dari atas, info project dari bawah
         portalTimeline.fromTo(
           '.swiss-col-dial',
           { autoAlpha: 0, x: prefersReducedMotion ? 0 : -72 },
           {
             autoAlpha: 1,
             x: 0,
-            duration: 0.46,
+            duration: 0.42,
             ease: 'power3.out',
           },
-          4.02
+          3.68
         );
         portalTimeline.fromTo(
           '.swiss-stage-top-meta',
@@ -381,10 +350,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.42,
+            duration: 0.38,
             ease: 'power3.out',
           },
-          4.05
+          3.71
         );
         portalTimeline.fromTo(
           '.swiss-stage-bottom-meta',
@@ -392,23 +361,23 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.42,
+            duration: 0.38,
             ease: 'power3.out',
           },
-          4.08
+          3.74
         );
         portalTimeline.fromTo(
           '.cad-leader-overlay',
           { autoAlpha: 0 },
           {
             autoAlpha: 1,
-            duration: 0.24,
+            duration: 0.22,
             ease: 'power2.out',
           },
-          4.38
+          3.98
         );
 
-        // Step 5 (t = 4.34 -> 4.78): Poster project naik dari bawah seperti perpindahan kartu berikutnya
+        // Step 5 (t = 3.94 -> 4.34): Poster project naik dari bawah & menetap pada progress 0.50
         portalTimeline.fromTo(
           '.works-poster-stack-shell',
           { autoAlpha: 0, y: prefersReducedMotion ? 0 : 96, scale: prefersReducedMotion ? 1 : 0.94 },
@@ -416,10 +385,27 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.44,
+            duration: 0.40,
             ease: 'power3.out',
           },
-          4.34
+          3.94
+        );
+
+        // Unified Scroll-Coupled Poster Stack & CAD Dial Scrub (t = 4.35 -> 6.78, progress 0.50 -> 0.78)
+        const worksProgressProxy = { progress: 0 };
+        portalTimeline.to(
+          worksProgressProxy,
+          {
+            progress: 1,
+            duration: 2.43,
+            ease: 'none',
+            onUpdate: () => {
+              window.dispatchEvent(
+                new CustomEvent('adventure:works-progress', { detail: { progress: worksProgressProxy.progress } })
+              );
+            },
+          },
+          4.35
         );
 
         // ----------------------------------------------------------------------

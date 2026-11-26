@@ -19,16 +19,10 @@ const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
 
 export const Works: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const activeIndexRef = useRef<number>(0);
-  const prevMainExpRef = useRef<number>(0);
   const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
   const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
   const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
 
-  const isProgrammaticScrollRef = useRef(false);
-  const programmaticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isStackSyncingRef = useRef(false);
-  const stackSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const footerMetaRef = useRef<HTMLDivElement | null>(null);
   const isFirstDetailsRenderRef = useRef(true);
@@ -40,62 +34,33 @@ export const Works: React.FC = () => {
   const leaderRingRef = useRef<SVGCircleElement | null>(null);
   const leaderDotRef = useRef<SVGCircleElement | null>(null);
 
-  // Smooth project navigation synchronizing ScrollStack + Dial + ScrollTrigger
-  const goToProject = useCallback((newIndex: number, syncScroll = false, syncStack = true) => {
+  // Unified navigation: clicking dial/poster scrolls the single main page timeline smoothly
+  const goToProject = useCallback((newIndex: number) => {
     if (newIndex < 0 || newIndex >= FEATURED_EXPEDITIONS.length) return;
-    activeIndexRef.current = newIndex;
-    setActiveIndex(newIndex);
-
-    if (syncStack) {
-      isStackSyncingRef.current = true;
-      if (stackSyncTimerRef.current) clearTimeout(stackSyncTimerRef.current);
-      stackSyncTimerRef.current = setTimeout(() => {
-        isStackSyncingRef.current = false;
-      }, 650);
-      stackRef.current?.scrollToIndex(newIndex);
-    }
-
-    if (syncScroll) {
-      isProgrammaticScrollRef.current = true;
-      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
-      programmaticTimerRef.current = setTimeout(() => {
-        isProgrammaticScrollRef.current = false;
-      }, 500);
-
-      const stageWrapper = document.getElementById('hero-stage-wrapper');
-      if (stageWrapper) {
-        prevMainExpRef.current = newIndex;
-        const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-        const progressMap = [0.55, 0.62, 0.69, 0.76];
-        const targetRatio = progressMap[newIndex] ?? (0.55 + newIndex * 0.07);
-        const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
-        window.scrollTo({ top: targetScroll, behavior: 'auto' });
-      }
+    const stageWrapper = document.getElementById('hero-stage-wrapper');
+    if (stageWrapper) {
+      const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
+      const progressMap = [0.50, 0.593, 0.687, 0.78];
+      const targetRatio = progressMap[newIndex] ?? (0.50 + newIndex * 0.093);
+      const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
+      window.scrollTo({ top: targetScroll, behavior: 'smooth' });
     }
   }, []);
 
-  // Listen for scroll synchronization events from GSAP motion engine
+  // Drive ScrollStack synchronously from unified page-scroll works progress
   useEffect(() => {
-    const handleExpeditionChange = (e: Event) => {
-      if (isProgrammaticScrollRef.current) return;
-      const customEvent = e as CustomEvent<{ index: number }>;
-      if (customEvent.detail && typeof customEvent.detail.index === 'number') {
-        const nextExp = customEvent.detail.index;
-        const prevMainExp = prevMainExpRef.current;
-        prevMainExpRef.current = nextExp;
-        if (nextExp > prevMainExp && activeIndexRef.current > nextExp) return;
-        if (nextExp < prevMainExp && activeIndexRef.current < nextExp) return;
-        goToProject(nextExp, false, true);
+    const handleWorksProgress = (e: Event) => {
+      const p = (e as CustomEvent<{ progress: number }>).detail?.progress;
+      if (typeof p === 'number') {
+        stackRef.current?.setProgress(p);
       }
     };
 
-    window.addEventListener('adventure:expedition-change', handleExpeditionChange);
+    window.addEventListener('adventure:works-progress', handleWorksProgress);
     return () => {
-      window.removeEventListener('adventure:expedition-change', handleExpeditionChange);
-      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
-      if (stackSyncTimerRef.current) clearTimeout(stackSyncTimerRef.current);
+      window.removeEventListener('adventure:works-progress', handleWorksProgress);
     };
-  }, [goToProject]);
+  }, []);
 
   // Lightweight GPU-composited micro-reveal on project swap (targets inner blocks so entrance wrapper never conflicts)
   useEffect(() => {
@@ -348,7 +313,7 @@ export const Works: React.FC = () => {
               ref={dialRef}
               items={DIAL_ITEMS}
               activeIndex={activeIndex}
-              onSelect={(idx) => goToProject(idx, true, true)}
+              onSelect={(idx) => goToProject(idx)}
             />
           </div>
 
@@ -384,16 +349,8 @@ export const Works: React.FC = () => {
                 dimAmount={0.18}
                 blurAmount={0}
                 holdDistance={90}
-                smoothScroll={true}
-                snap={true}
-                onProgressChange={(p) => {
-                  window.dispatchEvent(
-                    new CustomEvent('adventure:works-progress', { detail: { progress: p } })
-                  );
-                }}
+                controlled={true}
                 onActiveIndexChange={(idx) => {
-                  if (isStackSyncingRef.current) return;
-                  activeIndexRef.current = idx;
                   setActiveIndex(idx);
                 }}
               >
@@ -401,7 +358,7 @@ export const Works: React.FC = () => {
                   <ScrollStackItem
                     key={exp.id}
                     itemClassName="works-poster-card"
-                    onClick={() => goToProject(idx, true, true)}
+                    onClick={() => goToProject(idx)}
                   >
                     <div className="works-poster-chrome font-mono">
                       <span>FIG.0{idx + 1} // {exp.id.toUpperCase()}</span>
