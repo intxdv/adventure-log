@@ -42,6 +42,8 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     const prevIndexRef = useRef<number>(activeIndex);
     const isFirstRenderRef = useRef(true);
     const lastNotchRef = useRef<number>(0);
+    const lastDegRef = useRef<number>(activeIndex * ITEM_STEP_DEG);
+    const engagedStationRef = useRef<number>(activeIndex);
     const lastAudioAtRef = useRef<number>(0);
 
     const count = items.length;
@@ -263,6 +265,24 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     // Continuous scroll-coupled rotation via single gsap.quickTo (zero React re-renders or competing tweens)
     const lastProgressAtRef = useRef(0);
 
+    const kickPawl = useCallback((direction: 1 | -1) => {
+      const pawl = pawlRef.current;
+      if (!pawl) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      gsap.killTweensOf(pawl);
+      gsap.fromTo(
+        pawl,
+        { rotation: direction * 7, svgOrigin: '618 300' },
+        {
+          rotation: 0,
+          svgOrigin: '618 300',
+          duration: 0.56,
+          ease: 'elastic.out(1.2, 0.4)',
+        }
+      );
+    }, []);
+
     useEffect(() => {
       const rotor = rotorRef.current;
       if (!rotor) return;
@@ -281,6 +301,9 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         lastProgressAtRef.current = performance.now();
         const clamped = Math.min(1, Math.max(0, p));
         const deg = clamped * totalSweepDeg;
+        const prevDeg = lastDegRef.current;
+        lastDegRef.current = deg;
+
         quickRotateRef.current?.(-deg);
 
         if (angleTextRef.current) {
@@ -290,8 +313,33 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           detentTextRef.current.textContent = `${String(Math.round(clamped * 100)).padStart(2, '0')}%`;
         }
 
+        // Fire heavy station detent right on unit marks (01=0°, 02=32°, 03=64°, 04=96°), never at 16°/48°/80° half marks
+        if (engagedStationRef.current !== -1) {
+          const lockedDeg = engagedStationRef.current * ITEM_STEP_DEG;
+          if (Math.abs(deg - lockedDeg) > 6) {
+            engagedStationRef.current = -1;
+          }
+        }
+
+        let hitStation = -1;
+        for (let i = 0; i < count; i += 1) {
+          const stationDeg = i * ITEM_STEP_DEG;
+          const enteredZone = Math.abs(deg - stationDeg) <= 2.5;
+          const crossedStation =
+            (prevDeg < stationDeg && deg >= stationDeg) ||
+            (prevDeg > stationDeg && deg <= stationDeg);
+          if ((enteredZone || crossedStation) && engagedStationRef.current !== i) {
+            hitStation = i;
+          }
+        }
+
         const notchIndex = Math.round(deg / 8);
-        if (notchIndex !== lastNotchRef.current) {
+        if (hitStation !== -1) {
+          engagedStationRef.current = hitStation;
+          lastNotchRef.current = notchIndex;
+          kickPawl(deg >= prevDeg ? 1 : -1);
+          void playDetentClick('station');
+        } else if (notchIndex !== lastNotchRef.current) {
           lastNotchRef.current = notchIndex;
           if (notchIndex % 4 !== 0) {
             void playDetentClick('notch');
@@ -304,28 +352,28 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         window.removeEventListener('adventure:works-progress', onWorksProgress);
         quickRotateRef.current = null;
       };
-    }, [totalSweepDeg, playDetentClick]);
+    }, [count, totalSweepDeg, playDetentClick, kickPawl]);
 
     useEffect(() => {
       const rotor = rotorRef.current;
-      const pawl = pawlRef.current;
       if (!rotor) return;
 
       const targetAngle = -activeIndex * ITEM_STEP_DEG;
-      const direction = activeIndex >= prevIndexRef.current ? 1 : -1;
+      const direction: 1 | -1 = activeIndex >= prevIndexRef.current ? 1 : -1;
       const changed = prevIndexRef.current !== activeIndex;
       prevIndexRef.current = activeIndex;
 
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const animate = !isFirstRenderRef.current;
+      const scrollIdle = performance.now() - lastProgressAtRef.current > 400;
 
       if (!animate || reduced) {
         gsap.set(rotor, { rotation: targetAngle, svgOrigin: '300 300' });
-      } else if (changed && performance.now() - lastProgressAtRef.current > 120) {
+      } else if (changed && scrollIdle) {
         quickRotateRef.current?.(targetAngle);
       }
 
-      if (!animate || (changed && performance.now() - lastProgressAtRef.current > 120)) {
+      if (!animate || (changed && scrollIdle)) {
         if (angleTextRef.current) {
           angleTextRef.current.textContent = `${(activeIndex * ITEM_STEP_DEG).toFixed(1).padStart(5, '0')}°`;
         }
@@ -335,25 +383,15 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         }
       }
 
-      if (animate && changed && !reduced && pawl) {
-        gsap.killTweensOf(pawl);
-        gsap.fromTo(
-          pawl,
-          { rotation: direction * 7, svgOrigin: '618 300' },
-          {
-            rotation: 0,
-            svgOrigin: '618 300',
-            duration: 0.56,
-            ease: 'elastic.out(1.2, 0.4)',
-          }
-        );
-      }
-
-      if (animate && changed) {
-        playDetentClick();
+      // Only trigger fallback SFX/pawl when activeIndex jumped outside scroll-driven progression
+      if (animate && changed && scrollIdle) {
+        engagedStationRef.current = activeIndex;
+        lastDegRef.current = activeIndex * ITEM_STEP_DEG;
+        kickPawl(direction);
+        playDetentClick('station');
       }
       isFirstRenderRef.current = false;
-    }, [activeIndex, count, playDetentClick]);
+    }, [activeIndex, count, playDetentClick, kickPawl]);
 
     const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
       if ((e.target as HTMLElement).closest('button, [role="button"]')) return;
