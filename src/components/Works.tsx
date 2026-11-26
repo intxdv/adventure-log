@@ -25,8 +25,6 @@ const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
 
 export const Works: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [xrayMode, setXrayMode] = useState<boolean>(false);
-  const [sfxEnabled, setSfxEnabled] = useState<boolean>(false);
   const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
   const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
   const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
@@ -175,7 +173,7 @@ export const Works: React.FC = () => {
       clearTimeout(timerId);
       window.removeEventListener('resize', updateLeaderLine);
     };
-  }, [activeIndex, xrayMode, updateLeaderLine]);
+  }, [activeIndex, updateLeaderLine]);
 
   // Modal keyboard accessibility (Escape key) & body scroll lock
   useEffect(() => {
@@ -236,35 +234,16 @@ export const Works: React.FC = () => {
         <span className="swiss-crosshair ch-bc" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-br" aria-hidden="true">+</span>
 
-        {/* Top CAD Technical HUD Bar */}
+        {/* Top Header Datum Bar */}
         <header className="swiss-header-row">
           <div className="swiss-header-left font-mono">
-            <span className="cad-status-dot" aria-hidden="true" />
             <span className="designer-name">SELVAGANT</span>
             <span className="header-sep">//</span>
             <span className="role-tag">SELECTED WORKS</span>
           </div>
           <h2 className="swiss-main-title font-display">WORK</h2>
           <div className="swiss-header-right font-mono">
-            <button
-              type="button"
-              className={`cad-hud-btn${xrayMode ? ' is-active' : ''}`}
-              aria-pressed={xrayMode}
-              onClick={() => setXrayMode((v) => !v)}
-            >
-              {xrayMode ? '[ X-RAY ]' : '[ SOLID ]'}
-            </button>
-            <button
-              type="button"
-              className={`cad-hud-btn${sfxEnabled ? ' is-active' : ''}`}
-              aria-pressed={sfxEnabled}
-              onClick={() => setSfxEnabled((v) => !v)}
-            >
-              {sfxEnabled ? '[ SFX: ON ]' : '[ SFX: OFF ]'}
-            </button>
-            <span className="cad-hud-angle">
-              ANGLE <strong>{(activeIndex * 32).toFixed(1).padStart(5, '0')}°</strong>
-            </span>
+            <span>04 FEATURED</span>
           </div>
         </header>
 
@@ -291,8 +270,6 @@ export const Works: React.FC = () => {
               ref={dialRef}
               items={DIAL_ITEMS}
               activeIndex={activeIndex}
-              xrayMode={xrayMode}
-              sfxEnabled={sfxEnabled}
               onSelect={(idx) => goToProject(idx, true)}
             />
           </div>
@@ -426,6 +403,9 @@ export const Works: React.FC = () => {
 
           {/* ZONE 3: Right Work Cards Rail */}
           <aside className="swiss-col-rail" aria-label="Featured expeditions index">
+            <div className="swiss-rail-display-title font-display" aria-hidden="true">
+              WORKS
+            </div>
             <div className="swiss-rail-header font-mono">
               <span>ARCHIVE INDEX</span>
               <span>[ 0{FEATURED_EXPEDITIONS.length} ITEMS ]</span>

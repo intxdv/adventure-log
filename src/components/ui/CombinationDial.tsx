@@ -23,15 +23,13 @@ export interface CombinationDialHandle {
 export interface CombinationDialProps {
   items: CombinationDialItem[];
   activeIndex: number;
-  xrayMode: boolean;
-  sfxEnabled: boolean;
   onSelect: (index: number) => void;
 }
 
 const ITEM_STEP_DEG = 32;
 
 export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDialProps>(
-  ({ items, activeIndex, xrayMode, sfxEnabled, onSelect }, ref) => {
+  ({ items, activeIndex, onSelect }, ref) => {
     const rotorRef = useRef<SVGGElement | null>(null);
     const pawlRef = useRef<SVGGElement | null>(null);
     const pawlAnchorRef = useRef<SVGCircleElement | null>(null);
@@ -50,7 +48,6 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     }));
 
     const playDetentClick = useCallback(() => {
-      if (!sfxEnabled) return;
       try {
         if (!audioCtxRef.current) {
           const Ctx =
@@ -88,7 +85,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       } catch {
         // Ignore audio errors on restricted autoplay contexts
       }
-    }, [sfxEnabled]);
+    }, []);
 
     // Precompute static CAD geometry once
     const geometry = useMemo(() => {
@@ -246,7 +243,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       <>
         <div
           id="dial-hit-area"
-          className={`cad-dial${xrayMode ? ' is-xray' : ''}`}
+          className="cad-dial"
           role="region"
           aria-label="Rotary Works Index Dial"
           onPointerDown={handlePointerDown}

@@ -197,13 +197,11 @@
 .swiss-grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(220px, 0.72fr) minmax(420px, 1.58fr) minmax(240px, 0.82fr);
-  border-top: 1px solid rgba(18, 21, 18, 0.2);
-  border-bottom: 1px solid rgba(18, 21, 18, 0.2);
+  grid-template-columns: minmax(250px, 0.8fr) minmax(420px, 1.5fr) minmax(270px, 0.9fr);
   flex: 1;
   min-height: 0;
-  margin: clamp(0.5rem, 1.2vh, 1rem) 0;
-  padding-right: clamp(0rem, 3.5vw, 3.2rem);
+  margin: clamp(0.4rem, 1vh, 0.8rem) 0;
+  padding-right: clamp(0rem, 4.2vw, 4rem);
   width: 100%;
   box-sizing: border-box;
 }
@@ -294,7 +292,6 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  border-right: 1px solid rgba(18, 21, 18, 0.2);
   min-width: 0;
   overflow: visible;
   position: relative;
@@ -335,10 +332,18 @@
   flex-direction: column;
   justify-content: center;
   gap: 10px;
-  padding: clamp(0.8rem, 1.4vw, 1.3rem);
-  border-left: 1px solid rgba(18, 21, 18, 0.2);
+  padding: clamp(0.8rem, 1.4vw, 1.4rem);
   min-width: 0;
   box-sizing: border-box;
+}
+
+.swiss-rail-display-title {
+  font-size: clamp(1.6rem, 2.4vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: #121512;
+  margin-bottom: 2px;
 }
 
 .swiss-rail-header {
