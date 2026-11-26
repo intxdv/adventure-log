@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { toggleSfxMuted, useSfxMuted } from '../utils/soundEngine';
+import { subscribeSfxActivity, toggleSfxMuted, useSfxMuted } from '../utils/soundEngine';
 import './TacticalNav.css';
 
 export interface NavSection {
@@ -27,6 +27,16 @@ const MOBILE_LABELS: Record<string, string> = {
   footer: 'CONTACT',
 };
 
+const SfxWaveIcon: React.FC = () => (
+  <svg className="sfx-wave-svg" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true">
+    <rect className="sfx-wave-bar b1" x="1" y="5" width="2" height="4" rx="1" />
+    <rect className="sfx-wave-bar b2" x="5" y="3" width="2" height="8" rx="1" />
+    <rect className="sfx-wave-bar b3" x="9" y="1" width="2" height="12" rx="1" />
+    <rect className="sfx-wave-bar b4" x="13" y="3" width="2" height="8" rx="1" />
+    <rect className="sfx-wave-bar b5" x="17" y="5" width="2" height="4" rx="1" />
+  </svg>
+);
+
 export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = DEFAULT_SECTIONS }) => {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id || 'hero');
   const [isDarkTheme, setIsDarkTheme] = useState<boolean>(false);
@@ -37,7 +47,26 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   const isSfxMuted = useSfxMuted();
 
   const spineRef = useRef<HTMLDivElement>(null);
+  const desktopSfxRef = useRef<HTMLButtonElement>(null);
+  const mobileSfxRef = useRef<HTMLButtonElement>(null);
   const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsub = subscribeSfxActivity(() => {
+      desktopSfxRef.current?.classList.add('is-sounding');
+      mobileSfxRef.current?.classList.add('is-sounding');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        desktopSfxRef.current?.classList.remove('is-sounding');
+        mobileSfxRef.current?.classList.remove('is-sounding');
+      }, 260);
+    });
+    return () => {
+      unsub();
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const measurePips = useCallback(() => {
     if (!spineRef.current) return;
@@ -220,15 +249,15 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
           <span className="alt-label">PROGRESS</span>
           <span className="alt-val">[{scrollPct}%]</span>
           <button
+            ref={desktopSfxRef}
             type="button"
             className={`tactical-sfx-toggle cursor-target ${isSfxMuted ? 'is-muted' : ''}`}
             onClick={() => toggleSfxMuted()}
             aria-pressed={!isSfxMuted}
             aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
-            title={isSfxMuted ? 'Unmute UI & Instrument SFX' : 'Mute UI & Instrument SFX'}
+            title={isSfxMuted ? 'Audio OFF (Click to enable)' : 'Audio ON (Click to mute)'}
           >
-            <span className="tactical-sfx-dot" aria-hidden="true" />
-            <span>SFX:{isSfxMuted ? 'OFF' : 'ON'}</span>
+            <SfxWaveIcon />
           </button>
         </div>
 
@@ -316,14 +345,14 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
       {/* Mobile Floating Telemetry Navigation Dock */}
       <nav className="tactical-nav-mobile font-mono" aria-label="Mobile Section Navigation">
         <button
+          ref={mobileSfxRef}
           type="button"
           className={`mobile-sfx-toggle ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''} ${isSfxMuted ? 'is-muted' : ''}`}
           onClick={() => toggleSfxMuted()}
           aria-pressed={!isSfxMuted}
           aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
         >
-          <span className="tactical-sfx-dot" aria-hidden="true" />
-          <span>SFX:{isSfxMuted ? 'OFF' : 'ON'}</span>
+          <SfxWaveIcon />
         </button>
         <div className={`mobile-nav-pill ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`}>
           <div className="mobile-nav-telemetry">

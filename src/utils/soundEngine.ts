@@ -1,12 +1,16 @@
 import { useSyncExternalStore } from 'react';
 
 const MUTE_STORAGE_KEY = 'adventure_sfx_muted';
+const MASTER_SFX_GAIN = 1.7;
 
 let audioCtx: AudioContext | null = null;
+let masterOutputNode: AudioNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 let unlockInstalled = false;
+let lastActivityAt = 0;
 const lastPlayedAt: Record<string, number> = {};
 const muteListeners = new Set<() => void>();
+const activityListeners = new Set<() => void>();
 
 const readInitialMuted = (): boolean => {
   if (typeof window === 'undefined') return false;
@@ -21,6 +25,44 @@ let isMuted = readInitialMuted();
 
 const notifyMuteListeners = () => {
   muteListeners.forEach((fn) => fn());
+};
+
+const notifySfxActivity = () => {
+  const now = performance.now();
+  if (now - lastActivityAt < 55) return;
+  lastActivityAt = now;
+  activityListeners.forEach((fn) => fn());
+};
+
+export const subscribeSfxActivity = (listener: () => void): (() => void) => {
+  activityListeners.add(listener);
+  return () => {
+    activityListeners.delete(listener);
+  };
+};
+
+const getOutputNode = (ctx: AudioContext): AudioNode => {
+  if (masterOutputNode && masterOutputNode.context === ctx) {
+    return masterOutputNode;
+  }
+  const masterGain = ctx.createGain();
+  masterGain.gain.value = MASTER_SFX_GAIN;
+
+  if (typeof ctx.createDynamicsCompressor === 'function') {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -5;
+    comp.knee.value = 6;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.002;
+    comp.release.value = 0.06;
+    masterGain.connect(comp);
+    comp.connect(ctx.destination);
+  } else {
+    masterGain.connect(ctx.destination);
+  }
+
+  masterOutputNode = masterGain;
+  return masterOutputNode;
 };
 
 const getOrCreateAudioCtx = (): AudioContext | null => {
@@ -93,9 +135,10 @@ const scheduleNoiseBurst = (
 
   src.connect(filter);
   filter.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(getOutputNode(ctx));
   src.start(startTime);
   src.stop(startTime + endSec + 0.004);
+  notifySfxActivity();
 };
 
 const scheduleModalBody = (
@@ -115,7 +158,7 @@ const scheduleModalBody = (
   gain.gain.exponentialRampToValueAtTime(0.0008, startTime + endSec);
 
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(getOutputNode(ctx));
   osc.start(startTime);
   osc.stop(startTime + endSec + 0.003);
 };
