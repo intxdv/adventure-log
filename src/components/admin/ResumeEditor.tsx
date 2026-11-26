@@ -571,12 +571,6 @@ export const ResumeEditor: React.FC = () => {
   const activeMeta = SECTION_META[activeIndex] ?? SECTION_META[0];
   const progressPct = Math.round((activeIndex / Math.max(1, SECTION_META.length - 1)) * 100);
 
-  const statusPillClass = isDraftDirty
-    ? 'is-dirty'
-    : hasUnpublishedChanges
-      ? 'is-draft'
-      : 'is-clean';
-
   const isBusy = isSavingDraft || isPublishing || isLoading;
 
   return (
@@ -1070,13 +1064,6 @@ export const ResumeEditor: React.FC = () => {
 
           {/* Bottom Sticky Save & Publish Bar */}
           <div className="re-bottom-save-bar font-mono">
-            <span className={`re-dirty-pill ${statusPillClass}`}>
-              {isDraftDirty
-                ? '● UNSAVED EDITS'
-                : hasUnpublishedChanges
-                  ? '● DRAFT SAVED · UNPUBLISHED'
-                  : '✓ LIVE PUBLISHED'}
-            </span>
             <div className="re-toolbar-group">
               {confirmReset ? (
                 <div className="re-confirm-group">

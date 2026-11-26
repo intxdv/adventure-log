@@ -281,18 +281,18 @@
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--hairline-base);
+  border: none;
   border-radius: 2px;
-  background-color: var(--color-canvas-subtle);
-  color: var(--color-ink);
+  background-color: transparent;
+  color: var(--color-ink-muted);
   cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-out-quad),
+  transition: background-color var(--duration-fast) var(--ease-out-quad),
     color var(--duration-fast) var(--ease-out-quad);
 }
 
 .sb-trigger:hover {
-  border-color: var(--color-olive);
-  color: var(--color-olive);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 /* Mobile Offcanvas Sheet */

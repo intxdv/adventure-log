@@ -9,32 +9,6 @@
   gap: 20px;
 }
 
-.re-dirty-pill {
-  padding: 5px 10px;
-  border-radius: 2px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.re-dirty-pill.is-dirty {
-  background-color: rgba(158, 42, 27, 0.09);
-  color: #9e2a1b;
-  border: 1px solid rgba(158, 42, 27, 0.3);
-}
-
-.re-dirty-pill.is-draft {
-  background-color: #fbf3df;
-  color: #7c5412;
-  border: 1px solid rgba(124, 84, 18, 0.28);
-}
-
-.re-dirty-pill.is-clean {
-  background-color: #e9ece6;
-  color: var(--color-olive);
-  border: 1px solid var(--color-olive-border);
-}
-
 /* Action Toolbar */
 .re-toolbar-group,
 .re-confirm-group {
@@ -258,12 +232,6 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-olive);
-}
-
-.re-pdf-zoom-hint {
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
-  color: var(--color-ink-faint);
 }
 
 .re-pdf-zoom-controls {
@@ -778,7 +746,7 @@
   z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px 16px;

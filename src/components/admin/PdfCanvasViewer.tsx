@@ -153,7 +153,6 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
         <span className="re-pdf-page-pill">
           {pageCount > 0 ? `A4 // ${pageCount} ${pageCount === 1 ? 'PAGE' : 'PAGES'}` : 'RENDERING...'}
         </span>
-        <span className="re-pdf-zoom-hint">CTRL + SCROLL / PINCH</span>
         <div className="re-pdf-zoom-controls">
           <button
             type="button"
