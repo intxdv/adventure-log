@@ -8,6 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import gsap from 'gsap';
+import { installAudioUnlock, playDialDetent } from '../../utils/soundEngine';
 import './CombinationDial.css';
 
 export interface CombinationDialItem {
@@ -36,8 +37,6 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     const angleTextRef = useRef<SVGTextElement | null>(null);
     const detentTextRef = useRef<SVGTextElement | null>(null);
     const quickRotateRef = useRef<((value: number) => void) | null>(null);
-    const audioCtxRef = useRef<AudioContext | null>(null);
-    const noiseBufferRef = useRef<AudioBuffer | null>(null);
     const dragStartRef = useRef<{ y: number; active: boolean } | null>(null);
     const prevIndexRef = useRef<number>(activeIndex);
     const isFirstRenderRef = useRef(true);
@@ -46,7 +45,6 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     const vaultLockFiredRef = useRef<boolean>(false);
     const lastDegRef = useRef<number>(activeIndex * ITEM_STEP_DEG);
     const engagedStationRef = useRef<number>(activeIndex);
-    const lastAudioAtRef = useRef<number>(0);
 
     const count = items.length;
     const totalSweepDeg = Math.max(0, (count - 1) * ITEM_STEP_DEG);
@@ -57,169 +55,9 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       getPawlAnchorRect: () => pawlAnchorRef.current?.getBoundingClientRect() ?? null,
     }));
 
-    const getOrCreateAudioCtx = useCallback((): AudioContext | null => {
-      if (audioCtxRef.current) return audioCtxRef.current;
-      const Ctx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Ctx) return null;
-      audioCtxRef.current = new Ctx();
-      return audioCtxRef.current;
-    }, []);
-
-    // Pre-unlock Web Audio on first pointer/touch/key gesture so subsequent scroll detents play crisply
     useEffect(() => {
-      const unlockAudio = () => {
-        try {
-          const ctx = getOrCreateAudioCtx();
-          if (!ctx) return;
-          if (ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-          }
-        } catch {
-          // Ignore audio init errors
-        }
-      };
-
-      window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
-      window.addEventListener('click', unlockAudio, { capture: true, passive: true });
-      window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
-      window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
-      return () => {
-        window.removeEventListener('pointerdown', unlockAudio, { capture: true });
-        window.removeEventListener('click', unlockAudio, { capture: true });
-        window.removeEventListener('touchstart', unlockAudio, { capture: true });
-        window.removeEventListener('keydown', unlockAudio, { capture: true });
-      };
-    }, [getOrCreateAudioCtx]);
-
-    const getNoiseBuffer = useCallback((ctx: AudioContext): AudioBuffer => {
-      if (noiseBufferRef.current && noiseBufferRef.current.sampleRate === ctx.sampleRate) {
-        return noiseBufferRef.current;
-      }
-      const len = Math.max(256, Math.floor(ctx.sampleRate * 0.035));
-      const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < len; i += 1) {
-        data[i] = Math.random() * 2 - 1;
-      }
-      noiseBufferRef.current = buffer;
-      return buffer;
+      installAudioUnlock();
     }, []);
-
-    const playDetentClick = useCallback(
-      async (kind: 'notch' | 'station' | 'ratchet' | 'vault-lock' = 'station', intensity = 0) => {
-        try {
-          const nowMs = performance.now();
-          if (kind === 'notch' && nowMs - lastAudioAtRef.current < 28) return;
-          if (kind === 'ratchet' && nowMs - lastAudioAtRef.current < 18) return;
-
-          const ctx = getOrCreateAudioCtx();
-          if (!ctx) return;
-          if (ctx.state === 'suspended') {
-            await ctx.resume();
-          }
-          // Skip if browser policy still blocks playback (scroll-only without prior gesture)
-          if (ctx.state !== 'running') return;
-
-          lastAudioAtRef.current = nowMs;
-          const now = ctx.currentTime;
-          const jitter = 0.94 + Math.random() * 0.12;
-          const clampedIntensity = Math.min(1, Math.max(0, intensity));
-          const noiseBuf = getNoiseBuffer(ctx);
-
-          // Layer 1: Dry acoustic pawl-on-brass impulse burst (filtered noise, zero synth blip)
-          const mainNoise = ctx.createBufferSource();
-          mainNoise.buffer = noiseBuf;
-          const mainFilter = ctx.createBiquadFilter();
-          mainFilter.type = 'bandpass';
-
-          const freq =
-            kind === 'station'
-              ? 1850
-              : kind === 'vault-lock'
-                ? 1250
-                : kind === 'ratchet'
-                  ? 2100 + clampedIntensity * 1400
-                  : 2900;
-          const qVal = kind === 'station' ? 2.2 : kind === 'vault-lock' ? 1.9 : 2.4;
-          const mainPeak =
-            kind === 'station'
-              ? 0.55
-              : kind === 'vault-lock'
-                ? 0.58
-                : kind === 'ratchet'
-                  ? 0.24 + clampedIntensity * 0.2
-                  : 0.26;
-          const mainEnd =
-            kind === 'station' ? 0.022 : kind === 'vault-lock' ? 0.028 : 0.014;
-
-          mainFilter.frequency.setValueAtTime(freq * jitter, now);
-          mainFilter.Q.setValueAtTime(qVal, now);
-
-          const mainGain = ctx.createGain();
-          mainGain.gain.setValueAtTime(0.001, now);
-          mainGain.gain.linearRampToValueAtTime(mainPeak, now + 0.0012);
-          mainGain.gain.exponentialRampToValueAtTime(0.0008, now + mainEnd);
-
-          mainNoise.connect(mainFilter);
-          mainFilter.connect(mainGain);
-          mainGain.connect(ctx.destination);
-          mainNoise.start(now);
-          mainNoise.stop(now + mainEnd + 0.004);
-
-          if (kind === 'station' || kind === 'vault-lock') {
-            // Layer 2: High steel chamfer micro-snap (4.2kHz)
-            const snapNoise = ctx.createBufferSource();
-            snapNoise.buffer = noiseBuf;
-            const snapFilter = ctx.createBiquadFilter();
-            snapFilter.type = 'bandpass';
-            snapFilter.frequency.setValueAtTime((kind === 'vault-lock' ? 3200 : 4200) * jitter, now);
-            snapFilter.Q.setValueAtTime(3.2, now);
-
-            const snapGain = ctx.createGain();
-            snapGain.gain.setValueAtTime(0.001, now);
-            snapGain.gain.linearRampToValueAtTime(kind === 'vault-lock' ? 0.36 : 0.34, now + 0.0008);
-            snapGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.012);
-
-            snapNoise.connect(snapFilter);
-            snapFilter.connect(snapGain);
-            snapGain.connect(ctx.destination);
-            snapNoise.start(now);
-            snapNoise.stop(now + 0.015);
-          }
-
-          if (kind === 'station' || kind === 'vault-lock' || kind === 'ratchet') {
-            // Layer 3: Fixed-frequency machined housing/tooth resonance (pitch scales physically with spin speed)
-            const bodyOsc = ctx.createOscillator();
-            bodyOsc.type = 'sine';
-            const bodyFreq =
-              kind === 'vault-lock'
-                ? 145
-                : kind === 'ratchet'
-                  ? 420 + clampedIntensity * 260
-                  : 310;
-            const bodyPeak = kind === 'vault-lock' ? 0.24 : kind === 'ratchet' ? 0.075 : 0.18;
-            const bodyEnd = kind === 'vault-lock' ? 0.042 : kind === 'ratchet' ? 0.011 : 0.022;
-
-            bodyOsc.frequency.setValueAtTime(bodyFreq * jitter, now);
-
-            const bodyGain = ctx.createGain();
-            bodyGain.gain.setValueAtTime(0.001, now);
-            bodyGain.gain.linearRampToValueAtTime(bodyPeak, now + 0.0014);
-            bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + bodyEnd);
-
-            bodyOsc.connect(bodyGain);
-            bodyGain.connect(ctx.destination);
-            bodyOsc.start(now);
-            bodyOsc.stop(now + bodyEnd + 0.003);
-          }
-        } catch {
-          // Ignore audio errors on restricted autoplay contexts
-        }
-      },
-      [getOrCreateAudioCtx, getNoiseBuffer]
-    );
 
     const geometry = useMemo(() => {
       const cx = 300;
@@ -361,7 +199,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           if (warpClamped >= 0.94) {
             if (!vaultLockFiredRef.current) {
               vaultLockFiredRef.current = true;
-              void playDetentClick('vault-lock', 1);
+              void playDialDetent('vault-lock', 1);
             }
             return;
           }
@@ -370,7 +208,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           const warpTooth = Math.floor(warpSpinDeg / 14);
           if (warpTooth !== lastWarpToothRef.current) {
             lastWarpToothRef.current = warpTooth;
-            void playDetentClick('ratchet', warpClamped);
+            void playDialDetent('ratchet', warpClamped);
           }
           return;
         }
@@ -402,11 +240,11 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           engagedStationRef.current = hitStation;
           lastNotchRef.current = notchIndex;
           kickPawl(deg >= prevDeg ? 1 : -1);
-          void playDetentClick('station');
+          void playDialDetent('station');
         } else if (notchIndex !== lastNotchRef.current) {
           lastNotchRef.current = notchIndex;
           if (notchIndex % 4 !== 0) {
-            void playDetentClick('ratchet', 0.35);
+            void playDialDetent('ratchet', 0.35);
           }
         }
       };
@@ -432,7 +270,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         window.removeEventListener('adventure:works-dial-warp', onDialWarp);
         quickRotateRef.current = null;
       };
-    }, [count, totalSweepDeg, playDetentClick, kickPawl]);
+    }, [count, totalSweepDeg, kickPawl]);
 
     useEffect(() => {
       const rotor = rotorRef.current;
@@ -468,10 +306,10 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         engagedStationRef.current = activeIndex;
         lastDegRef.current = activeIndex * ITEM_STEP_DEG;
         kickPawl(direction);
-        playDetentClick('station');
+        void playDialDetent('station');
       }
       isFirstRenderRef.current = false;
-    }, [activeIndex, count, playDetentClick, kickPawl]);
+    }, [activeIndex, count, kickPawl]);
 
     const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
       if ((e.target as HTMLElement).closest('button, [role="button"]')) return;
