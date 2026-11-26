@@ -1,0 +1,107 @@
+/* ==========================================================================
+   CombinationDial: 4-Layer CAD Rotary Instrument
+   GPU-composited SVG rotation. Zero 3D / blur overhead.
+   ========================================================================== */
+
+.cad-dial {
+  position: relative;
+  width: var(--dial-size, clamp(420px, min(90vh, 52vw), 980px));
+  height: var(--dial-size, clamp(420px, min(90vh, 52vw), 980px));
+  margin-left: calc(var(--dial-size, clamp(420px, min(90vh, 52vw), 980px)) * -0.5);
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+  z-index: 20;
+  contain: layout style;
+}
+
+.cad-dial:active {
+  cursor: grabbing;
+}
+
+.dial-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cad-dial__numeral-hit {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cad-dial__numeral-hit:focus-visible {
+  outline: 2px solid var(--color-olive, #4A5844);
+  outline-offset: 2px;
+}
+
+.cad-dial__mobile-strip {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .cad-dial {
+    display: none;
+  }
+
+  .cad-dial__mobile-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+    padding: 4px 0;
+  }
+
+  .cad-dial__mobile-kicker {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-olive, #4A5844);
+    white-space: nowrap;
+  }
+
+  .cad-dial__mobile-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cad-dial__mobile-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 2px;
+    border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.2));
+    background: transparent;
+    color: var(--color-ink, #181A18);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+    transition:
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .cad-dial__mobile-btn.is-active {
+    background-color: var(--color-ink, #181A18);
+    color: var(--color-canvas, #F7F6F2);
+    border-color: var(--color-olive, #4A5844);
+  }
+
+  .cad-dial__mobile-btn:active {
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cad-dial__mobile-btn {
+    transition: none;
+  }
+}

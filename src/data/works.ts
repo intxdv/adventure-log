@@ -55,7 +55,7 @@ export const initialWorks: Expedition[] = [
     featured: true,
     repoUrl: 'https://github.com/intxdv/XHTML-Reader-Previewer',
     link: 'https://marketplace.visualstudio.com/items?itemName=selvagant.xhtml-reader-previewer',
-    image: '/images/expeditions/xhtml-reader.png',
+    image: '/images/expeditions/xhtml-reader.webp',
     dossier: {
       englishSummary:
         'An XHTML and EPUB live previewer extension for VS Code and Google Antigravity 2.0 with continuous scroll and paginated reading modes, live TOC navigation, and anchored footnote popovers.',

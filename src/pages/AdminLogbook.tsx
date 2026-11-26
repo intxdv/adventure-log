@@ -151,7 +151,8 @@ export const AdminLogbook: React.FC = () => {
       setAuthError('Sandbox PIN is disabled because no curator PIN is configured.');
       return;
     }
-    if (pinInput.trim() === ADMIN_PIN) {
+    const trimmedPin = pinInput.trim();
+    if (trimmedPin !== '' && trimmedPin === ADMIN_PIN) {
       sessionStorage.setItem(SESSION_AUTH_KEY, '1');
       setIsAuthorized(true);
       setAuthError(null);

@@ -1,20 +1,29 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import { initialWorks } from '../data/works';
 import type { Expedition } from '../types';
-import DepthCarousel from './ui/DepthCarousel';
+import ScrollStack, { ScrollStackItem, type ScrollStackHandle } from './ui/ScrollStack';
+import CombinationDial, { type CombinationDialHandle } from './ui/CombinationDial';
+import { playUiTick } from '../utils/soundEngine';
 import './Works.css';
-
-gsap.registerPlugin(ScrollToPlugin);
 
 // 4 Top Featured Works matching Robert Aperios editorial showcase
 const FEATURED_EXPEDITIONS = initialWorks.filter((exp) => exp.featured).slice(0, 4);
+const TOTAL_WORKS_COUNT = String(initialWorks.length).padStart(2, '0');
 
-const CAROUSEL_ITEMS = FEATURED_EXPEDITIONS.map((exp) => ({
-  image: exp.image || '',
-  alt: `${exp.title} exhibition display`,
+const VAULT_FILTERS: Array<{ id: 'all' | Expedition['category']; label: string }> = [
+  { id: 'all', label: `ALL [${TOTAL_WORKS_COUNT}]` },
+  { id: 'mobile', label: 'MOBILE' },
+  { id: 'systems', label: 'SYSTEMS' },
+  { id: 'ai-tools', label: 'AI' },
+  { id: 'editorial', label: 'EDITORIAL' },
+];
+
+const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
+  id: exp.id,
+  index: `0${idx + 1}`,
+  title: exp.title,
 }));
 
 export const Works: React.FC = () => {
@@ -22,137 +31,204 @@ export const Works: React.FC = () => {
   const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
   const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
   const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
+  const [vaultFilter, setVaultFilter] = useState<'all' | Expedition['category']>('all');
+  const [previewVaultId, setPreviewVaultId] = useState<string>(
+    initialWorks[4]?.id ?? initialWorks[0]?.id ?? ''
+  );
 
-  const isProgrammaticScrollRef = useRef(false);
-  const programmaticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const activeIndexRef = useRef(activeIndex);
+  const filteredVaultWorks = useMemo(
+    () => (vaultFilter === 'all' ? initialWorks : initialWorks.filter((w) => w.category === vaultFilter)),
+    [vaultFilter]
+  );
 
-  useEffect(() => {
-    activeIndexRef.current = activeIndex;
-  }, [activeIndex]);
+  const activeVaultPreview = useMemo(
+    () => filteredVaultWorks.find((w) => w.id === previewVaultId) ?? filteredVaultWorks[0] ?? initialWorks[0],
+    [filteredVaultWorks, previewVaultId]
+  );
 
-  // Smooth project navigation with optional ScrollTrigger stage synchronization
-  const goToProject = useCallback((newIndex: number, syncScroll = false) => {
+  const openDossier = useCallback((target: Expedition, fromArchive = false) => {
+    void playUiTick('shutter');
+    setOpenedFromArchive(fromArchive);
+    setActiveDossier(target);
+  }, []);
+
+  const previewVaultRow = useCallback(
+    (id: string) => {
+      if (id === previewVaultId) return;
+      setPreviewVaultId(id);
+      void playUiTick('ledger');
+    },
+    [previewVaultId]
+  );
+
+  const detailsRef = useRef<HTMLDivElement | null>(null);
+  const footerMetaRef = useRef<HTMLDivElement | null>(null);
+  const isFirstDetailsRenderRef = useRef(true);
+  const dialRef = useRef<CombinationDialHandle | null>(null);
+  const stackRef = useRef<ScrollStackHandle | null>(null);
+  const stageMainRef = useRef<HTMLDivElement | null>(null);
+  const blueprintFrameRef = useRef<HTMLDivElement | null>(null);
+  const leaderPathRef = useRef<SVGPathElement | null>(null);
+  const leaderRingRef = useRef<SVGCircleElement | null>(null);
+  const leaderDotRef = useRef<SVGCircleElement | null>(null);
+
+  // Unified navigation: clicking dial/poster scrolls the single main page timeline smoothly
+  const goToProject = useCallback((newIndex: number) => {
     if (newIndex < 0 || newIndex >= FEATURED_EXPEDITIONS.length) return;
-    setActiveIndex(newIndex);
-    if (syncScroll) {
-      isProgrammaticScrollRef.current = true;
-      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
-      programmaticTimerRef.current = setTimeout(() => {
-        isProgrammaticScrollRef.current = false;
-      }, 500);
-
-      const stageWrapper = document.getElementById('hero-stage-wrapper');
-      if (stageWrapper) {
-        const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-        // Symmetric step distribution matching useMotionEngine thresholds (midpoints of each bracket)
-        const progressMap = [0.44, 0.545, 0.635, 0.725];
-        const targetRatio = progressMap[newIndex] ?? (0.44 + newIndex * 0.095);
-        const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
-        window.scrollTo({ top: targetScroll, behavior: 'auto' });
-      }
+    const stageWrapper = document.getElementById('hero-stage-wrapper');
+    if (stageWrapper) {
+      const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
+      const progressMap = [0.487, 0.546, 0.605, 0.664];
+      const targetRatio = progressMap[newIndex] ?? (0.487 + newIndex * 0.059);
+      const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
+      window.scrollTo({ top: targetScroll, behavior: 'smooth' });
     }
   }, []);
 
-  // Listen for scroll synchronization events from GSAP motion engine
+  // Drive ScrollStack synchronously from unified page-scroll works progress
   useEffect(() => {
-    const handleExpeditionChange = (e: Event) => {
-      if (isProgrammaticScrollRef.current) return;
-      const customEvent = e as CustomEvent<{ index: number }>;
-      if (customEvent.detail && typeof customEvent.detail.index === 'number') {
-        goToProject(customEvent.detail.index, false);
+    const handleWorksProgress = (e: Event) => {
+      const p = (e as CustomEvent<{ progress: number }>).detail?.progress;
+      if (typeof p === 'number') {
+        stackRef.current?.setProgress(p);
       }
     };
 
-    window.addEventListener('adventure:expedition-change', handleExpeditionChange);
+    window.addEventListener('adventure:works-progress', handleWorksProgress);
     return () => {
-      window.removeEventListener('adventure:expedition-change', handleExpeditionChange);
-      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
+      window.removeEventListener('adventure:works-progress', handleWorksProgress);
     };
-  }, [goToProject]);
+  }, []);
 
-  // Section-wide discrete wheel listener with 100% symmetric effort for forward & backward swaps
-  const wheelLockRef = useRef(false);
-  const wheelLockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  // Lightweight GPU-composited micro-reveal on project swap (targets inner blocks so entrance wrapper never conflicts)
   useEffect(() => {
-    const stage = document.getElementById('works');
-    if (!stage) return;
+    if (isFirstDetailsRenderRef.current) {
+      isFirstDetailsRenderRef.current = false;
+      return;
+    }
+    const headerSwap = detailsRef.current?.querySelector<HTMLElement>('.swiss-left-project-info');
+    const footerSwap = footerMetaRef.current?.querySelector<HTMLElement>('.swiss-stage-summary-col');
+    const targets = [headerSwap, footerSwap].filter(Boolean) as HTMLElement[];
+    if (!targets.length) return;
 
-    const onWheel = (e: WheelEvent) => {
-      // 1. Guard: If modal is open, let native modal scroll freely
-      if (activeDossier || isRepoModalOpen || document.querySelector('.dossier-modal-backdrop')) return;
-      const modal = (e.target as HTMLElement | null)?.closest(
-        '.dossier-modal-backdrop, .dossier-modal-container, .dossier-modal-body'
-      );
-      if (modal) return;
-
-      // 2. Guard: Only intercept if section 3 is active
-      if (!stage.classList.contains('is-active')) return;
-
-      const delta = e.deltaY;
-      // Filter out small jitter (< 18px)
-      if (Math.abs(delta) < 18) return;
-
-      const currentIdx = activeIndexRef.current;
-
-      // 3. Boundary transitions: Let native scalar scroll flow naturally without hijacking
-      // If at last mockup (3) and scrolling down: allow natural scroll into Section 3 (Skills)
-      if (delta > 0 && currentIdx >= FEATURED_EXPEDITIONS.length - 1) {
-        return;
-      }
-
-      // If at first mockup (0) and scrolling up: allow natural scroll back to Section 1 (About)
-      if (delta < 0 && currentIdx <= 0) {
-        return;
-      }
-
-      // 5. Entrance dwell buffer protection:
-      // If at first mockup (0) and scrolling down, ensure user is docked on mockup 0 before advancing
-      if (delta > 0 && currentIdx === 0) {
-        const stageWrapper = document.getElementById('hero-stage-wrapper');
-        if (stageWrapper) {
-          const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-          const currentScrollRatio = (window.scrollY - stageWrapper.offsetTop) / maxScroll;
-          if (currentScrollRatio < 0.43) {
-            e.preventDefault();
-            if (wheelLockRef.current) return;
-            wheelLockRef.current = true;
-            goToProject(0, true);
-            if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-            wheelLockTimerRef.current = setTimeout(() => {
-              wheelLockRef.current = false;
-            }, 260);
-            return;
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        standard: '(prefers-reduced-motion: no-preference)',
+        reduced: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const isReduced = Boolean(context.conditions?.reduced);
+        gsap.fromTo(
+          targets,
+          { autoAlpha: 0.3, y: isReduced ? 0 : 6 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: isReduced ? 0.14 : 0.24,
+            ease: 'power2.out',
+            overwrite: 'auto',
           }
-        }
+        );
       }
+    );
 
-      // 6. Inside Section between mockups:
-      // Intercept wheel and advance exactly 1 step with IDENTICAL effort in both directions
-      e.preventDefault();
+    return () => mm.revert();
+  }, [activeIndex]);
 
-      if (wheelLockRef.current) return;
-      wheelLockRef.current = true;
+  // Dynamic Connected CAD Leader Line (Pawl Pivot -> Blueprint Frame Border)
+  const updateLeaderLine = useCallback(() => {
+    const stageEl = stageMainRef.current;
+    const frameEl = blueprintFrameRef.current;
+    const pathEl = leaderPathRef.current;
+    const ringEl = leaderRingRef.current;
+    const dotEl = leaderDotRef.current;
+    if (!stageEl || !frameEl || !pathEl || !ringEl || !dotEl) return;
 
-      const nextIdx = delta > 0 ? currentIdx + 1 : currentIdx - 1;
-      goToProject(nextIdx, true);
+    if (window.innerWidth <= 900) {
+      pathEl.setAttribute('d', '');
+      return;
+    }
 
-      if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-      wheelLockTimerRef.current = setTimeout(() => {
-        wheelLockRef.current = false;
-      }, 260);
-    };
+    const anchorRect = dialRef.current?.getPawlAnchorRect();
+    if (!anchorRect) {
+      pathEl.setAttribute('d', '');
+      return;
+    }
 
-    stage.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      stage.removeEventListener('wheel', onWheel);
-      if (wheelLockTimerRef.current) clearTimeout(wheelLockTimerRef.current);
-    };
-  }, [activeDossier, isRepoModalOpen, goToProject]);
+    const stageRect = stageEl.getBoundingClientRect();
+    const frameRect = frameEl.getBoundingClientRect();
+    const stageColRect = frameEl.parentElement?.getBoundingClientRect() ?? frameRect;
 
-  // Modal keyboard accessibility (Escape key) & body scroll lock
+    const x1 = anchorRect.left + anchorRect.width / 2 - stageRect.left;
+    const y1 = anchorRect.top + anchorRect.height / 2 - stageRect.top;
+    const x2 = stageColRect.left - stageRect.left;
+    const clampedTargetY = Math.max(
+      frameRect.top + 34,
+      Math.min(frameRect.bottom - 34, anchorRect.top + anchorRect.height / 2)
+    );
+    const y2 = clampedTargetY - stageRect.top;
+
+    if (x2 <= x1 + 8) {
+      pathEl.setAttribute('d', '');
+      return;
+    }
+
+    const midX = x1 + (x2 - x1) * 0.5;
+    const d =
+      Math.abs(y1 - y2) < 2
+        ? `M ${x1.toFixed(1)},${y1.toFixed(1)} L ${x2.toFixed(1)},${y2.toFixed(1)}`
+        : `M ${x1.toFixed(1)},${y1.toFixed(1)} L ${midX.toFixed(1)},${y1.toFixed(1)} L ${midX.toFixed(1)},${y2.toFixed(1)} L ${x2.toFixed(1)},${y2.toFixed(1)}`;
+
+    pathEl.setAttribute('d', d);
+    ringEl.setAttribute('cx', x2.toFixed(1));
+    ringEl.setAttribute('cy', y2.toFixed(1));
+    dotEl.setAttribute('cx', x2.toFixed(1));
+    dotEl.setAttribute('cy', y2.toFixed(1));
+  }, []);
+
   useEffect(() => {
+    const syncLeader = () => requestAnimationFrame(updateLeaderLine);
+    const rafId = requestAnimationFrame(updateLeaderLine);
+    const timerId = setTimeout(updateLeaderLine, 600);
+    window.addEventListener('resize', updateLeaderLine);
+    window.addEventListener('adventure:works-leader-sync', syncLeader);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && stageMainRef.current) {
+      observer = new ResizeObserver(syncLeader);
+      observer.observe(stageMainRef.current);
+      if (blueprintFrameRef.current) observer.observe(blueprintFrameRef.current);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+      window.removeEventListener('resize', updateLeaderLine);
+      window.removeEventListener('adventure:works-leader-sync', syncLeader);
+      observer?.disconnect();
+    };
+  }, [activeIndex, updateLeaderLine]);
+
+  // Modal keyboard accessibility (Escape, Tab focus-trap, focus restoration) & body scroll lock
+  useEffect(() => {
+    if (!activeDossier && !isRepoModalOpen) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const getTopDialog = () => {
+      const dialogs = document.querySelectorAll<HTMLElement>('.dossier-modal-container');
+      return dialogs[dialogs.length - 1] ?? null;
+    };
+
+    const focusFirst = requestAnimationFrame(() => {
+      const dialog = getTopDialog();
+      const closeBtn = dialog?.querySelector<HTMLElement>('.dossier-close-btn, .dossier-footer-close-btn');
+      closeBtn?.focus();
+    });
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (activeDossier) {
@@ -161,32 +237,51 @@ export const Works: React.FC = () => {
         } else if (isRepoModalOpen) {
           setIsRepoModalOpen(false);
         }
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const dialog = getTopDialog();
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
-    if (activeDossier || isRepoModalOpen) {
-      const originalBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
+    const preventBackgroundScroll = (e: WheelEvent | TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('.dossier-modal-body, .grand-archive-body')) {
+        return;
+      }
+      e.preventDefault();
+    };
 
-      const preventBackgroundScroll = (e: WheelEvent | TouchEvent) => {
-        const target = e.target as HTMLElement | null;
-        if (target && target.closest('.dossier-modal-body, .grand-archive-body')) {
-          return;
-        }
-        e.preventDefault();
-      };
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('wheel', preventBackgroundScroll, { passive: false });
+    window.addEventListener('touchmove', preventBackgroundScroll, { passive: false });
 
-      window.addEventListener('wheel', preventBackgroundScroll, { passive: false });
-      window.addEventListener('touchmove', preventBackgroundScroll, { passive: false });
-
-      return () => {
-        document.body.style.overflow = originalBodyOverflow;
-        window.removeEventListener('keydown', handleKeyDown);
-        window.removeEventListener('wheel', preventBackgroundScroll);
-        window.removeEventListener('touchmove', preventBackgroundScroll);
-      };
-    }
+    return () => {
+      cancelAnimationFrame(focusFirst);
+      document.body.style.overflow = originalBodyOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('wheel', preventBackgroundScroll);
+      window.removeEventListener('touchmove', preventBackgroundScroll);
+      previouslyFocused?.focus?.();
+    };
   }, [activeDossier, isRepoModalOpen]);
 
   const currentExpedition = FEATURED_EXPEDITIONS[activeIndex] || FEATURED_EXPEDITIONS[0];
@@ -200,9 +295,64 @@ export const Works: React.FC = () => {
       {/* 0. Expanding White/Neutral Canvas (Base for Section 3) */}
       <div id="expeditions-white-canvas" className="expeditions-white-canvas" aria-hidden="true" />
 
+      {/* 0a. Precision Drafting Cutting-Mat Square Grid Background */}
+      <div id="works-cutting-mat" className="works-cutting-mat" aria-hidden="true" />
+
+      {/* 0b. Step 1 -> 3 Entrance Wordmark (Solid Fade-In -> Diagonal Hatch Dissolve Out) */}
+      <div id="works-entrance-wordmark" className="works-entrance-wordmark" aria-hidden="true">
+        <svg
+          className="works-entrance-svg"
+          viewBox="0 0 920 220"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <pattern
+              id="works-hatch-pattern"
+              width="10"
+              height="10"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(-45)"
+            >
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="10"
+                stroke="rgba(24, 26, 24, 0.24)"
+                strokeWidth="2"
+              />
+            </pattern>
+          </defs>
+          <text
+            id="works-wordmark-hatch"
+            className="works-wordmark-text font-display"
+            x="460"
+            y="114"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="url(#works-hatch-pattern)"
+            stroke="rgba(24, 26, 24, 0.18)"
+            strokeWidth="1.4"
+          >
+            WORKS
+          </text>
+          <text
+            id="works-wordmark-solid"
+            className="works-wordmark-text font-display"
+            x="460"
+            y="114"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#181A18"
+          >
+            WORKS
+          </text>
+        </svg>
+      </div>
+
       {/* 1. Swiss Editorial Stage Container */}
       <div id="expeditions-swiss-container" className="expeditions-swiss-container">
-        {/* Technical Registration Crosshairs (+) matching Robert Aperios design */}
+        {/* Technical Registration Crosshairs (+) */}
         <span className="swiss-crosshair ch-tl" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-tc" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-tr" aria-hidden="true">+</span>
@@ -210,204 +360,270 @@ export const Works: React.FC = () => {
         <span className="swiss-crosshair ch-bc" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-br" aria-hidden="true">+</span>
 
-        {/* Top Header Datum Bar */}
-        <header className="swiss-header-row">
-          <div className="swiss-header-left font-mono">
-            <span className="designer-name">SELVAGANT</span>
-            <span className="header-sep">//</span>
-            <span className="role-tag">ENGINEERING LOGS</span>
+        {/* Two-Zone Sketch Layout: Giant CAD Dial (Left) | Project Title + ScrollStack Posters + Details (Right) */}
+        <div ref={stageMainRef} className="swiss-grid">
+          {/* Dynamic Connected CAD Leader Line Overlay */}
+          <svg id="leader-overlay" className="cad-leader-overlay" aria-hidden="true">
+            <path
+              ref={leaderPathRef}
+              d=""
+              fill="none"
+              stroke="#181A18"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+              opacity="0.72"
+            />
+            <circle ref={leaderRingRef} cx="-20" cy="-20" r="4.5" fill="#ECEBE8" stroke="#181A18" strokeWidth="1.15" />
+            <circle ref={leaderDotRef} cx="-20" cy="-20" r="2.1" fill="#4A5844" />
+          </svg>
+
+          {/* ZONE 1: Giant Half-Bleed CAD Rotary Dial */}
+          <div className="swiss-col-dial">
+            <CombinationDial
+              ref={dialRef}
+              items={DIAL_ITEMS}
+              activeIndex={activeIndex}
+              onSelect={(idx) => goToProject(idx)}
+            />
           </div>
-          <h2 className="swiss-main-title font-display">WORK</h2>
-          <div className="swiss-header-right font-mono">
-            <span>SELECTED WORKS</span>
-            <span className="header-sep">//</span>
-            <span className="count-tag">04 FEATURED</span>
-          </div>
-        </header>
 
-        {/* 2. Two-Column Swiss Layout Grid (Sketched Architecture) */}
-        <div className="swiss-grid">
-          {/* LEFT PANEL: Dynamic Dossier Sidebar (Counter + Title + Specs + Tech Stack + Dossier Button) */}
-          <div className="swiss-col-left">
-            <div className="swiss-left-content">
-              {/* TOP ANCHOR: Index Reel, Title Block & Technical Specifications */}
-              <div className="swiss-left-top">
-                <div className="swiss-counter-reel">
-                  <div
-                    className="swiss-counter-track font-display"
-                    style={{
-                      transform: `translateY(-${activeIndex * 25}%)`,
-                    }}
-                    aria-live="polite"
-                    aria-atomic="true"
-                  >
-                    <div className="swiss-counter-num">01</div>
-                    <div className="swiss-counter-num">02</div>
-                    <div className="swiss-counter-num">03</div>
-                    <div className="swiss-counter-num">04</div>
-                  </div>
-                </div>
-
-                {/* Dynamic Project Details with Soft Micro-Fade & Drift Animation */}
-                <div key={activeIndex} className="swiss-project-dynamic-details">
-                  {/* Project Title & Metadata */}
-                  <div className="swiss-left-project-info font-mono">
-                    <h3 className="swiss-project-title font-display">
-                      {currentExpedition.title}
-                    </h3>
-                    <div className="swiss-project-cat">
-                      {currentExpedition.categoryLabel.toUpperCase()}
-                    </div>
-                    <div className="swiss-project-role">
-                      ROLE: {currentExpedition.role.toUpperCase()}
-                    </div>
-                    <div className="swiss-project-status">
-                      <span className="status-dot">●</span>
-                      <span>{currentExpedition.year} // {currentExpedition.status.toUpperCase()}</span>
-                    </div>
-                  </div>
-
-                  {/* Mid Section: Editorial Narrative, Impact & Arsenal Telemetry (Option A) */}
-                  <div className="swiss-left-body font-mono">
-                    <div className="swiss-box-header font-mono">
-                      <span className="swiss-box-kicker">[ EXPEDITION SPECIFICATION ]</span>
-                      <span className="swiss-box-idx">{currentExpedition.indexNumber}</span>
-                    </div>
-
-                    <p className="swiss-editorial-summary">
-                      {(currentExpedition.dossier?.englishSummary || currentExpedition.summary).toUpperCase()}
-                    </p>
-
-                    {currentExpedition.dossier?.impact?.[0] && (
-                      <div className="swiss-impact-callout">
-                        <span className="impact-kicker">[ KEY ARCHITECTURAL IMPACT ]</span>
-                        <p className="impact-detail">
-                          {currentExpedition.dossier.impact[0].toUpperCase()}
-                        </p>
-                      </div>
-                    )}
-
-                    <div className="swiss-stack-section">
-                      <span className="swiss-stack-label">[ CAPABILITIES TELEMETRY ]</span>
-                      <div className="swiss-stack-pills">
-                        {currentExpedition.stack.slice(0, 5).map((tech) => (
-                          <span key={tech} className="swiss-tech-pill">
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+          {/* ZONE 2: Right Stage (Top: Project Name | Middle: ScrollStack Posters | Bottom: Keterangan & Actions) */}
+          <div className="swiss-col-stage">
+            {/* TOP: Project Name & Metadata */}
+            <header ref={detailsRef} className="swiss-stage-top-meta">
+              <div className="swiss-left-project-info font-mono">
+                <h2 className="swiss-project-title font-display">
+                  {currentExpedition.title}
+                </h2>
+                <div className="swiss-project-cat">
+                  {currentExpedition.categoryLabel.toUpperCase()} — {currentExpedition.role.toUpperCase()}
                 </div>
               </div>
 
-              {/* Bottom Anchor: Action Buttons Row (View Dossier + All Projects) */}
+              <div className="swiss-stage-heading-badge font-mono">
+                <span className="swiss-rail-kicker">SELECTED WORKS</span>
+                <span className="swiss-stage-counter">0{activeIndex + 1} / 0{FEATURED_EXPEDITIONS.length}</span>
+              </div>
+            </header>
+
+            {/* MIDDLE: ScrollStack Posters */}
+            <div ref={blueprintFrameRef} className="works-poster-stack-shell">
+              <ScrollStack
+                ref={stackRef}
+                className="works-scroll-stack"
+                itemDistance={48}
+                itemStackDistance={14}
+                stackPosition="center"
+                itemScale={0.04}
+                baseScale={0.86}
+                dimAmount={0.18}
+                blurAmount={0}
+                holdDistance={90}
+                controlled={true}
+                onActiveIndexChange={(idx) => {
+                  setActiveIndex(idx);
+                }}
+              >
+                {FEATURED_EXPEDITIONS.map((exp, idx) => (
+                  <ScrollStackItem
+                    key={exp.id}
+                    itemClassName="works-poster-card"
+                    onClick={() => goToProject(idx)}
+                  >
+                    <div className="works-poster-chrome font-mono">
+                      <span>FIG.0{idx + 1} // {exp.id.toUpperCase()}</span>
+                      <span>{exp.year} · {exp.title.toUpperCase()}</span>
+                    </div>
+                    <div className="works-poster-media">
+                      <img
+                        src={exp.image}
+                        alt={`${exp.title} showcase poster`}
+                        width={1440}
+                        height={810}
+                        loading={idx <= 1 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="works-poster-chrome works-poster-chrome--bottom font-mono">
+                      <span>SCALE 1:24</span>
+                      <span>SCROLL OR CLICK POSTER ↕</span>
+                    </div>
+                  </ScrollStackItem>
+                ))}
+              </ScrollStack>
+            </div>
+
+            {/* BOTTOM: Keterangan Lain & Actions */}
+            <footer ref={footerMetaRef} className="swiss-stage-bottom-meta">
+              <div className="swiss-stage-summary-col font-mono">
+                <p className="swiss-editorial-summary">
+                  {currentExpedition.dossier?.englishSummary || currentExpedition.summary}
+                </p>
+                <div className="swiss-stack-pills">
+                  {currentExpedition.stack.slice(0, 5).map((tech) => (
+                    <span key={tech} className="swiss-tech-pill">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
               <div className="swiss-left-bottom">
                 <button
                   type="button"
                   className="swiss-dossier-btn font-mono"
-                  onClick={() => {
-                    setOpenedFromArchive(false);
-                    setActiveDossier(currentExpedition);
-                  }}
+                  onClick={() => openDossier(currentExpedition, false)}
                   title={`Open technical dossier for ${currentExpedition.title}`}
                 >
                   <span>VIEW DOSSIER</span>
                   <span className="btn-arrow" aria-hidden="true">↗</span>
                 </button>
 
-                <button
-                  type="button"
-                  className="swiss-all-projects-btn font-mono"
-                  onClick={() => setIsRepoModalOpen(true)}
-                  title="Explore complete repository archive of all 07 projects"
-                >
-                  <span>ALL PROJECTS [07]</span>
-                  <span className="btn-arrow" aria-hidden="true">↗</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT PANEL: Expansive 3D Visual Stage + Unified Tactical Datum Bar */}
-          <div className="swiss-col-stage">
-            <div className="swiss-depth-carousel-wrapper">
-              <DepthCarousel
-                items={CAROUSEL_ITEMS}
-                cardWidth={720}
-                cardHeight={405}
-                radius={6}
-                tint="#121512"
-                depth={95}
-                spread={30}
-                tilt={4}
-                orientation="vertical"
-                verticalDirection="up"
-                perspective={1200}
-                visibleCards={3}
-                falloff={0.24}
-                blur={0}
-                duration={420}
-                ease="power2.out"
-                loop={false}
-                showControls={true}
-                showIndicators={false}
-                activeIndex={activeIndex}
-                onChange={(idx) => goToProject(idx, false)}
-              />
-            </div>
-
-            {/* Tactical Datum Bar beneath Stage: Step Indicator on Left, Action CTA on Right */}
-            <div className="swiss-stage-bottom-bar font-mono">
-              <div className="swiss-step-nav" role="tablist" aria-label="Expedition showcase navigation">
-                <div className="swiss-step-track">
-                  {FEATURED_EXPEDITIONS.map((exp, idx) => (
-                    <button
-                      key={exp.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeIndex === idx}
-                      aria-label={`Jump to expedition 0${idx + 1}: ${exp.title}`}
-                      className={`swiss-step-btn ${activeIndex === idx ? 'is-active' : ''}`}
-                      onClick={() => goToProject(idx, true)}
-                    >
-                      <span className="swiss-step-dash" />
-                    </button>
-                  ))}
-                </div>
-                <span className="swiss-step-label font-mono">
-                  0{activeIndex + 1} / 0{FEATURED_EXPEDITIONS.length}
-                </span>
-              </div>
-
-              <div className="swiss-stage-actions">
                 {currentExpedition.repoUrl && (
                   <a
                     href={currentExpedition.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="swiss-source-link"
+                    className="swiss-source-link font-mono"
                     title={`View ${currentExpedition.title} source on GitHub`}
                   >
-                    <svg
-                      className="github-svg"
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        clipRule="evenodd"
-                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                      />
-                    </svg>
-                    <span>SOURCE REPOSITORY ↗</span>
+                    <span>SOURCE ↗</span>
                   </a>
                 )}
+
+                <button
+                  type="button"
+                  className="swiss-all-projects-btn font-mono"
+                  onClick={() => {
+                    void playUiTick('shutter');
+                    setIsRepoModalOpen(true);
+                  }}
+                  title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
+                >
+                  <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
+                  <span className="btn-arrow" aria-hidden="true">↗</span>
+                </button>
               </div>
+            </footer>
+          </div>
+        </div>
+      </div>
+
+      {/* Dial Spin-Warp Expanding Center Void & Darkroom All-Projects Vault */}
+      <div id="works-dial-vault-void" className="works-dial-vault-void" aria-hidden="true" />
+
+      <div id="works-dial-vault" className="works-dial-vault">
+        <div className="dial-vault-inner">
+          <header className="dial-vault-header">
+            <div className="dial-vault-title-group">
+              <span className="dial-vault-kicker font-mono">[ 02.5 // VAULT · ALL {TOTAL_WORKS_COUNT} WORKS ]</span>
+              <h2 className="dial-vault-headline font-display">Complete Expedition Index.</h2>
             </div>
+
+            <div className="dial-vault-filters font-mono" role="group" aria-label="Filter expedition archive">
+              {VAULT_FILTERS.map((filter) => {
+                const isSelected = vaultFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    className={`dial-vault-filter-btn ${isSelected ? 'is-active' : ''}`}
+                    onClick={() => {
+                      if (vaultFilter !== filter.id) {
+                        void playUiTick('shutter');
+                        setVaultFilter(filter.id);
+                      }
+                    }}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+          </header>
+
+          <div className="dial-vault-grid">
+            {/* Left: Swiss Ledger Index Table */}
+            <div className="dial-vault-ledger font-mono" role="list" aria-label="Complete project index">
+              {filteredVaultWorks.map((exp) => {
+                const isSelected = activeVaultPreview?.id === exp.id;
+                const rowNum = exp.indexNumber.replace('EXP. ', '').split('/')[0]?.trim() || '01';
+                return (
+                  <button
+                    key={exp.id}
+                    type="button"
+                    role="listitem"
+                    className={`dial-vault-row ${isSelected ? 'is-selected' : ''}`}
+                    onMouseEnter={() => previewVaultRow(exp.id)}
+                    onFocus={() => previewVaultRow(exp.id)}
+                    onClick={() => openDossier(exp, false)}
+                  >
+                    <span className="dial-vault-row-num">{rowNum}</span>
+                    <span className="dial-vault-row-title font-display">{exp.title}</span>
+                    <span className="dial-vault-row-cat">{exp.categoryLabel}</span>
+                    <span className="dial-vault-row-year">{exp.year}</span>
+                    <span className="dial-vault-row-arrow" aria-hidden="true">↗</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Live Poster Preview */}
+            {activeVaultPreview && (
+              <aside className="dial-vault-preview" aria-label="Selected project live preview">
+                <div className="dial-vault-preview-chrome font-mono">
+                  <span>{activeVaultPreview.indexNumber}</span>
+                  <span>{activeVaultPreview.status.toUpperCase()} · {activeVaultPreview.period || activeVaultPreview.year}</span>
+                </div>
+
+                <div
+                  className="dial-vault-preview-media"
+                  onClick={() => openDossier(activeVaultPreview, false)}
+                >
+                  <img
+                    src={activeVaultPreview.image}
+                    alt={`${activeVaultPreview.title} preview poster`}
+                    width={1440}
+                    height={810}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+
+                <div className="dial-vault-preview-meta">
+                  <div className="dial-vault-preview-heading">
+                    <h3 className="dial-vault-preview-title font-display">{activeVaultPreview.title}</h3>
+                    <span className="dial-vault-preview-role font-mono">{activeVaultPreview.role}</span>
+                  </div>
+
+                  <p className="dial-vault-preview-summary font-mono">
+                    {activeVaultPreview.dossier?.englishSummary || activeVaultPreview.summary}
+                  </p>
+
+                  <div className="dial-vault-preview-actions font-mono">
+                    <button
+                      type="button"
+                      className="dial-vault-cta-primary"
+                      onClick={() => openDossier(activeVaultPreview, false)}
+                    >
+                      <span>OPEN DOSSIER</span>
+                      <span aria-hidden="true">↗</span>
+                    </button>
+                    {activeVaultPreview.repoUrl && (
+                      <a
+                        href={activeVaultPreview.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="dial-vault-cta-secondary"
+                      >
+                        <span>SOURCE ↗</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </aside>
+            )}
           </div>
         </div>
       </div>
@@ -416,11 +632,9 @@ export const Works: React.FC = () => {
       {isRepoModalOpen && (
         <CompleteArchiveModal
           expeditions={initialWorks}
-          onSelectDossier={(target) => {
-            setOpenedFromArchive(true);
-            setActiveDossier(target);
-          }}
+          onSelectDossier={(target) => openDossier(target, true)}
           onClose={() => {
+            void playUiTick('shutter');
             setIsRepoModalOpen(false);
             setActiveDossier(null);
             setOpenedFromArchive(false);
@@ -434,6 +648,7 @@ export const Works: React.FC = () => {
           expedition={activeDossier}
           isFromArchive={openedFromArchive}
           onClose={() => {
+            void playUiTick('shutter');
             setActiveDossier(null);
             setOpenedFromArchive(false);
           }}
@@ -685,7 +900,7 @@ const CompleteArchiveModal: React.FC<CompleteArchiveModalProps> = ({
       <div className="dossier-modal-container archive-modal-wide hairline-box">
         <div className="dossier-modal-top font-mono">
           <div className="dossier-modal-header-meta">
-            <span className="dossier-index-badge">ARCHIVE // 07 ENTRIES</span>
+            <span className="dossier-index-badge">ARCHIVE // {TOTAL_WORKS_COUNT} ENTRIES</span>
             <span className="dossier-meta-sep">//</span>
             <span className="dossier-meta-tag">COMPLETE EXPEDITION REPOSITORY</span>
           </div>

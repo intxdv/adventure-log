@@ -7,8 +7,8 @@
   grid-row: 1;
   position: sticky;
   top: 0;
-  height: 100vh;
-  min-height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
   width: 100%;
   z-index: 1;
   align-self: start;
@@ -19,6 +19,7 @@
   flex-direction: column;
   justify-content: center;
   box-sizing: border-box;
+  contain: layout style paint;
 }
 
 .expeditions-perspective-stage:not(.is-active) {
@@ -45,27 +46,68 @@
   z-index: 0;
   opacity: 0;
   pointer-events: none;
-  will-change: opacity;
 }
 
 /* 1. Main Swiss Container */
 .expeditions-swiss-container {
+  --dial-size: clamp(420px, min(90vh, 52vw), 980px);
+  --dial-col-gap: clamp(32px, 3.6vw, 68px);
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1540px;
-  margin: 0 auto;
-  padding-top: var(--space-4xl);
-  padding-bottom: clamp(0.8rem, 1.8vh, 1.6rem);
-  padding-left: clamp(1.2rem, 3.5vw, 3.5rem);
-  padding-right: clamp(1.2rem, 3.5vw, 3.5rem);
+  max-width: none;
+  margin: 0;
+  padding-top: clamp(1.5rem, 3.2vh, 2.5rem);
+  padding-bottom: clamp(0.6rem, 1.4vh, 1.1rem);
+  padding-left: 0;
+  padding-right: clamp(4.8rem, 6.5vw, 6.2rem);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: stretch;
   height: 100%;
   box-sizing: border-box;
+  opacity: 1;
+}
+
+.works-cutting-mat {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
   opacity: 0;
-  will-change: opacity;
+  background-image:
+    linear-gradient(to right, rgba(24, 26, 24, 0.068) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 26, 24, 0.068) 1px, transparent 1px),
+    linear-gradient(to right, rgba(24, 26, 24, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 26, 24, 0.028) 1px, transparent 1px);
+  background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+  background-position: center center;
+}
+
+.works-entrance-wordmark {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.works-entrance-svg {
+  width: clamp(320px, 82vw, 1520px);
+  max-height: 62dvh;
+  height: auto;
+  overflow: visible;
+}
+
+.works-wordmark-text {
+  font-size: 235px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
 /* Crosshair Registration Marks (+) */
@@ -87,122 +129,167 @@
 .ch-bc { bottom: 16px; left: 50%; transform: translateX(-50%); }
 .ch-br { bottom: 16px; right: 24px; }
 
-/* Top Header Datum Bar */
-.swiss-header-row {
+/* 2. Two-Zone CAD Rotary Dial + ScrollStack Poster Grid */
+.swiss-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--dial-size) * 0.5 + var(--dial-col-gap)) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cad-leader-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 22;
+}
+
+/* Zone 1: Combination Dial Column */
+.swiss-col-dial {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  overflow: visible;
+  position: relative;
+}
+
+/* Zone 2 Top Header (`nama project`) */
+.swiss-stage-top-meta {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+
+.swiss-stage-top-meta .swiss-left-project-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.swiss-stage-heading-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.swiss-stage-counter {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-ink, #181A18);
+  letter-spacing: 0.08em;
+}
+
+/* Zone 2 Middle (`POSTER` ScrollStack) */
+.works-poster-stack-shell {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.works-scroll-stack {
+  height: 100%;
+  width: 100%;
+}
+
+.works-poster-card {
+  padding: 0;
+  cursor: pointer;
+  background-color: var(--color-canvas-subtle, #EFECE4);
+  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.22));
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.works-poster-card.is-active {
+  border-color: var(--color-olive, #4A5844);
+}
+
+.works-poster-chrome {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: clamp(0.4rem, 1vh, 0.8rem);
-  margin-top: 0;
+  padding: 6px 14px;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(24, 26, 24, 0.74);
+  border-bottom: 1px solid var(--hairline-base, rgba(24, 26, 24, 0.12));
+  background: rgba(255, 255, 255, 0.32);
 }
 
-.swiss-header-left,
-.swiss-header-right {
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  color: rgba(18, 21, 18, 0.65);
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.works-poster-chrome--bottom {
+  border-bottom: none;
+  border-top: 1px solid var(--hairline-base, rgba(24, 26, 24, 0.12));
 }
 
-.header-sep {
-  color: rgba(18, 21, 18, 0.3);
-}
-
-.designer-name {
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.count-tag {
-  color: var(--color-olive);
-  font-weight: 600;
-}
-
-/* Massive Brutalist WORK Header */
-.swiss-main-title {
-  font-size: clamp(2.8rem, 6.2vw, 5.2rem);
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-  color: #121512;
-  margin: 0;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-/* 2. Two-Column Swiss Layout Grid */
-.swiss-grid {
-  display: grid;
-  grid-template-columns: minmax(310px, 1.2fr) minmax(500px, 2.8fr);
-  border-top: 1px solid rgba(18, 21, 18, 0.2);
-  border-bottom: 1px solid rgba(18, 21, 18, 0.2);
-  flex: 1;
-  min-height: 0;
-  margin: clamp(0.5rem, 1.2vh, 1rem) 0;
+.works-poster-media {
   width: 100%;
-  box-sizing: border-box;
-}
-
-/* ==========================================================================
-   LEFT PANEL: Dynamic Dossier Sidebar (Counter + Title + Specs + Tech Stack + Dossier Button)
-   ========================================================================== */
-
-.swiss-col-left {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1rem, 1.8vw, 1.8rem) clamp(1rem, 1.6vw, 1.6rem);
-  border-right: 1px solid rgba(18, 21, 18, 0.2);
-  min-width: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(18, 21, 18, 0.2) transparent;
-  box-sizing: border-box;
-}
-
-.swiss-left-content {
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 1.4vh, 16px);
-  width: 100%;
-}
-
-.swiss-left-top {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* Odometer Reel Animation */
-.swiss-counter-reel {
-  height: clamp(3.6rem, 5.5vw, 5.2rem);
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  position: relative;
-  margin-bottom: 0.2rem;
+  background: #141714;
 }
 
-.swiss-counter-track {
+.works-poster-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Zone 2 Bottom Footer (`keterangan lain2`) */
+.swiss-stage-bottom-meta {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.swiss-stage-summary-col {
   display: flex;
   flex-direction: column;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
-.swiss-counter-num {
-  height: clamp(3.6rem, 5.5vw, 5.2rem);
-  display: flex;
-  align-items: center;
-  font-size: clamp(3.6rem, 5.5vw, 5.2rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: #121512;
+.swiss-stage-summary-col .swiss-editorial-summary {
+  max-width: 60ch;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: rgba(24, 26, 24, 0.85);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-/* Project Title & Metadata placed directly below counter number */
+/* Stage Header Kicker */
+.swiss-rail-kicker {
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: var(--color-olive, #4A5844);
+  font-weight: 700;
+}
+
+/* Project Title & Metadata */
 .swiss-left-project-info {
   display: flex;
   flex-direction: column;
@@ -210,12 +297,13 @@
 }
 
 .swiss-project-title {
-  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  font-size: clamp(1.85rem, 2.8vw, 2.65rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: #121512;
-  margin: 0 0 2px 0;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--color-ink, #181A18);
+  margin: 0 0 3px 0;
+  text-wrap: balance;
 }
 
 .swiss-project-cat {
@@ -226,126 +314,12 @@
   margin-bottom: 1px;
 }
 
-.swiss-project-role {
-  font-size: 0.62rem;
-  letter-spacing: 0.06em;
-  color: rgba(18, 21, 18, 0.6);
-  margin-bottom: 3px;
-}
-
-.swiss-project-status {
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
-  color: rgba(18, 21, 18, 0.7);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.swiss-project-status .status-dot {
-  color: #4ade80;
-  font-size: 0.55rem;
-}
-
-/* Dynamic Project Details Animation (Soft Micro-Fade & Drift) */
-@keyframes swissDetailsFadeSlide {
-  0% {
-    opacity: 0.15;
-    transform: translateY(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.swiss-project-dynamic-details {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: swissDetailsFadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity, transform;
-}
-
-/* Mid Section: Editorial Narrative, Impact & Arsenal Telemetry (Option A) */
-.swiss-left-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 0.7rem;
-  color: #121512;
-  padding: 4px 0;
-}
-
-.swiss-box-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  border-bottom: 1px solid rgba(18, 21, 18, 0.15);
-  padding-bottom: 6px;
-  margin-bottom: 1px;
-}
-
-.swiss-box-kicker {
-  font-size: 0.64rem;
-  font-weight: 700;
-  color: var(--color-olive);
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-
-.swiss-box-idx {
-  font-size: 0.6rem;
-  color: rgba(18, 21, 18, 0.5);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
 .swiss-editorial-summary {
   font-size: 0.66rem;
   line-height: 1.5;
   letter-spacing: 0.03em;
   color: rgba(18, 21, 18, 0.85);
   margin: 0;
-}
-
-/* Impact Callout: Clean Swiss Hairline Box (No Thick Side-Tab Antipattern) */
-.swiss-impact-callout {
-  border: 1px solid rgba(74, 88, 68, 0.22);
-  padding: 7px 9px;
-  background: rgba(74, 88, 68, 0.04);
-  border-radius: 2px;
-}
-
-.impact-kicker {
-  display: block;
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  color: var(--color-olive);
-  font-weight: 700;
-  margin-bottom: 2px;
-}
-
-.impact-detail {
-  font-size: 0.64rem;
-  line-height: 1.4;
-  color: #121512;
-  margin: 0;
-}
-
-.swiss-stack-section {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.swiss-stack-label {
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  color: rgba(18, 21, 18, 0.6);
-  font-weight: 700;
 }
 
 .swiss-stack-pills {
@@ -377,6 +351,7 @@
   background: transparent;
   border: 1.5px solid #121512;
   padding: 8px 16px;
+  min-height: 44px;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -386,23 +361,32 @@
   gap: 8px;
   cursor: pointer;
   border-radius: 2px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: auto;
   white-space: nowrap;
 }
 
-.swiss-dossier-btn:hover {
-  background: #121512;
-  color: #ecebe8;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .swiss-dossier-btn:hover {
+    background: #121512;
+    color: #ecebe8;
+    transform: translateY(-1px);
+  }
+
+  .swiss-dossier-btn:hover .btn-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.swiss-dossier-btn:active {
+  transform: scale(0.97);
 }
 
 .swiss-dossier-btn .btn-arrow {
-  transition: transform 0.2s ease;
-}
-
-.swiss-dossier-btn:hover .btn-arrow {
-  transform: translate(2px, -2px);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* All Projects / Complete Archive Button (Positioned directly to the right of View Dossier) */
@@ -410,6 +394,7 @@
   background: rgba(74, 88, 68, 0.05);
   border: 1.5px solid var(--color-olive, #4A5844);
   padding: 8px 14px;
+  min-height: 44px;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -419,23 +404,32 @@
   gap: 8px;
   cursor: pointer;
   border-radius: 2px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: auto;
   white-space: nowrap;
 }
 
-.swiss-all-projects-btn:hover {
-  background: var(--color-olive, #4A5844);
-  color: #ecebe8;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .swiss-all-projects-btn:hover {
+    background: var(--color-olive, #4A5844);
+    color: #ecebe8;
+    transform: translateY(-1px);
+  }
+
+  .swiss-all-projects-btn:hover .btn-arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+.swiss-all-projects-btn:active {
+  transform: scale(0.97);
 }
 
 .swiss-all-projects-btn .btn-arrow {
-  transition: transform 0.2s ease;
-}
-
-.swiss-all-projects-btn:hover .btn-arrow {
-  transform: translate(2px, -2px);
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* ==========================================================================
@@ -446,188 +440,51 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-items: center;
-  padding: clamp(0.6rem, 1.4vw, 1.2rem);
+  align-items: stretch;
+  gap: 10px;
+  padding: 0.25rem 0;
   position: relative;
-  background: rgba(255, 255, 255, 0.28);
+  background: transparent;
+  width: 100%;
+  max-width: min(100%, calc((100dvh - 210px) * 1.48));
   min-width: 0;
+  min-height: 0;
+  height: 100%;
   box-sizing: border-box;
-}
-
-.swiss-depth-carousel-wrapper {
-  width: 100%;
-  max-width: 860px;
-  flex: 1;
-  min-height: clamp(340px, 48vh, 460px);
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background: transparent;
-}
-
-/* Tactical Datum Bar beneath Stage */
-.swiss-stage-bottom-bar {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.6rem 0.6rem 0.2rem;
-  border-top: 1px dashed rgba(18, 21, 18, 0.18);
-  margin-top: 6px;
-  box-sizing: border-box;
-}
-
-.swiss-stage-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-/* Tactical Step Navigation - Accessible Target Size (≥44px) */
-.swiss-step-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: auto;
-  user-select: none;
-}
-
-.swiss-step-track {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.swiss-step-btn {
-  background: transparent;
-  border: none;
-  padding: 10px 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  min-height: 44px;
-  min-width: 32px;
-}
-
-.swiss-step-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  min-height: 44px;
-  min-width: 44px;
-  pointer-events: none;
-}
-
-/* Hardware-Accelerated ScaleX Step Dash (0 Layout Thrashing) */
-.swiss-step-dash {
-  width: 28px;
-  height: 2px;
-  background: rgba(18, 21, 18, 0.22);
-  border-radius: 1px;
-  transform: scaleX(0.45);
-  transform-origin: left center;
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.32s ease;
-  will-change: transform;
-}
-
-.swiss-step-btn:hover .swiss-step-dash {
-  background: rgba(74, 88, 68, 0.6);
-  transform: scaleX(0.65);
-}
-
-.swiss-step-btn.is-active .swiss-step-dash {
-  transform: scaleX(1);
-  background: var(--color-olive);
-}
-
-.swiss-step-label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--color-olive);
+  contain: layout style;
 }
 
 .swiss-source-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.68rem;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #121512;
+  color: var(--color-ink, #181A18);
   text-decoration: none;
-  border-bottom: 1px solid #121512;
-  padding-bottom: 2px;
-  transition: opacity 0.2s ease;
-  pointer-events: auto;
-}
-
-.swiss-source-link:hover {
-  opacity: 0.7;
-}
-
-/* Grand Archive CTA - Placed strictly on the final project (04) */
-.swiss-archive-highlight-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--color-olive, #4A5844);
-  color: #ECEBE8;
-  border: 1.5px solid #141714;
-  padding: 8px 14px;
+  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.2));
   border-radius: 2px;
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(74, 88, 68, 0.22);
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: auto;
 }
 
-.swiss-archive-highlight-btn:hover {
-  background: #141714;
-  color: #ECEBE8;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(18, 21, 18, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .swiss-source-link:hover {
+    background: var(--color-ink, #181A18);
+    color: var(--color-canvas, #F7F6F2);
+    border-color: var(--color-ink, #181A18);
+  }
 }
 
-.swiss-archive-highlight-btn .cta-kicker {
-  font-size: 0.58rem;
-  letter-spacing: 0.09em;
-  color: rgba(236, 235, 232, 0.75);
-  font-weight: 600;
-}
-
-.swiss-archive-highlight-btn .cta-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
-.swiss-archive-highlight-btn .cta-arrow {
-  transition: transform 0.2s ease;
-  font-size: 0.82rem;
-}
-
-.swiss-archive-highlight-btn:hover .cta-arrow {
-  transform: translate(3px, -3px);
-}
-
-.swiss-archive-highlight-btn.inline-compact {
-  padding: 6px 12px;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-}
-
-.swiss-archive-highlight-btn.inline-compact .cta-kicker {
-  display: none;
+.swiss-source-link:active {
+  transform: scale(0.97);
 }
 
 /* ==========================================================================
@@ -638,21 +495,19 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(18, 20, 18, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(18, 20, 18, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(1rem, 3vw, 2.5rem);
   overscroll-behavior: contain;
   touch-action: none;
-  animation: modalBackdropFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalBackdropFadeIn 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .dossier-modal-backdrop.is-stacked {
   z-index: 10000;
-  background: rgba(18, 20, 18, 0.72);
+  background: rgba(18, 20, 18, 0.84);
 }
 
 .dossier-modal-container {
@@ -712,6 +567,7 @@
   background: transparent;
   border: 1px solid var(--hairline-base);
   padding: 5px 12px;
+  min-height: 44px;
   border-radius: 2px;
   cursor: pointer;
   font-size: 0.7rem;
@@ -721,13 +577,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.dossier-close-btn:hover {
-  background-color: var(--color-ink);
-  color: var(--color-canvas);
-  border-color: var(--color-ink);
+@media (hover: hover) and (pointer: fine) {
+  .dossier-close-btn:hover {
+    background-color: var(--color-ink);
+    color: var(--color-canvas);
+    border-color: var(--color-ink);
+  }
 }
 
 .dossier-modal-body {
@@ -757,6 +619,7 @@
   letter-spacing: -0.03em;
   color: var(--color-ink);
   margin: 0 0 4px 0;
+  text-wrap: balance;
 }
 
 .dossier-tagline {
@@ -851,6 +714,7 @@
   line-height: 1.6;
   color: var(--color-ink);
   margin: 0;
+  max-width: 62ch;
 }
 
 .dossier-bullet-list {
@@ -922,6 +786,7 @@
 
 .dossier-action-btn {
   padding: 8px 18px;
+  min-height: 44px;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -930,7 +795,15 @@
   align-items: center;
   gap: 8px;
   border-radius: 2px;
-  transition: all 0.2s ease;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dossier-action-btn:active {
+  transform: scale(0.97);
 }
 
 .dossier-action-btn.primary {
@@ -938,17 +811,19 @@
   color: var(--color-canvas);
 }
 
-.dossier-action-btn.primary:hover {
-  background-color: var(--color-olive);
-}
-
 .dossier-action-btn.secondary {
   border: 1px solid var(--hairline-base);
   color: var(--color-ink);
 }
 
-.dossier-action-btn.secondary:hover {
-  background-color: #FFFFFF;
+@media (hover: hover) and (pointer: fine) {
+  .dossier-action-btn.primary:hover {
+    background-color: var(--color-olive);
+  }
+
+  .dossier-action-btn.secondary:hover {
+    background-color: #FFFFFF;
+  }
 }
 
 /* Archive rows */
@@ -962,24 +837,30 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 46px;
+  box-sizing: border-box;
   padding: 12px 16px;
   border: 1px solid var(--hairline-subtle);
   border-radius: 2px;
   background-color: var(--color-canvas);
   cursor: pointer;
   user-select: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.archive-row-card:hover {
-  border-color: var(--color-olive);
-  background-color: #FFFFFF;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(18, 21, 18, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .archive-row-card:hover {
+    border-color: var(--color-olive);
+    background-color: #FFFFFF;
+    transform: translateY(-1px);
+  }
 }
 
 .archive-row-card:active {
-  transform: translateY(0);
+  transform: scale(0.99);
 }
 
 .archive-row-card:focus-visible {
@@ -1000,19 +881,11 @@
   transition: transform 0.2s ease;
 }
 
-.archive-row-card:hover .archive-row-idx {
-  transform: translateX(2px);
-}
-
 .archive-row-title {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--color-ink);
   transition: color 0.2s ease;
-}
-
-.archive-row-card:hover .archive-row-title {
-  color: var(--color-olive);
 }
 
 .archive-row-cat {
@@ -1031,14 +904,28 @@
   font-weight: 700;
   border-radius: 2px;
   pointer-events: none;
-  transition: all 0.2s ease;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.archive-row-card:hover .archive-row-btn {
-  background: var(--color-ink);
-  color: #FFFFFF;
-  border-color: var(--color-ink);
-  transform: translateX(2px);
+@media (hover: hover) and (pointer: fine) {
+  .archive-row-card:hover .archive-row-idx {
+    transform: translateX(2px);
+  }
+
+  .archive-row-card:hover .archive-row-title {
+    color: var(--color-olive);
+  }
+
+  .archive-row-card:hover .archive-row-btn {
+    background: var(--color-ink);
+    color: #FFFFFF;
+    border-color: var(--color-ink);
+    transform: translateX(2px);
+  }
 }
 
 /* Animations */
@@ -1053,50 +940,58 @@
 }
 
 /* Responsive Media Queries */
-@media (max-width: 1080px) {
-  .swiss-grid {
-    grid-template-columns: minmax(320px, 1.15fr) minmax(420px, 1.85fr);
-  }
-
-  .swiss-depth-carousel-wrapper {
-    max-width: 640px;
-  }
-}
-
 @media (max-width: 900px) {
+  .cad-leader-overlay {
+    display: none;
+  }
+
   .swiss-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
-    overflow-y: auto;
-  }
-
-  .swiss-col-left {
-    border-right: none;
-    border-bottom: 1px solid rgba(18, 21, 18, 0.2);
-    padding: 1.2rem;
-  }
-
-  .swiss-counter-reel {
-    height: 3.2rem;
-  }
-
-  .swiss-counter-num {
-    height: 3.2rem;
-    font-size: 3.2rem;
-  }
-
-  .swiss-col-stage {
-    padding: 1rem;
-  }
-
-  .swiss-stage-bottom-bar {
-    flex-direction: column;
-    align-items: flex-start;
+    align-content: start;
     gap: 12px;
+    overflow: hidden;
+    align-items: stretch;
   }
-}
 
-@media (max-width: 900px) {
+  .swiss-col-dial {
+    padding: 0.35rem 0.25rem;
+    justify-content: center;
+  }
+
+  .swiss-stage-top-meta {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .swiss-stage-heading-badge {
+    align-items: flex-end;
+  }
+
+  .works-poster-stack-shell {
+    min-height: clamp(230px, 36dvh, 330px);
+  }
+
+  .swiss-stage-bottom-meta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .swiss-stage-summary-col {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .swiss-stage-summary-col .swiss-editorial-summary {
+    -webkit-line-clamp: 2;
+    font-size: 0.68rem;
+  }
+
   .expeditions-swiss-container {
     padding-top: calc(var(--space-2xl) + 24px);
     padding-bottom: clamp(1rem, 2vh, 1.8rem);
@@ -1104,55 +999,9 @@
     padding-right: clamp(1rem, 3vw, 1.5rem);
   }
 
-  .swiss-header-row {
-    font-size: 0.62rem;
-  }
-
-  .swiss-main-title {
-    font-size: clamp(2.2rem, 8vw, 3.4rem);
-  }
-
-  .swiss-col-left {
-    padding: 0.5rem 0.75rem 0.6rem;
-    max-height: none;
-    overflow: visible;
-    border-bottom: 1px dashed rgba(18, 21, 18, 0.18);
-  }
-
-  .swiss-left-content {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    height: auto;
-  }
-
-  .swiss-left-top {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-  }
-
-  .swiss-counter-reel {
-    height: 2.2rem;
-    flex-shrink: 0;
-  }
-
-  .swiss-counter-num {
-    height: 2.2rem;
-    font-size: 2.2rem;
-    line-height: 2.2rem;
-  }
-
-  .swiss-project-dynamic-details {
-    min-width: 0;
-    flex: 1;
-  }
-
   .swiss-left-project-info {
     margin: 0;
+    min-width: 0;
   }
 
   .swiss-project-title {
@@ -1163,30 +1012,18 @@
     word-break: break-word;
   }
 
-  /* Hide long specifications and secondary metadata on mobile */
-  .swiss-left-body,
-  .swiss-project-cat,
-  .swiss-project-role,
-  .swiss-project-status {
-    display: none !important;
-  }
-
-  .swiss-left-bottom {
-    margin-top: 0;
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
+  .swiss-project-cat {
+    font-size: 0.6rem;
+    margin-bottom: 2px;
   }
 
   .swiss-dossier-btn,
   .swiss-all-projects-btn {
+    min-height: 44px;
     flex: 1 1 0;
     width: auto;
     justify-content: center;
-    padding: 8px 8px;
+    padding: 8px 10px;
     font-size: clamp(0.62rem, 2.5vw, 0.72rem);
     letter-spacing: 0.05em;
     white-space: nowrap;
@@ -1194,44 +1031,16 @@
   }
 
   .swiss-col-stage {
-    padding: 0.75rem 0.75rem 80px 0.75rem;
-    align-items: center;
-  }
-
-  .swiss-depth-carousel-wrapper {
-    min-height: clamp(240px, 35vh, 320px);
-  }
-
-  .swiss-stage-bottom-bar {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 8px;
-    padding-top: 4px;
-  }
-
-  .swiss-stage-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    gap: 6px;
-  }
-
-  .swiss-step-nav {
-    justify-content: center;
-    width: 100%;
+    max-width: none;
+    padding: 0.25rem 0.25rem 64px 0.25rem;
+    align-items: stretch;
   }
 
   .swiss-source-link {
-    margin: 0 auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
     font-size: 0.65rem;
-  }
-
-  .swiss-archive-highlight-btn {
-    margin: 0 auto;
   }
 
   /* Compact & Airy Archive Modal on Mobile */
@@ -1313,6 +1122,8 @@
 
   .archive-row-card {
     padding: 8px 10px;
+    min-height: 46px;
+    box-sizing: border-box;
   }
 
   .archive-row-left {
@@ -1343,15 +1154,402 @@
     padding-top: calc(var(--space-xl) + 28px);
   }
 
-  .swiss-header-right {
-    display: none;
-  }
-
   .swiss-project-title {
     font-size: 1.25rem;
   }
 
   .swiss-editorial-summary {
     font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swiss-dossier-btn,
+  .swiss-dossier-btn .btn-arrow,
+  .swiss-all-projects-btn,
+  .swiss-all-projects-btn .btn-arrow,
+  .swiss-source-link,
+  .dossier-close-btn,
+  .dossier-action-btn,
+  .archive-row-card,
+  .archive-row-idx,
+  .archive-row-title,
+  .archive-row-btn,
+  .dial-vault-row,
+  .dial-vault-row-arrow,
+  .dial-vault-filter-btn,
+  .dial-vault-cta-primary,
+  .dial-vault-cta-secondary {
+    transition: none;
+  }
+
+  .dossier-modal-backdrop,
+  .dossier-modal-container {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Dial Spin-Warp Darkroom Void & Complete Index Vault (Opsi 1)
+   ========================================================================== */
+
+.works-dial-vault-void {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  background-color: #0e100e;
+  background-image:
+    linear-gradient(to right, rgba(236, 235, 232, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 235, 232, 0.032) 1px, transparent 1px);
+  background-size: 60px 60px;
+  background-position: center center;
+}
+
+.works-dial-vault {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 4.5vh, 3.5rem) clamp(4.8rem, 6.5vw, 6.2rem) clamp(1.5rem, 3.5vh, 2.8rem) clamp(24px, 4.5vw, 72px);
+  box-sizing: border-box;
+  color: #f3f2ed;
+}
+
+.dial-vault-inner {
+  width: 100%;
+  max-width: 1360px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 2.4vh, 26px);
+}
+
+.dial-vault-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(236, 235, 232, 0.14);
+}
+
+.dial-vault-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dial-vault-kicker {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: #9ab08f;
+  font-weight: 700;
+}
+
+.dial-vault-headline {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.1vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: #f3f2ed;
+}
+
+.dial-vault-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dial-vault-filter-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(236, 235, 232, 0.22);
+  border-radius: 2px;
+  background: transparent;
+  color: rgba(236, 235, 232, 0.78);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.dial-vault-filter-btn:hover {
+  border-color: rgba(236, 235, 232, 0.6);
+  color: #f3f2ed;
+}
+
+.dial-vault-filter-btn.is-active {
+  background-color: #f3f2ed;
+  color: #0e100e;
+  border-color: #f3f2ed;
+  font-weight: 700;
+}
+
+.dial-vault-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(300px, 0.96fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  min-height: 0;
+}
+
+.dial-vault-ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(236, 235, 232, 0.14);
+}
+
+.dial-vault-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1.15fr) minmax(0, 1fr) 44px 20px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: clamp(7px, 1.1vh, 12px) 10px;
+  border: none;
+  border-bottom: 1px solid rgba(236, 235, 232, 0.12);
+  background: transparent;
+  color: #f3f2ed;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.dial-vault-row:hover,
+.dial-vault-row:focus-visible,
+.dial-vault-row.is-selected {
+  background: rgba(236, 235, 232, 0.055);
+  border-bottom-color: rgba(154, 176, 143, 0.6);
+  outline: none;
+}
+
+.dial-vault-row-num {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(236, 235, 232, 0.56);
+}
+
+.dial-vault-row.is-selected .dial-vault-row-num,
+.dial-vault-row:hover .dial-vault-row-num {
+  color: #9ab08f;
+  font-weight: 700;
+}
+
+.dial-vault-row-title {
+  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f3f2ed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dial-vault-row-cat {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: rgba(236, 235, 232, 0.64);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dial-vault-row-year {
+  font-size: 0.66rem;
+  color: rgba(236, 235, 232, 0.56);
+  text-align: right;
+}
+
+.dial-vault-row-arrow {
+  font-size: 0.8rem;
+  color: rgba(236, 235, 232, 0.45);
+  text-align: right;
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.dial-vault-row.is-selected .dial-vault-row-arrow,
+.dial-vault-row:hover .dial-vault-row-arrow {
+  color: #9ab08f;
+  transform: translate(2px, -2px);
+}
+
+.dial-vault-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dial-vault-preview-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(236, 235, 232, 0.65);
+}
+
+.dial-vault-preview-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #141714;
+  border: 1px solid rgba(236, 235, 232, 0.22);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.dial-vault-preview-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.dial-vault-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dial-vault-preview-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dial-vault-preview-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #f3f2ed;
+}
+
+.dial-vault-preview-role {
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: #9ab08f;
+}
+
+.dial-vault-preview-summary {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(236, 235, 232, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dial-vault-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.dial-vault-cta-primary,
+.dial-vault-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 2px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.dial-vault-cta-primary {
+  background-color: #f3f2ed;
+  color: #0e100e;
+  border: 1px solid #f3f2ed;
+  font-weight: 700;
+}
+
+.dial-vault-cta-primary:hover {
+  background-color: #9ab08f;
+  border-color: #9ab08f;
+}
+
+.dial-vault-cta-secondary {
+  background: transparent;
+  color: #f3f2ed;
+  border: 1px solid rgba(236, 235, 232, 0.28);
+}
+
+.dial-vault-cta-secondary:hover {
+  border-color: #f3f2ed;
+}
+
+@media (max-width: 1080px) {
+  .dial-vault-row {
+    grid-template-columns: 30px minmax(0, 1fr) 44px 18px;
+  }
+
+  .dial-vault-row-cat {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .works-dial-vault {
+    padding: clamp(3.6rem, 7vh, 4.4rem) 16px 4.5rem;
+    align-items: flex-start;
+  }
+
+  .dial-vault-inner {
+    height: 100%;
+    justify-content: flex-start;
+  }
+
+  .dial-vault-filters {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .dial-vault-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dial-vault-filter-btn {
+    min-height: 44px;
+    padding: 0 11px;
+    flex-shrink: 0;
+  }
+
+  .dial-vault-grid {
+    grid-template-columns: 1fr;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .dial-vault-ledger {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dial-vault-preview {
+    display: none;
   }
 }

@@ -66,12 +66,14 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       const expeditionsSection = document.getElementById('works');
 
       if (stageWrapper && aboutSection) {
-        let currentExpIndex = -1;
+        let worksLeaderSynced = false;
 
         const dispatchCompassWarp = (progress: number, immediate = false) => {
-          const compassWarp = Math.min(1.0, Math.max(0.0, progress / 0.11));
+          const compassWarp = Math.min(1.0, Math.max(0.0, progress / 0.09));
           window.dispatchEvent(
-            new CustomEvent('adventure:compass-warp', { detail: { progress: compassWarp, immediate } })
+            new CustomEvent('adventure:compass-warp', {
+              detail: { progress: compassWarp, immediate: immediate || progress >= 0.18 },
+            })
           );
         };
 
@@ -80,27 +82,27 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             trigger: stageWrapper,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 0.6,
+            scrub: 0.9,
             onRefresh: (self) => {
               self.animation?.progress(self.progress);
               dispatchCompassWarp(self.progress, true);
             },
             onUpdate: (self) => {
-              // Coordinate 3D Compass Warp (Hero -> Black Void transition: 0.00 -> 0.11)
+              // Coordinate 3D Compass Warp (Hero -> Black Void transition: 0.00 -> 0.09)
               dispatchCompassWarp(self.progress);
 
               // Coordinate Notch Dock appearance
               if (notchHeader) {
-                if (self.progress > 0.08) {
+                if (self.progress > 0.065) {
                   notchHeader.classList.add('is-visible');
                   notchHeader.classList.remove('is-hidden');
-                } else if (self.progress < 0.03) {
+                } else if (self.progress < 0.02) {
                   notchHeader.classList.remove('is-visible');
                   notchHeader.classList.add('is-hidden');
                 }
               }
-              // Coordinate About section pointer-events interactivity (aktif saat bio tampil)
-              if (self.progress >= 0.08 && self.progress < 0.28) {
+              // Coordinate About section pointer-events interactivity (aktif selama jeda baca Section 01)
+              if (self.progress >= 0.05 && self.progress < 0.27) {
                 aboutSection.classList.add('is-active');
               } else {
                 aboutSection.classList.remove('is-active');
@@ -108,40 +110,18 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
 
               // Coordinate Expeditions stage visibility & interactivity (aktif saat Section 02 meluncur naik menutup Section 01)
               if (expeditionsSection) {
-                if (self.progress >= 0.25) {
+                if (self.progress >= 0.235 && self.progress < 0.995) {
                   expeditionsSection.classList.add('is-active');
                 } else {
                   expeditionsSection.classList.remove('is-active');
                 }
               }
 
-              // Synchronize 4 Featured Expeditions continuously based on scroll progress (bidirectional & reverse-safe)
-              // Calibrated for 520vh stage (effective scroll 420vh):
-              // Mock 0: 0.300 -> 0.500 (~84vh generous resting room for first project!)
-              // Mock 1: 0.500 -> 0.590 (~38vh)
-              // Mock 2: 0.590 -> 0.680 (~38vh)
-              // Mock 3: 0.680 -> 0.770 (~38vh)
-              // At 0.770, Section 03 (Technical Capabilities) smoothly slides up over Section 02
-              if (self.progress >= 0.30) {
-                let targetExp = 0;
-                if (self.progress >= 0.68) {
-                  targetExp = 3;
-                } else if (self.progress >= 0.59) {
-                  targetExp = 2;
-                } else if (self.progress >= 0.50) {
-                  targetExp = 1;
-                } else {
-                  targetExp = 0;
-                }
-
-                if (targetExp !== currentExpIndex) {
-                  currentExpIndex = targetExp;
-                  window.dispatchEvent(
-                    new CustomEvent('adventure:expedition-change', { detail: { index: targetExp } })
-                  );
-                }
-              } else {
-                currentExpIndex = -1;
+              if (self.progress >= 0.489 && self.progress < 0.68 && !worksLeaderSynced) {
+                worksLeaderSynced = true;
+                window.dispatchEvent(new CustomEvent('adventure:works-leader-sync'));
+              } else if (self.progress < 0.46 || self.progress >= 0.68) {
+                worksLeaderSynced = false;
               }
             },
           },
@@ -155,22 +135,35 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         window.addEventListener('adventure:compass-sync-request', compassSyncHandler);
 
         // 1a. Reset display and ensure bio container is 100% hidden initially
+        portalTimeline.set('.hero-left-col, .hero-top-bar', { opacity: 1 }, 0);
         portalTimeline.set('#profile', { display: 'flex', opacity: 0 }, 0);
         portalTimeline.set('.about-container', { opacity: 0 }, 0);
         portalTimeline.set('#works', { visibility: 'hidden', pointerEvents: 'none', display: 'none', yPercent: 100 }, 0);
-        portalTimeline.set('#expeditions-swiss-container', { opacity: 0, pointerEvents: 'none' }, 0);
+        portalTimeline.set('#expeditions-swiss-container', { opacity: 1, pointerEvents: 'none' }, 0);
+        portalTimeline.set('#works-cutting-mat', { autoAlpha: 0 }, 0);
+        portalTimeline.set('#works-entrance-wordmark', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, scale: prefersReducedMotion ? 1 : 0.96 }, 0);
+        portalTimeline.set('#works-wordmark-solid', { autoAlpha: 1 }, 0);
+        portalTimeline.set('#works-wordmark-hatch', { autoAlpha: 0 }, 0);
+        portalTimeline.set('.swiss-crosshair', { autoAlpha: 0 }, 0);
+        portalTimeline.set('.swiss-col-dial', { autoAlpha: 0, x: prefersReducedMotion ? 0 : -68, y: 0 }, 0);
+        portalTimeline.set('#dial-hit-area', { scale: 1, transformOrigin: '50% 50%' }, 0);
+        portalTimeline.set('.cad-leader-overlay', { autoAlpha: 0 }, 0);
+        portalTimeline.set('.swiss-stage-top-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : -28 }, 0);
+        portalTimeline.set('.swiss-stage-bottom-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 30 }, 0);
+        portalTimeline.set('.works-poster-stack-shell', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 88, scale: prefersReducedMotion ? 1 : 0.94 }, 0);
+        portalTimeline.set('#works-dial-vault-void', { clipPath: 'circle(0vmax at 50% 50%)', autoAlpha: 0 }, 0);
+        portalTimeline.set('#works-dial-vault', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, pointerEvents: 'none' }, 0);
 
-        // Konten kiri Hero (judul & bio) meredup lembut di awal scroll
+        // Konten kiri Hero (judul & bio) meredup lembut setelah keluar zona baca atas
         portalTimeline.fromTo(
           '.hero-left-col, .hero-top-bar',
           { opacity: 1 },
           {
             opacity: 0,
-            duration: 0.28,
+            duration: 0.32,
             ease: 'power1.out',
-            immediateRender: false,
           },
-          0.04
+          0.14
         );
 
         // Background hitam pekat Section 01 (#about) memudar masuk
@@ -251,14 +244,14 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
 
         // ======================================================================
         // JEDA TENANG MEMBACA SECTION 01 & PARALLAX SCROLL PADA KARTU PROFIL
+        // (Diperpanjang agar ruang baca Profile 01 lega sebelum Works naik di t = 3.25)
         // ======================================================================
-        // Parallax halus pada kartu foto relatif terhadap artikel bio saat di-scroll
         portalTimeline.fromTo(
           '.field-card-wrapper',
           { y: 0 },
           {
-            y: -36,
-            duration: 0.85,
+            y: -44,
+            duration: 2.00,
             ease: 'none',
           },
           1.45
@@ -268,65 +261,298 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         // 1d. Curtain Slide-Up Transition: Section 02 meluncur naik menutup Section 01
         // ----------------------------------------------------------------------
 
-        // Konten bio editorial meredup keluar mendahului naiknya tirai Section 02 secara natural scalar
+        // Konten bio editorial meredup halus mendahului naiknya tirai Section 02 secara penuh
         portalTimeline.to(
           '.about-container',
           {
             opacity: 0,
             y: -24,
-            duration: 0.30,
+            duration: 0.36,
             ease: 'none',
           },
-          2.25
+          3.34
         );
 
-        // Background kanvas putih Section 02 siap solid & siapkan container works
-        portalTimeline.set('#expeditions-white-canvas', { opacity: 1 }, 2.20);
-        portalTimeline.set('#works', { display: 'flex', visibility: 'visible', pointerEvents: 'auto' }, 2.20);
+        // Background kanvas putih Section 02 siap solid & siapkan container works (kosong penuh)
+        portalTimeline.set('#expeditions-white-canvas', { opacity: 1 }, 3.25);
+        portalTimeline.set('#works', { display: 'flex', visibility: 'visible', pointerEvents: 'auto' }, 3.25);
 
-        // Curtain Slide-Up: Lembaran Section 02 meluncur naik dari bawah secara linear 1:1 scalar scroll
+        // Curtain Slide-Up: Lembaran Section 02 kosong meluncur naik menutup layar penuh pada t = 3.80
         portalTimeline.fromTo(
           '#works',
           { yPercent: 100 },
           {
             yPercent: 0,
-            duration: 0.70,
+            duration: 0.55,
             ease: 'none',
           },
-          2.30
+          3.25
         );
 
-        // Sembunyikan Section 01 (#profile) sepenuhnya setelah tirai Section 02 menutup sempurna (t = 3.00)
-        portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 3.00);
+        // Sembunyikan Section 01 (#profile) & 3D Hero Compass setelah tirai Section 02 menutup sempurna
+        portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 3.85);
+        portalTimeline.set('.hero-compass-3d-wrapper', { visibility: 'hidden', pointerEvents: 'none' }, 3.25);
+        portalTimeline.set('#expeditions-swiss-container', { pointerEvents: 'auto' }, 3.95);
 
-        // Munculkan konten showcase proyek Section 02 secara tenang dan proporsional
+        // Step 1 -> 2 (t = 3.95 -> 4.70): Reveal tulisan WORKS solid besar fade in perlahan & bertahan tenang
         portalTimeline.fromTo(
-          '#expeditions-swiss-container',
-          { opacity: 0, y: 24 },
+          '#works-entrance-wordmark',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, scale: prefersReducedMotion ? 1 : 0.96 },
           {
-            opacity: 1,
+            autoAlpha: 1,
             y: 0,
-            duration: 0.40,
-            ease: 'none',
+            scale: 1,
+            duration: 0.50,
+            ease: 'power2.out',
           },
-          2.90
+          3.95
+        );
+
+        // Step 3a (t = 4.70 -> 5.25): Fill solid berubah perlahan menjadi garis miring diagonal
+        portalTimeline.fromTo(
+          '#works-wordmark-hatch',
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.50,
+            ease: 'power2.out',
+          },
+          4.70
+        );
+        portalTimeline.to(
+          '#works-wordmark-solid',
+          {
+            autoAlpha: 0,
+            duration: 0.52,
+            ease: 'power2.inOut',
+          },
+          4.73
+        );
+
+        // Step 3b (t = 5.45 -> 6.10): WORKS bergaris miring memudar keluar secara perlahan digantikan latar cutting mat & crosshair
+        portalTimeline.to(
+          '#works-entrance-wordmark',
+          {
+            autoAlpha: 0,
+            y: prefersReducedMotion ? 0 : -10,
+            scale: prefersReducedMotion ? 1 : 1.04,
+            duration: 0.65,
+            ease: 'power2.inOut',
+          },
+          5.45
+        );
+        portalTimeline.fromTo(
+          '#works-cutting-mat',
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.58,
+            ease: 'power2.out',
+          },
+          5.40
+        );
+        portalTimeline.fromTo(
+          '.swiss-crosshair',
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.45, ease: 'power2.out' },
+          5.48
+        );
+
+        // Step 4 (t = 6.09 -> 6.55): Dial masuk dari kiri, judul dari atas, info project dari bawah
+        portalTimeline.fromTo(
+          '.swiss-col-dial',
+          { autoAlpha: 0, x: prefersReducedMotion ? 0 : -72 },
+          {
+            autoAlpha: 1,
+            x: 0,
+            duration: 0.40,
+            ease: 'power3.out',
+          },
+          6.09
+        );
+        portalTimeline.fromTo(
+          '.swiss-stage-top-meta',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : -28 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.36,
+            ease: 'power3.out',
+          },
+          6.12
+        );
+        portalTimeline.fromTo(
+          '.swiss-stage-bottom-meta',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 30 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.36,
+            ease: 'power3.out',
+          },
+          6.15
+        );
+        portalTimeline.fromTo(
+          '.cad-leader-overlay',
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.22,
+            ease: 'power2.out',
+          },
+          6.37
+        );
+
+        // Step 5 (t = 6.31 -> 6.70): Poster project naik dari bawah & menetap pada progress 0.487
+        portalTimeline.fromTo(
+          '.works-poster-stack-shell',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 96, scale: prefersReducedMotion ? 1 : 0.94 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.38,
+            ease: 'power3.out',
+          },
+          6.31
+        );
+
+        // Unified Scroll-Coupled Poster Stack & CAD Dial Scrub (t = 6.70 -> 9.13, progress 0.487 -> 0.664)
+        const worksProgressProxy = { progress: 0 };
+        portalTimeline.to(
+          worksProgressProxy,
+          {
+            progress: 1,
+            duration: 2.43,
+            ease: 'none',
+            onUpdate: () => {
+              window.dispatchEvent(
+                new CustomEvent('adventure:works-progress', { detail: { progress: worksProgressProxy.progress } })
+              );
+            },
+          },
+          6.70
         );
 
         // ----------------------------------------------------------------------
-        // 1e. Swiss Editorial Showcase: Timeline pacing (t = 3.20 -> 8.30)
-        // Project indexing is synchronized continuously via onUpdate (reverse-scrub safe)
+        // 1e. Dial Spin-Warp Portal -> Darkroom All-Projects Vault (t = 9.50 -> 13.75)
         // ----------------------------------------------------------------------
 
-        // Project 04 stays settled and calm on screen (section 3 tetap di situ)
-        // Stationary resting room as Section 4 pulls over it
+        // Right editorial stage & crosshairs exit softly once Project 04 has settled (t = 9.50 -> 9.80)
         portalTimeline.to(
-          '#expeditions-swiss-container',
+          '.swiss-stage-top-meta, .works-poster-stack-shell, .swiss-stage-bottom-meta, .cad-leader-overlay, .swiss-crosshair',
+          {
+            autoAlpha: 0,
+            duration: 0.30,
+            ease: 'power2.inOut',
+          },
+          9.50
+        );
+
+        // Dial glides cleanly to dead center of viewport BEFORE dark center void appears (t = 9.50 -> 9.95)
+        portalTimeline.to(
+          '.swiss-col-dial',
+          {
+            x: () => (window.innerWidth <= 900 || prefersReducedMotion ? 0 : window.innerWidth * 0.5),
+            y: () => {
+              const container = document.getElementById('expeditions-swiss-container');
+              if (!container || window.innerWidth <= 900 || prefersReducedMotion) return 0;
+              const cs = getComputedStyle(container);
+              const pt = parseFloat(cs.paddingTop) || 0;
+              const pb = parseFloat(cs.paddingBottom) || 0;
+              return -((pt - pb) * 0.5);
+            },
+            duration: 0.45,
+            ease: 'power2.inOut',
+          },
+          9.50
+        );
+        portalTimeline.to(
+          '#dial-hit-area',
+          {
+            scale: prefersReducedMotion ? 1 : 1.08,
+            transformOrigin: '50% 50%',
+            duration: 0.50,
+            ease: 'power2.inOut',
+          },
+          9.50
+        );
+
+        // Accelerating Dial Spin-Warp (t = 9.60 -> 10.63): 96deg -> 1176deg (spins faster as void opens)
+        const dialWarpProxy = { progress: 0 };
+        portalTimeline.to(
+          dialWarpProxy,
+          {
+            progress: 1,
+            duration: 1.03,
+            ease: 'power2.in',
+            onUpdate: () => {
+              window.dispatchEvent(
+                new CustomEvent('adventure:works-dial-warp', { detail: { progress: dialWarpProxy.progress } })
+              );
+            },
+          },
+          9.60
+        );
+
+        // Center black dot blooms ONLY AFTER dial finishes centering (t = 9.97 -> 10.63)
+        portalTimeline.set('#works-dial-vault-void', { autoAlpha: 1 }, 9.96);
+        portalTimeline.fromTo(
+          '#works-dial-vault-void',
+          { clipPath: 'circle(3px at 50% 50%)' },
+          {
+            clipPath: 'circle(125vmax at 50% 50%)',
+            duration: 0.66,
+            ease: 'power2.in',
+          },
+          9.97
+        );
+
+        // Dissolve centered dial behind the expanding void
+        portalTimeline.to(
+          '.swiss-col-dial',
+          {
+            autoAlpha: 0,
+            duration: 0.30,
+            ease: 'power2.in',
+          },
+          10.33
+        );
+
+        // Enable Vault interactivity & reveal Swiss Ledger Index + Live Preview inside the darkroom (t = 10.67 -> 11.05)
+        portalTimeline.set('#works-dial-vault', { pointerEvents: 'auto' }, 10.65);
+        portalTimeline.to(
+          '#works-dial-vault',
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.38,
+            ease: 'power2.out',
+          },
+          10.67
+        );
+        portalTimeline.fromTo(
+          '.dial-vault-row',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 12 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            stagger: 0.025,
+            duration: 0.24,
+            ease: 'power2.out',
+          },
+          10.75
+        );
+
+        // Calm browsing room inside Dial Vault before Section 4 (#skills) slides up at 0.905 (t = 12.44 -> 13.75)
+        portalTimeline.to(
+          '#works-dial-vault',
           {
             y: 0,
             duration: 0.50,
             ease: 'none',
           },
-          8.20
+          13.25
         );
       }
 

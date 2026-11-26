@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { subscribeSfxActivity, toggleSfxMuted, useSfxMuted } from '../utils/soundEngine';
 import './TacticalNav.css';
 
 export interface NavSection {
@@ -26,15 +27,46 @@ const MOBILE_LABELS: Record<string, string> = {
   footer: 'CONTACT',
 };
 
+const SfxWaveIcon: React.FC = () => (
+  <svg className="sfx-wave-svg" viewBox="0 0 20 14" width="20" height="14" aria-hidden="true">
+    <rect className="sfx-wave-bar b1" x="1" y="5" width="2" height="4" rx="1" />
+    <rect className="sfx-wave-bar b2" x="5" y="3" width="2" height="8" rx="1" />
+    <rect className="sfx-wave-bar b3" x="9" y="1" width="2" height="12" rx="1" />
+    <rect className="sfx-wave-bar b4" x="13" y="3" width="2" height="8" rx="1" />
+    <rect className="sfx-wave-bar b5" x="17" y="5" width="2" height="4" rx="1" />
+  </svg>
+);
+
 export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = DEFAULT_SECTIONS }) => {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id || 'hero');
+  const [isDarkTheme, setIsDarkTheme] = useState<boolean>(false);
   const [scrollPct, setScrollPct] = useState<number>(0);
   const [altimeter, setAltimeter] = useState<number>(280);
   const [navFloatIdx, setNavFloatIdx] = useState<number>(0);
   const [pipCoords, setPipCoords] = useState<number[]>([22, 86, 150, 214, 278, 342]);
+  const isSfxMuted = useSfxMuted();
 
   const spineRef = useRef<HTMLDivElement>(null);
+  const desktopSfxRef = useRef<HTMLButtonElement>(null);
+  const mobileSfxRef = useRef<HTMLButtonElement>(null);
   const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsub = subscribeSfxActivity(() => {
+      desktopSfxRef.current?.classList.add('is-sounding');
+      mobileSfxRef.current?.classList.add('is-sounding');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        desktopSfxRef.current?.classList.remove('is-sounding');
+        mobileSfxRef.current?.classList.remove('is-sounding');
+      }, 260);
+    });
+    return () => {
+      unsub();
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const measurePips = useCallback(() => {
     if (!spineRef.current) return;
@@ -78,20 +110,26 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
           if (scrollY < stageTop + maxScroll) {
             const stageProgress = maxScroll > 0 ? Math.max(0, scrollY - stageTop) / maxScroll : 0;
 
-            if (stageProgress <= 0.19) {
+            if (stageProgress <= 0.138) {
               // 0 (Hero) -> 1 (About)
-              floatProgress = Math.min(1.0, stageProgress / 0.19);
-            } else if (stageProgress <= 0.44) {
-              // 1 (About) -> 2 (Expeditions)
-              floatProgress = 1.0 + Math.min(1.0, (stageProgress - 0.19) / 0.25);
-            } else if (stageProgress <= 0.76) {
-              // Resting in Expeditions 4 mockups
+              floatProgress = Math.min(1.0, stageProgress / 0.138);
+            } else if (stageProgress <= 0.327) {
+              // 1 (About) -> 2 (WORKS solid entrance)
+              floatProgress = 1.0 + Math.min(1.0, (stageProgress - 0.138) / 0.189);
+            } else if (stageProgress <= 0.905) {
+              // Resting in WORKS entrance + 4 mockups + Dial Vault
               floatProgress = 2.0;
             } else {
-              // 2 (Expeditions) -> 3 (Arsenal)
-              floatProgress = 2.0 + Math.min(1.0, (stageProgress - 0.76) / 0.24);
+              // 2 (Dial Vault) -> 3 (Arsenal)
+              floatProgress = 2.0 + Math.min(1.0, (stageProgress - 0.905) / 0.095);
             }
+
+            setIsDarkTheme(
+              (stageProgress >= 0.05 && stageProgress < 0.265) ||
+                (stageProgress >= 0.77 && stageProgress < 0.92)
+            );
           } else {
+            setIsDarkTheme(false);
             // Past stageWrapper: 3 (Skills) -> 4 (Logbook) -> 5 (Footer)
             const logbookElem = document.getElementById('logbook');
             const footerElem = document.getElementById('footer');
@@ -160,13 +198,13 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         return;
       }
       if (id === 'profile') {
-        // Scroll to Profile resting/reading zone (progress 0.19)
-        window.scrollTo({ top: stageTop + maxScroll * 0.19, behavior: 'smooth' });
+        // Scroll to Profile resting/reading zone (progress 0.138)
+        window.scrollTo({ top: stageTop + maxScroll * 0.138, behavior: 'smooth' });
         return;
       }
       if (id === 'works') {
-        // Scroll to Works stage (progress 0.44 - Mock 0)
-        window.scrollTo({ top: stageTop + maxScroll * 0.44, behavior: 'smooth' });
+        // Scroll to Works entrance wordmark (progress 0.327)
+        window.scrollTo({ top: stageTop + maxScroll * 0.327, behavior: 'smooth' });
         return;
       }
       if (id === 'skills') {
@@ -205,11 +243,22 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   return (
     <>
       {/* Desktop Vertical Rail */}
-      <nav className={`tactical-nav-rail ${activeId === 'profile' ? 'theme-dark' : ''}`} aria-label="Expedition Sections">
+      <nav className={`tactical-nav-rail ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`} aria-label="Expedition Sections">
         {/* Reading Progress Telemetry Header */}
         <div className="tactical-nav-altimeter">
           <span className="alt-label">PROGRESS</span>
           <span className="alt-val">[{scrollPct}%]</span>
+          <button
+            ref={desktopSfxRef}
+            type="button"
+            className={`tactical-sfx-toggle cursor-target ${isSfxMuted ? 'is-muted' : ''}`}
+            onClick={() => toggleSfxMuted()}
+            aria-pressed={!isSfxMuted}
+            aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
+            title={isSfxMuted ? 'Audio OFF (Click to enable)' : 'Audio ON (Click to mute)'}
+          >
+            <SfxWaveIcon />
+          </button>
         </div>
 
         {/* Nav Items on the Vertical Ruler */}
@@ -295,7 +344,17 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
 
       {/* Mobile Floating Telemetry Navigation Dock */}
       <nav className="tactical-nav-mobile font-mono" aria-label="Mobile Section Navigation">
-        <div className={`mobile-nav-pill ${activeId === 'profile' ? 'theme-dark' : ''}`}>
+        <button
+          ref={mobileSfxRef}
+          type="button"
+          className={`mobile-sfx-toggle ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''} ${isSfxMuted ? 'is-muted' : ''}`}
+          onClick={() => toggleSfxMuted()}
+          aria-pressed={!isSfxMuted}
+          aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
+        >
+          <SfxWaveIcon />
+        </button>
+        <div className={`mobile-nav-pill ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`}>
           <div className="mobile-nav-telemetry">
             <span className="mobile-alt-val">+{altimeter}M</span>
             <span className="mobile-sec-name">[{currentSection.index}] {MOBILE_LABELS[currentSection.id] || currentSection.label}</span>

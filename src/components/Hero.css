@@ -2,7 +2,7 @@
 .hero-stage-wrapper {
   position: relative;
   width: 100%;
-  height: 520vh;
+  height: 1150vh;
   display: grid;
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
@@ -125,9 +125,7 @@
 }
 
 .hero-top-bar.is-scrolled {
-  opacity: 0;
   pointer-events: none;
-  transform: translateY(-8px);
 }
 
 .hero-top-logo {
