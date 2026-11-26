@@ -1131,10 +1131,16 @@
 
   .swiss-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto;
-    gap: 10px;
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    gap: 12px;
     overflow-y: auto;
     align-items: start;
+  }
+
+  .swiss-depth-carousel-wrapper.cad-blueprint-frame {
+    min-height: 0;
+    padding: 24px 12px 22px;
   }
 
   .swiss-col-rail {
