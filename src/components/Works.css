@@ -66,7 +66,27 @@
   justify-content: stretch;
   height: 100%;
   box-sizing: border-box;
+  opacity: 1;
+}
+
+.works-entrance-wordmark {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
   opacity: 0;
+}
+
+.works-entrance-title {
+  font-size: clamp(3.6rem, 12vw, 10.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+  color: var(--color-ink, #181A18);
 }
 
 /* Crosshair Registration Marks (+) */
@@ -411,20 +431,6 @@
   letter-spacing: 0.06em;
   color: rgba(18, 21, 18, 0.6);
   margin-bottom: 3px;
-}
-
-.swiss-project-status {
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
-  color: rgba(18, 21, 18, 0.7);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.swiss-project-status .status-dot {
-  color: #4ade80;
-  font-size: 0.55rem;
 }
 
 /* Mid Section: Editorial Narrative, Impact & Arsenal Telemetry (Option A) */
@@ -1209,10 +1215,6 @@
   .swiss-project-cat {
     font-size: 0.6rem;
     margin-bottom: 2px;
-  }
-
-  .swiss-project-status {
-    font-size: 0.56rem;
   }
 
   .swiss-dossier-btn,

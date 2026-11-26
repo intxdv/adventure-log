@@ -97,13 +97,15 @@ export const Works: React.FC = () => {
     };
   }, [goToProject]);
 
-  // Lightweight GPU-composited micro-reveal on project swap without DOM remounting
+  // Lightweight GPU-composited micro-reveal on project swap (targets inner blocks so entrance wrapper never conflicts)
   useEffect(() => {
     if (isFirstDetailsRenderRef.current) {
       isFirstDetailsRenderRef.current = false;
       return;
     }
-    const targets = [detailsRef.current, footerMetaRef.current].filter(Boolean) as HTMLElement[];
+    const headerSwap = detailsRef.current?.querySelector<HTMLElement>('.swiss-left-project-info');
+    const footerSwap = footerMetaRef.current?.querySelector<HTMLElement>('.swiss-stage-summary-col');
+    const targets = [headerSwap, footerSwap].filter(Boolean) as HTMLElement[];
     if (!targets.length) return;
 
     const mm = gsap.matchMedia();
@@ -182,13 +184,25 @@ export const Works: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const syncLeader = () => requestAnimationFrame(updateLeaderLine);
     const rafId = requestAnimationFrame(updateLeaderLine);
     const timerId = setTimeout(updateLeaderLine, 600);
     window.addEventListener('resize', updateLeaderLine);
+    window.addEventListener('adventure:works-leader-sync', syncLeader);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && stageMainRef.current) {
+      observer = new ResizeObserver(syncLeader);
+      observer.observe(stageMainRef.current);
+      if (blueprintFrameRef.current) observer.observe(blueprintFrameRef.current);
+    }
+
     return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
       window.removeEventListener('resize', updateLeaderLine);
+      window.removeEventListener('adventure:works-leader-sync', syncLeader);
+      observer?.disconnect();
     };
   }, [activeIndex, updateLeaderLine]);
 
@@ -277,6 +291,11 @@ export const Works: React.FC = () => {
       {/* 0. Expanding White/Neutral Canvas (Base for Section 3) */}
       <div id="expeditions-white-canvas" className="expeditions-white-canvas" aria-hidden="true" />
 
+      {/* 0b. Step 1 Entrance Wordmark Reveal */}
+      <div id="works-entrance-wordmark" className="works-entrance-wordmark" aria-hidden="true">
+        <span className="works-entrance-title font-display">WORKS</span>
+      </div>
+
       {/* 1. Swiss Editorial Stage Container */}
       <div id="expeditions-swiss-container" className="expeditions-swiss-container">
         {/* Technical Registration Crosshairs (+) */}
@@ -319,10 +338,6 @@ export const Works: React.FC = () => {
             {/* TOP: Project Name & Metadata */}
             <header ref={detailsRef} className="swiss-stage-top-meta">
               <div className="swiss-left-project-info font-mono">
-                <div className="swiss-project-status">
-                  <span className="status-dot" aria-hidden="true">●</span>
-                  <span>{currentExpedition.indexNumber} // {currentExpedition.year} // {currentExpedition.status.toUpperCase()}</span>
-                </div>
                 <h2 className="swiss-project-title font-display">
                   {currentExpedition.title}
                 </h2>
