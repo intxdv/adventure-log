@@ -826,6 +826,7 @@
   font-size: clamp(0.92rem, 1.1vw, 1.05rem);
   line-height: 1.65;
   color: var(--color-ink);
+  text-align: justify;
   margin: 0;
 }
 
