@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ALLOWED_ADMIN_EMAIL,
   deleteMemo,
   fetchAllMemos,
   formatRelativeTime,
@@ -297,10 +296,6 @@ export const AdminLogbook: React.FC = () => {
 
               {isFirebaseConfigured ? (
                 <div className="admin-login-form">
-                  <div className="admin-auth-hint font-mono">
-                    AUTHORIZED: {ALLOWED_ADMIN_EMAIL}
-                  </div>
-
                   {authError && (
                     <p className="admin-auth-error font-mono" role="alert">
                       {authError}
