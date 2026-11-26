@@ -37,6 +37,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     const detentTextRef = useRef<SVGTextElement | null>(null);
     const quickRotateRef = useRef<((value: number) => void) | null>(null);
     const audioCtxRef = useRef<AudioContext | null>(null);
+    const noiseBufferRef = useRef<AudioBuffer | null>(null);
     const dragStartRef = useRef<{ y: number; active: boolean } | null>(null);
     const prevIndexRef = useRef<number>(activeIndex);
     const isFirstRenderRef = useRef(true);
@@ -86,6 +87,20 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       };
     }, [getOrCreateAudioCtx]);
 
+    const getNoiseBuffer = useCallback((ctx: AudioContext): AudioBuffer => {
+      if (noiseBufferRef.current && noiseBufferRef.current.sampleRate === ctx.sampleRate) {
+        return noiseBufferRef.current;
+      }
+      const len = Math.max(256, Math.floor(ctx.sampleRate * 0.035));
+      const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i += 1) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBufferRef.current = buffer;
+      return buffer;
+    }, []);
+
     const playDetentClick = useCallback(
       async (kind: 'notch' | 'station' = 'station') => {
         try {
@@ -102,51 +117,70 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
 
           lastAudioAtRef.current = nowMs;
           const now = ctx.currentTime;
+          const jitter = 0.94 + Math.random() * 0.12;
+          const noiseBuf = getNoiseBuffer(ctx);
 
-          // Layer 1: Crisp metallic striker transient
-          const clickOsc = ctx.createOscillator();
-          const clickFilter = ctx.createBiquadFilter();
-          const clickGain = ctx.createGain();
+          // Layer 1: Dry acoustic pawl-on-brass impulse burst (filtered noise, zero synth blip)
+          const mainNoise = ctx.createBufferSource();
+          mainNoise.buffer = noiseBuf;
+          const mainFilter = ctx.createBiquadFilter();
+          mainFilter.type = 'bandpass';
+          mainFilter.frequency.setValueAtTime((kind === 'station' ? 1850 : 3600) * jitter, now);
+          mainFilter.Q.setValueAtTime(kind === 'station' ? 2.2 : 2.8, now);
 
-          clickOsc.type = 'triangle';
-          clickOsc.frequency.setValueAtTime(kind === 'station' ? 2600 : 2200, now);
-          clickOsc.frequency.exponentialRampToValueAtTime(kind === 'station' ? 540 : 820, now + (kind === 'station' ? 0.018 : 0.011));
+          const mainGain = ctx.createGain();
+          const mainPeak = kind === 'station' ? 0.55 : 0.18;
+          const mainEnd = kind === 'station' ? 0.022 : 0.012;
+          mainGain.gain.setValueAtTime(0.001, now);
+          mainGain.gain.linearRampToValueAtTime(mainPeak, now + 0.0012);
+          mainGain.gain.exponentialRampToValueAtTime(0.0008, now + mainEnd);
 
-          clickFilter.type = 'highpass';
-          clickFilter.frequency.setValueAtTime(850, now);
+          mainNoise.connect(mainFilter);
+          mainFilter.connect(mainGain);
+          mainGain.connect(ctx.destination);
+          mainNoise.start(now);
+          mainNoise.stop(now + mainEnd + 0.004);
 
-          clickGain.gain.setValueAtTime(0.001, now);
-          clickGain.gain.linearRampToValueAtTime(kind === 'station' ? 0.26 : 0.08, now + 0.002);
-          clickGain.gain.exponentialRampToValueAtTime(0.0008, now + (kind === 'station' ? 0.032 : 0.016));
-
-          clickOsc.connect(clickFilter);
-          clickFilter.connect(clickGain);
-          clickGain.connect(ctx.destination);
-          clickOsc.start(now);
-          clickOsc.stop(now + (kind === 'station' ? 0.034 : 0.018));
-
-          // Layer 2: Low machined housing thud for major station detent lock
           if (kind === 'station') {
-            const bodyOsc = ctx.createOscillator();
-            const bodyGain = ctx.createGain();
-            bodyOsc.type = 'sine';
-            bodyOsc.frequency.setValueAtTime(210, now);
-            bodyOsc.frequency.exponentialRampToValueAtTime(78, now + 0.036);
+            // Layer 2: High steel chamfer micro-snap (4.2kHz)
+            const snapNoise = ctx.createBufferSource();
+            snapNoise.buffer = noiseBuf;
+            const snapFilter = ctx.createBiquadFilter();
+            snapFilter.type = 'bandpass';
+            snapFilter.frequency.setValueAtTime(4200 * jitter, now);
+            snapFilter.Q.setValueAtTime(3.2, now);
 
+            const snapGain = ctx.createGain();
+            snapGain.gain.setValueAtTime(0.001, now);
+            snapGain.gain.linearRampToValueAtTime(0.34, now + 0.0008);
+            snapGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.011);
+
+            snapNoise.connect(snapFilter);
+            snapFilter.connect(snapGain);
+            snapGain.connect(ctx.destination);
+            snapNoise.start(now);
+            snapNoise.stop(now + 0.014);
+
+            // Layer 3: Deadened machined housing modal resonance (fixed frequency, zero laser sweep)
+            const bodyOsc = ctx.createOscillator();
+            bodyOsc.type = 'sine';
+            bodyOsc.frequency.setValueAtTime(310 * jitter, now);
+
+            const bodyGain = ctx.createGain();
             bodyGain.gain.setValueAtTime(0.001, now);
-            bodyGain.gain.linearRampToValueAtTime(0.22, now + 0.003);
-            bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.044);
+            bodyGain.gain.linearRampToValueAtTime(0.18, now + 0.0015);
+            bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
 
             bodyOsc.connect(bodyGain);
             bodyGain.connect(ctx.destination);
             bodyOsc.start(now);
-            bodyOsc.stop(now + 0.046);
+            bodyOsc.stop(now + 0.025);
           }
         } catch {
           // Ignore audio errors on restricted autoplay contexts
         }
       },
-      [getOrCreateAudioCtx]
+      [getOrCreateAudioCtx, getNoiseBuffer]
     );
 
     const geometry = useMemo(() => {
