@@ -222,13 +222,6 @@ export const AdminLogbook: React.FC = () => {
         <header className="admin-topbar font-mono">
           <div className="admin-brand">
             <span className="tag-badge">[ ADMIN // CURATOR CONSOLE ]</span>
-            <span
-              className={`admin-storage-pill ${
-                isFirebaseConfigured ? 'is-connected' : 'is-sandbox'
-              }`}
-            >
-              {isFirebaseConfigured ? '● FIREBASE CONNECTED' : '● LOCAL SANDBOX MODE'}
-            </span>
             {isAuthorized && adminEmail && (
               <span className="admin-user-pill">{adminEmail}</span>
             )}

@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { sanitizeExternalUrl } from '../../data/resume';
 import { buildResumePdfBlob, downloadResumePdf } from '../../lib/resumePdf';
-import type { ResumeData, ResumePdfMode } from '../../types';
+import type { ResumeData } from '../../types';
 
 export interface PdfPreviewModalProps {
   isOpen: boolean;
@@ -11,10 +10,6 @@ export interface PdfPreviewModalProps {
 }
 
 export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClose, data }) => {
-  const safeCustomPdfUrl = sanitizeExternalUrl(data.links.customPdfUrl, true);
-  const [viewMode, setViewMode] = useState<ResumePdfMode>(() =>
-    data.links.pdfMode === 'custom-url' && safeCustomPdfUrl ? 'custom-url' : 'ats-print'
-  );
   const [generatedPdfUrl, setGeneratedPdfUrl] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
@@ -55,11 +50,6 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClos
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  const activeMode: ResumePdfMode =
-    viewMode === 'custom-url' && safeCustomPdfUrl ? 'custom-url' : 'ats-print';
-
-  const iframeSrc = activeMode === 'ats-print' ? generatedPdfUrl : safeCustomPdfUrl;
-
   return createPortal(
     <div
       className="dossier-modal-backdrop is-stacked"
@@ -74,20 +64,17 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClos
         <div className="dossier-modal-top font-mono">
           <div className="dossier-modal-header-meta">
             <span id="pdf-preview-modal-title" className="dossier-index-badge">
-              [ PDF PREVIEW // LIVE BINARY ]
+              [ PDF PREVIEW // LIVE .PDF ]
             </span>
             <span className="dossier-meta-sep">//</span>
-            <span className="dossier-meta-tag">
-              {activeMode === 'ats-print'
-                ? 'EXACT GENERATED .PDF FROM CURRENT DRAFT'
-                : 'CUSTOM STATIC PDF'}
-            </span>
+            <span className="dossier-meta-tag">EXACT GENERATED DOWNLOADABLE FILE</span>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="dossier-close-btn font-mono"
             aria-label="Close PDF preview modal"
+            title="Close PDF preview (Esc)"
           >
             <span className="dossier-close-text">CLOSE [ESC]</span>
             <span className="dossier-close-icon" aria-hidden="true">
@@ -96,36 +83,13 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClos
           </button>
         </div>
 
-        {safeCustomPdfUrl && (
-          <div className="re-pdf-preview-tabs font-mono" role="tablist" aria-label="PDF preview mode">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeMode === 'ats-print'}
-              className={`re-pdf-tab-btn ${activeMode === 'ats-print' ? 'active' : ''}`}
-              onClick={() => setViewMode('ats-print')}
-            >
-              GENERATED LIVE PDF (EXACT DOWNLOAD)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeMode === 'custom-url'}
-              className={`re-pdf-tab-btn ${activeMode === 'custom-url' ? 'active' : ''}`}
-              onClick={() => setViewMode('custom-url')}
-            >
-              CUSTOM FILE ({data.links.customPdfUrl})
-            </button>
-          </div>
-        )}
-
         <div className="dossier-modal-body re-pdf-stage">
-          {activeMode === 'ats-print' && pdfError ? (
+          {pdfError ? (
             <div className="re-status-banner is-error font-mono">{pdfError}</div>
-          ) : iframeSrc ? (
+          ) : generatedPdfUrl ? (
             <div className="re-pdf-iframe-wrap">
               <iframe
-                src={iframeSrc}
+                src={generatedPdfUrl}
                 title="Resume PDF Preview"
                 className="re-pdf-iframe"
               />
@@ -137,33 +101,21 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClos
 
         <div className="dossier-modal-footer font-mono">
           <div className="dossier-footer-links centered">
-            {activeMode === 'ats-print' ? (
-              <button
-                type="button"
-                onClick={() => downloadResumePdf(data)}
-                className="dossier-action-btn primary"
-              >
-                <span aria-hidden="true">⤓</span>
-                <span>DOWNLOAD THIS PDF</span>
-              </button>
-            ) : (
-              <a
-                href={safeCustomPdfUrl}
-                download={data.links.pdfFileName || 'Resume.pdf'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="dossier-action-btn primary"
-              >
-                <span aria-hidden="true">⤓</span>
-                <span>DOWNLOAD CUSTOM PDF</span>
-              </a>
-            )}
+            <button
+              type="button"
+              onClick={() => downloadResumePdf(data)}
+              className="dossier-action-btn primary"
+            >
+              <span aria-hidden="true">⤓</span>
+              <span>DOWNLOAD THIS PDF</span>
+            </button>
             <button
               type="button"
               onClick={onClose}
-              className="dossier-action-btn secondary"
+              className="dossier-action-btn secondary dossier-footer-close-btn"
+              title="Close modal"
             >
-              <span>CLOSE [ESC]</span>
+              <span>CLOSE</span>
             </button>
           </div>
         </div>

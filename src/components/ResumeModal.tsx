@@ -299,9 +299,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, previ
               type="button"
               className="dossier-action-btn secondary dossier-footer-close-btn"
               onClick={onClose}
-              title="Close modal (Esc)"
+              title="Close modal"
             >
-              <span>CLOSE [ESC]</span>
+              <span>CLOSE</span>
             </button>
           </div>
         </div>

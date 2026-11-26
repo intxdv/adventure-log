@@ -9,13 +9,6 @@
   gap: 20px;
 }
 
-.re-top-status {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .re-dirty-pill {
   padding: 5px 10px;
   border-radius: 2px;
@@ -43,18 +36,6 @@
 }
 
 /* Action Toolbar */
-.re-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 16px;
-  background-color: var(--color-canvas-subtle);
-  border: 1px solid var(--hairline-strong);
-  border-radius: 2px;
-}
-
 .re-toolbar-group,
 .re-confirm-group {
   display: flex;
@@ -446,59 +427,6 @@
   color: var(--color-ink-muted);
 }
 
-/* PDF Mode Cards */
-.re-pdf-mode-box {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.re-mode-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.re-mode-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 14px;
-  background-color: var(--color-canvas);
-  border: 1px solid var(--hairline-strong);
-  border-radius: 2px;
-  cursor: pointer;
-}
-
-.re-mode-card.is-selected {
-  border-color: var(--color-olive);
-  background-color: var(--color-olive-tint);
-}
-
-.re-mode-card input[type='radio'] {
-  margin-top: 3px;
-  accent-color: var(--color-olive);
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
-.re-mode-card strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: var(--color-ink);
-}
-
-.re-mode-card p {
-  margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: var(--color-ink-muted);
-}
-
 /* Bottom Sticky Save Bar */
 .re-bottom-save-bar {
   position: sticky;
@@ -516,36 +444,7 @@
   box-shadow: 0 12px 28px -10px rgba(24, 26, 24, 0.16);
 }
 
-/* PDF Preview Modal Stage & A4 Paper Sheet */
-.re-pdf-preview-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 20px;
-  border-bottom: 1px solid var(--hairline-base);
-  background-color: var(--color-canvas-subtle);
-  flex-shrink: 0;
-}
-
-.re-pdf-tab-btn {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--hairline-strong);
-  border-radius: 2px;
-  background-color: var(--color-canvas);
-  color: var(--color-ink-muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-}
-
-.re-pdf-tab-btn.active {
-  background-color: var(--color-ink);
-  border-color: var(--color-ink);
-  color: var(--color-canvas);
-}
-
+/* PDF Preview Modal Stage */
 .re-pdf-stage {
   background-color: #e6e4dd;
   padding: clamp(12px, 2.5vw, 22px);
@@ -569,8 +468,7 @@
 /* Mobile Responsive */
 @media (max-width: 720px) {
   .re-grid-2,
-  .re-grid-skills,
-  .re-mode-options {
+  .re-grid-skills {
     grid-template-columns: 1fr;
   }
 

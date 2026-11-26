@@ -464,12 +464,6 @@ export const ResumeEditor: React.FC = () => {
     { id: 'links', label: '06 // LINKS & PDF' },
   ];
 
-  const statusLabel = isDraftDirty
-    ? 'UNSAVED EDITS'
-    : hasUnpublishedChanges
-      ? 'DRAFT SAVED · UNPUBLISHED'
-      : 'LIVE PUBLISHED';
-
   const statusPillClass = isDraftDirty
     ? 'is-dirty'
     : hasUnpublishedChanges
@@ -492,51 +486,7 @@ export const ResumeEditor: React.FC = () => {
           </p>
         </div>
 
-        <div className="re-top-status font-mono">
-          <span className={`re-dirty-pill ${statusPillClass}`}>{statusLabel}</span>
-        </div>
-      </div>
-
-      {/* Action Toolbar */}
-      <div className="re-toolbar font-mono">
-        <div className="re-toolbar-group">
-          <button
-            type="button"
-            className="re-btn re-btn-outline"
-            disabled={isBusy}
-            onClick={handleSaveDraft}
-            title="Save private draft without publishing (Ctrl+S)"
-          >
-            {isSavingDraft ? 'SAVING DRAFT...' : isDraftDirty ? 'SAVE DRAFT' : 'DRAFT SAVED'}
-          </button>
-          <button
-            type="button"
-            className="re-btn re-btn-primary"
-            disabled={isBusy}
-            onClick={handlePublish}
-            title="Publish changes live to public portfolio and downloadable PDF"
-          >
-            {isPublishing ? 'PUBLISHING...' : hasUnpublishedChanges ? 'PUBLISH LIVE ↗' : 'PUBLISHED'}
-          </button>
-          <button
-            type="button"
-            className="re-btn re-btn-outline"
-            disabled={isLoading}
-            onClick={() => setIsPreviewOpen(true)}
-          >
-            PREVIEW MODAL
-          </button>
-          <button
-            type="button"
-            className="re-btn re-btn-outline"
-            disabled={isLoading}
-            onClick={() => setIsPdfPreviewOpen(true)}
-          >
-            PREVIEW PDF
-          </button>
-        </div>
-
-        <div className="re-toolbar-group">
+        <div className="re-toolbar-group font-mono">
           <button
             type="button"
             className="re-btn re-btn-ghost"
@@ -920,80 +870,11 @@ export const ResumeEditor: React.FC = () => {
               <div className="re-panel-head">
                 <div>
                   <span className="re-section-code font-mono">06 // ACTIONS &amp; EXPORT</span>
-                  <h2 className="re-panel-title font-display">Footer Links &amp; PDF Behavior</h2>
-                </div>
-              </div>
-
-              <div className="re-pdf-mode-box">
-                <span className="re-label font-mono">DOWNLOAD PDF BUTTON BEHAVIOR</span>
-                <div className="re-mode-options">
-                  <label className={`re-mode-card ${draft.links.pdfMode === 'ats-print' ? 'is-selected' : ''}`}>
-                    <input
-                      type="radio"
-                      name="pdfMode"
-                      value="ats-print"
-                      checked={draft.links.pdfMode === 'ats-print'}
-                      onChange={() =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          links: { ...prev.links, pdfMode: 'ats-print' },
-                        }))
-                      }
-                    />
-                    <div>
-                      <strong className="font-mono">
-                        AUTO-GENERATED CLASSIC PDF (MATCHES EDITOR)
-                      </strong>
-                      <p>
-                        Generates a classic serif ATS `.pdf` file directly from your published data
-                        so the downloaded PDF always matches Preview PDF.
-                      </p>
-                    </div>
-                  </label>
-
-                  <label className={`re-mode-card ${draft.links.pdfMode === 'custom-url' ? 'is-selected' : ''}`}>
-                    <input
-                      type="radio"
-                      name="pdfMode"
-                      value="custom-url"
-                      checked={draft.links.pdfMode === 'custom-url'}
-                      onChange={() =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          links: { ...prev.links, pdfMode: 'custom-url' },
-                        }))
-                      }
-                    />
-                    <div>
-                      <strong className="font-mono">CUSTOM PDF URL / STATIC FILE</strong>
-                      <p>
-                        Points DOWNLOAD PDF to a static path (like{' '}
-                        <code>/resume-syafiq-abiyyu-taqi.pdf</code>) or an external hosted PDF URL.
-                      </p>
-                    </div>
-                  </label>
+                  <h2 className="re-panel-title font-display">Footer Links &amp; PDF Filename</h2>
                 </div>
               </div>
 
               <div className="re-grid-2">
-                <div className="re-field">
-                  <label htmlFor="re-pdf-url" className="re-label font-mono">
-                    CUSTOM PDF URL / PATH
-                  </label>
-                  <input
-                    id="re-pdf-url"
-                    type="text"
-                    className="re-input font-mono"
-                    value={draft.links.customPdfUrl}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        links: { ...prev.links, customPdfUrl: e.target.value },
-                      }))
-                    }
-                    placeholder="/resume-syafiq-abiyyu-taqi.pdf"
-                  />
-                </div>
                 <div className="re-field">
                   <label htmlFor="re-pdf-filename" className="re-label font-mono">
                     DOWNLOAD FILENAME
@@ -1048,7 +929,7 @@ export const ResumeEditor: React.FC = () => {
                     placeholder="https://github.com/intxdv"
                   />
                 </div>
-                <div className="re-field re-col-span-2">
+                <div className="re-field">
                   <label htmlFor="re-linkedin" className="re-label font-mono">
                     LINKEDIN URL
                   </label>
