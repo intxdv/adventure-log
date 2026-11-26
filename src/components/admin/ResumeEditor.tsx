@@ -7,9 +7,12 @@ import {
   createEmptySpecItem,
   normalizeResumeData,
 } from '../../data/resume';
-import { fetchResume, saveResume } from '../../lib/firebase';
+import {
+  fetchAdminResumeState,
+  publishResume,
+  saveResumeDraft,
+} from '../../lib/firebase';
 import type { ResumeData, ResumeEntry, ResumeSkillGroup, ResumeSpecItem } from '../../types';
-import { AtsResumePrint } from '../AtsResumePrint';
 import { ResumeModal } from '../ResumeModal';
 import { PdfPreviewModal } from './PdfPreviewModal';
 import './ResumeEditor.css';
@@ -273,11 +276,15 @@ const EntrySectionEditor: React.FC<EntrySectionEditorProps> = ({
 
 export const ResumeEditor: React.FC = () => {
   const [draft, setDraft] = useState<ResumeData>(() => cloneResumeData(DEFAULT_RESUME_DATA));
-  const [savedSnapshot, setSavedSnapshot] = useState<ResumeData>(() =>
+  const [savedDraftSnapshot, setSavedDraftSnapshot] = useState<ResumeData>(() =>
+    cloneResumeData(DEFAULT_RESUME_DATA)
+  );
+  const [publishedSnapshot, setPublishedSnapshot] = useState<ResumeData>(() =>
     cloneResumeData(DEFAULT_RESUME_DATA)
   );
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -290,10 +297,11 @@ export const ResumeEditor: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetchResume().then((result) => {
+    fetchAdminResumeState().then((state) => {
       if (cancelled) return;
-      setDraft(cloneResumeData(result.data));
-      setSavedSnapshot(cloneResumeData(result.data));
+      setDraft(cloneResumeData(state.draft));
+      setSavedDraftSnapshot(cloneResumeData(state.draft));
+      setPublishedSnapshot(cloneResumeData(state.published));
       setIsLoading(false);
     });
     return () => {
@@ -301,66 +309,98 @@ export const ResumeEditor: React.FC = () => {
     };
   }, []);
 
-  const isDirty = useMemo(
-    () => serializeComparable(draft) !== serializeComparable(savedSnapshot),
-    [draft, savedSnapshot]
+  const isDraftDirty = useMemo(
+    () => serializeComparable(draft) !== serializeComparable(savedDraftSnapshot),
+    [draft, savedDraftSnapshot]
+  );
+
+  const hasUnpublishedChanges = useMemo(
+    () => serializeComparable(draft) !== serializeComparable(publishedSnapshot),
+    [draft, publishedSnapshot]
   );
 
   useEffect(() => {
-    if (!isDirty) return;
+    if (!isDraftDirty) return;
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [isDirty]);
+  }, [isDraftDirty]);
 
-  const handleSave = useCallback(async () => {
+  const handleSaveDraft = useCallback(async () => {
     if (!draft.headline.trim()) {
       setStatusMessage({ type: 'error', text: 'Headline cannot be empty.' });
       setActiveSection('header');
       return;
     }
 
-    setIsSaving(true);
+    setIsSavingDraft(true);
     setStatusMessage(null);
-    const res = await saveResume(draft);
+    const res = await saveResumeDraft(draft);
     if (res.ok && res.data) {
       setDraft(cloneResumeData(res.data));
-      setSavedSnapshot(cloneResumeData(res.data));
+      setSavedDraftSnapshot(cloneResumeData(res.data));
       setStatusMessage({
         type: 'success',
-        text: 'Resume saved. Live modal and ATS print sheet are now updated.',
+        text: 'Draft saved privately. Click PUBLISH when ready to update the live site and downloadable PDF.',
       });
     } else {
       setStatusMessage({
         type: 'error',
-        text: res.error || 'Failed to save resume changes.',
+        text: res.error || 'Failed to save draft.',
       });
     }
-    setIsSaving(false);
+    setIsSavingDraft(false);
+  }, [draft]);
+
+  const handlePublish = useCallback(async () => {
+    if (!draft.headline.trim()) {
+      setStatusMessage({ type: 'error', text: 'Headline cannot be empty.' });
+      setActiveSection('header');
+      return;
+    }
+
+    setIsPublishing(true);
+    setStatusMessage(null);
+    const res = await publishResume(draft);
+    if (res.ok && res.data) {
+      setDraft(cloneResumeData(res.data));
+      setSavedDraftSnapshot(cloneResumeData(res.data));
+      setPublishedSnapshot(cloneResumeData(res.data));
+      setStatusMessage({
+        type: 'success',
+        text: 'Published live! Public Resume modal and downloadable PDF are now updated.',
+      });
+    } else {
+      setStatusMessage({
+        type: 'error',
+        text: res.error || 'Failed to publish resume.',
+      });
+    }
+    setIsPublishing(false);
   }, [draft]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        if (!isSaving && !isLoading) {
-          handleSave();
+        if (!isSavingDraft && !isPublishing && !isLoading) {
+          handleSaveDraft();
         }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleSave, isSaving, isLoading]);
+  }, [handleSaveDraft, isSavingDraft, isPublishing, isLoading]);
 
   const handleResetToDefault = () => {
     setDraft(cloneResumeData(DEFAULT_RESUME_DATA));
     setConfirmReset(false);
     setStatusMessage({
       type: 'success',
-      text: 'Loaded baseline default content into draft. Click SAVE CHANGES to apply live.',
+      text: 'Loaded baseline default content into editor. Save draft or Publish to keep it.',
     });
   };
 
@@ -386,7 +426,7 @@ export const ResumeEditor: React.FC = () => {
       setDraft(normalized);
       setStatusMessage({
         type: 'success',
-        text: `Imported "${file.name}" into draft. Review and click SAVE CHANGES to apply live.`,
+        text: `Imported "${file.name}" into editor. Preview, Save Draft, or Publish when ready.`,
       });
     } catch {
       setStatusMessage({
@@ -424,10 +464,22 @@ export const ResumeEditor: React.FC = () => {
     { id: 'links', label: '06 // LINKS & PDF' },
   ];
 
+  const statusLabel = isDraftDirty
+    ? 'UNSAVED EDITS'
+    : hasUnpublishedChanges
+      ? 'DRAFT SAVED · UNPUBLISHED'
+      : 'LIVE PUBLISHED';
+
+  const statusPillClass = isDraftDirty
+    ? 'is-dirty'
+    : hasUnpublishedChanges
+      ? 'is-draft'
+      : 'is-clean';
+
+  const isBusy = isSavingDraft || isPublishing || isLoading;
+
   return (
     <div className="re-root">
-      <AtsResumePrint data={draft} />
-
       <div className="admin-header-row">
         <div>
           <span className="admin-eyebrow font-mono">DOSSIER &amp; CV MANAGEMENT</span>
@@ -435,15 +487,13 @@ export const ResumeEditor: React.FC = () => {
             Resume <em className="font-serif">Editor.</em>
           </h1>
           <p className="admin-subtitle font-body">
-            Edit sections displayed in the public Resume modal and Live ATS PDF sheet. Click Save
-            to update live content.
+            Preview updates live as you type. Save Draft to store work privately, or Publish to
+            update the public Resume modal and downloadable PDF.
           </p>
         </div>
 
         <div className="re-top-status font-mono">
-          <span className={`re-dirty-pill ${isDirty ? 'is-dirty' : 'is-clean'}`}>
-            {isDirty ? 'UNSAVED CHANGES' : 'SAVED'}
-          </span>
+          <span className={`re-dirty-pill ${statusPillClass}`}>{statusLabel}</span>
         </div>
       </div>
 
@@ -452,12 +502,21 @@ export const ResumeEditor: React.FC = () => {
         <div className="re-toolbar-group">
           <button
             type="button"
-            className="re-btn re-btn-primary"
-            disabled={isSaving || isLoading}
-            onClick={handleSave}
-            title="Save resume changes (Ctrl+S)"
+            className="re-btn re-btn-outline"
+            disabled={isBusy}
+            onClick={handleSaveDraft}
+            title="Save private draft without publishing (Ctrl+S)"
           >
-            {isSaving ? 'SAVING...' : isDirty ? 'SAVE CHANGES' : 'SAVE'}
+            {isSavingDraft ? 'SAVING DRAFT...' : isDraftDirty ? 'SAVE DRAFT' : 'DRAFT SAVED'}
+          </button>
+          <button
+            type="button"
+            className="re-btn re-btn-primary"
+            disabled={isBusy}
+            onClick={handlePublish}
+            title="Publish changes live to public portfolio and downloadable PDF"
+          >
+            {isPublishing ? 'PUBLISHING...' : hasUnpublishedChanges ? 'PUBLISH LIVE ↗' : 'PUBLISHED'}
           </button>
           <button
             type="button"
@@ -882,10 +941,12 @@ export const ResumeEditor: React.FC = () => {
                       }
                     />
                     <div>
-                      <strong className="font-mono">LIVE ATS PRINT / SAVE-TO-PDF (RECOMMENDED)</strong>
+                      <strong className="font-mono">
+                        AUTO-GENERATED CLASSIC PDF (MATCHES EDITOR)
+                      </strong>
                       <p>
-                        Generates a clean single-column ATS resume directly from your latest edited
-                        data via browser Print/Save as PDF.
+                        Generates a classic serif ATS `.pdf` file directly from your published data
+                        so the downloaded PDF always matches Preview PDF.
                       </p>
                     </div>
                   </label>
@@ -1009,10 +1070,14 @@ export const ResumeEditor: React.FC = () => {
             </section>
           )}
 
-          {/* Bottom Sticky Save Bar */}
+          {/* Bottom Sticky Save & Publish Bar */}
           <div className="re-bottom-save-bar font-mono">
-            <span className={`re-dirty-pill ${isDirty ? 'is-dirty' : 'is-clean'}`}>
-              {isDirty ? '● UNSAVED CHANGES' : '✓ ALL CHANGES SAVED'}
+            <span className={`re-dirty-pill ${statusPillClass}`}>
+              {isDraftDirty
+                ? '● UNSAVED EDITS'
+                : hasUnpublishedChanges
+                  ? '● DRAFT SAVED · NOT PUBLISHED'
+                  : '✓ LIVE PUBLISHED'}
             </span>
             <div className="re-toolbar-group">
               <button
@@ -1031,12 +1096,24 @@ export const ResumeEditor: React.FC = () => {
               </button>
               <button
                 type="button"
-                className="re-btn re-btn-primary"
-                disabled={isSaving}
-                onClick={handleSave}
-                title="Save resume changes (Ctrl+S)"
+                className="re-btn re-btn-outline"
+                disabled={isBusy}
+                onClick={handleSaveDraft}
+                title="Save private draft without publishing (Ctrl+S)"
               >
-                {isSaving ? 'SAVING...' : isDirty ? 'SAVE CHANGES' : 'SAVE'}
+                {isSavingDraft ? 'SAVING DRAFT...' : isDraftDirty ? 'SAVE DRAFT' : 'DRAFT SAVED'}
+              </button>
+              <button
+                type="button"
+                className="re-btn re-btn-primary"
+                disabled={isBusy}
+                onClick={handlePublish}
+              >
+                {isPublishing
+                  ? 'PUBLISHING...'
+                  : hasUnpublishedChanges
+                    ? 'PUBLISH LIVE ↗'
+                    : 'PUBLISHED'}
               </button>
             </div>
           </div>
