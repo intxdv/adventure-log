@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { buildResumePdfBlob, downloadResumePdf } from '../../lib/resumePdf';
 import type { ResumeData } from '../../types';
 import { ResumeDossierBody } from '../ResumeModal';
+import { PdfCanvasViewer } from './PdfCanvasViewer';
 
 export type LivePaneMode = 'pdf' | 'modal';
 
@@ -22,9 +23,8 @@ export const LiveSplitPreview: React.FC<LiveSplitPreviewProps> = ({
   const [isWideViewport, setIsWideViewport] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia(SPLIT_MEDIA_QUERY).matches : false
   );
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
-  const activeUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -40,37 +40,22 @@ export const LiveSplitPreview: React.FC<LiveSplitPreviewProps> = ({
     let cancelled = false;
     const timer = window.setTimeout(() => {
       buildResumePdfBlob(data)
-        .then(({ blob }) => {
+        .then(({ bytes }) => {
           if (cancelled) return;
-          const nextUrl = URL.createObjectURL(blob);
-          const prevUrl = activeUrlRef.current;
-          activeUrlRef.current = nextUrl;
-          setPdfUrl(nextUrl);
+          setPdfBytes(bytes);
           setPdfError(null);
-          if (prevUrl) {
-            URL.revokeObjectURL(prevUrl);
-          }
         })
         .catch((err) => {
           if (cancelled) return;
           setPdfError(err instanceof Error ? err.message : 'Failed to generate live PDF.');
         });
-    }, 260);
+    }, 240);
 
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
     };
   }, [data, isWideViewport, mode]);
-
-  useEffect(() => {
-    return () => {
-      if (activeUrlRef.current) {
-        URL.revokeObjectURL(activeUrlRef.current);
-        activeUrlRef.current = null;
-      }
-    };
-  }, []);
 
   if (!isWideViewport) {
     return null;
@@ -124,14 +109,8 @@ export const LiveSplitPreview: React.FC<LiveSplitPreviewProps> = ({
         {mode === 'pdf' ? (
           pdfError ? (
             <div className="re-status-banner is-error font-mono">{pdfError}</div>
-          ) : pdfUrl ? (
-            <iframe
-              src={pdfUrl}
-              title="Live Resume PDF Preview"
-              className="re-live-pdf-iframe"
-            />
           ) : (
-            <div className="admin-empty font-mono">RENDERING LIVE .PDF...</div>
+            <PdfCanvasViewer pdfBytes={pdfBytes} />
           )
         ) : (
           <div className="re-live-modal-sheet">

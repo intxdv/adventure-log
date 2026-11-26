@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { buildResumePdfBlob, downloadResumePdf } from '../../lib/resumePdf';
 import type { ResumeData } from '../../types';
+import { PdfCanvasViewer } from './PdfCanvasViewer';
 
 export interface PdfPreviewModalProps {
   isOpen: boolean;
@@ -10,7 +11,7 @@ export interface PdfPreviewModalProps {
 }
 
 export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClose, data }) => {
-  const [generatedPdfUrl, setGeneratedPdfUrl] = useState<string | null>(null);
+  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,13 +27,10 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClos
     if (!isOpen) return;
 
     let cancelled = false;
-    let createdUrl: string | null = null;
-
     buildResumePdfBlob(data)
-      .then(({ blob }) => {
+      .then(({ bytes }) => {
         if (cancelled) return;
-        createdUrl = URL.createObjectURL(blob);
-        setGeneratedPdfUrl(createdUrl);
+        setPdfBytes(bytes);
         setPdfError(null);
       })
       .catch((err) => {
@@ -42,9 +40,6 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClos
 
     return () => {
       cancelled = true;
-      if (createdUrl) {
-        URL.revokeObjectURL(createdUrl);
-      }
     };
   }, [isOpen, data]);
 
@@ -86,16 +81,8 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ isOpen, onClos
         <div className="dossier-modal-body re-pdf-stage">
           {pdfError ? (
             <div className="re-status-banner is-error font-mono">{pdfError}</div>
-          ) : generatedPdfUrl ? (
-            <div className="re-pdf-iframe-wrap">
-              <iframe
-                src={generatedPdfUrl}
-                title="Resume PDF Preview"
-                className="re-pdf-iframe"
-              />
-            </div>
           ) : (
-            <div className="admin-empty font-mono">RENDERING EXACT .PDF PREVIEW...</div>
+            <PdfCanvasViewer pdfBytes={pdfBytes} maxPageWidth={780} />
           )}
         </div>
 

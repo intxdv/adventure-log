@@ -125,7 +125,7 @@ function addUriAnnotation(
 
 export async function buildResumePdfBlob(
   data: ResumeData
-): Promise<{ blob: Blob; filename: string }> {
+): Promise<{ blob: Blob; bytes: Uint8Array; filename: string }> {
   const doc = await PDFDocument.create();
   const fontRegular = await doc.embedFont(StandardFonts.TimesRoman);
   const fontBold = await doc.embedFont(StandardFonts.TimesRomanBold);
@@ -512,7 +512,7 @@ export async function buildResumePdfBlob(
   const blob = new Blob([safeBuffer], { type: 'application/pdf' });
   const filename = data.links.pdfFileName.trim() || 'Resume_Syafiq_Abiyyu_Taqi.pdf';
 
-  return { blob, filename };
+  return { blob, bytes: safeBuffer, filename };
 }
 
 export async function downloadResumePdf(data: ResumeData): Promise<void> {

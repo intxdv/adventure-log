@@ -59,6 +59,44 @@ function serializeComparable(data: ResumeData): string {
   return JSON.stringify(rest);
 }
 
+interface AutoGrowTextareaProps
+  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  value: string;
+}
+
+const AutoGrowTextarea: React.FC<AutoGrowTextareaProps> = ({
+  value,
+  className = '',
+  onChange,
+  ...props
+}) => {
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+
+  const syncHeight = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, []);
+
+  useEffect(() => {
+    syncHeight();
+  }, [value, syncHeight]);
+
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      className={className}
+      onChange={(e) => {
+        onChange?.(e);
+        syncHeight();
+      }}
+      {...props}
+    />
+  );
+};
+
 interface EntrySectionEditorProps {
   sectionId: string;
   sectionTitle: string;
@@ -242,7 +280,7 @@ const EntrySectionEditor: React.FC<EntrySectionEditorProps> = ({
                     {entry.bullets.map((bullet, bIdx) => (
                       <div key={bIdx} className="re-bullet-row">
                         <span className="re-bullet-num font-mono">{bIdx + 1}.</span>
-                        <textarea
+                        <AutoGrowTextarea
                           rows={2}
                           className="re-textarea is-compact"
                           value={bullet}
@@ -780,9 +818,9 @@ export const ResumeEditor: React.FC = () => {
                 <label htmlFor="re-summary-input" className="re-label font-mono">
                   SUMMARY PARAGRAPH
                 </label>
-                <textarea
+                <AutoGrowTextarea
                   id="re-summary-input"
-                  rows={5}
+                  rows={4}
                   className="re-textarea"
                   value={draft.summary}
                   onChange={(e) => setDraft((prev) => ({ ...prev, summary: e.target.value }))}
@@ -926,7 +964,7 @@ export const ResumeEditor: React.FC = () => {
                       </div>
                       <div className="re-field">
                         <label className="re-label font-mono">SKILLS / TOOLS (COMMA SEPARATED)</label>
-                        <textarea
+                        <AutoGrowTextarea
                           rows={2}
                           className="re-textarea is-compact"
                           value={group.items}
