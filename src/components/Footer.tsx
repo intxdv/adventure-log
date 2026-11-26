@@ -30,7 +30,7 @@ export const Footer: React.FC = () => {
           return;
         }
         if (id === 'works') {
-          window.scrollTo({ top: stageTop + maxScroll * 0.382, behavior: 'smooth' });
+          window.scrollTo({ top: stageTop + maxScroll * 0.276, behavior: 'smooth' });
           return;
         }
         if (id === 'skills') {

@@ -82,11 +82,11 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
             if (stageProgress <= 0.155) {
               // 0 (Hero) -> 1 (About)
               floatProgress = Math.min(1.0, stageProgress / 0.155);
-            } else if (stageProgress <= 0.382) {
-              // 1 (About) -> 2 (Expeditions)
-              floatProgress = 1.0 + Math.min(1.0, (stageProgress - 0.155) / 0.227);
+            } else if (stageProgress <= 0.276) {
+              // 1 (About) -> 2 (WORKS solid entrance)
+              floatProgress = 1.0 + Math.min(1.0, (stageProgress - 0.155) / 0.121);
             } else if (stageProgress <= 0.884) {
-              // Resting in Expeditions 4 mockups + Dial Vault
+              // Resting in WORKS entrance + 4 mockups + Dial Vault
               floatProgress = 2.0;
             } else {
               // 2 (Dial Vault) -> 3 (Arsenal)
@@ -172,8 +172,8 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         return;
       }
       if (id === 'works') {
-        // Scroll to Works stage (progress 0.382 - Mock 0 settled)
-        window.scrollTo({ top: stageTop + maxScroll * 0.382, behavior: 'smooth' });
+        // Scroll to Works entrance wordmark (progress 0.276)
+        window.scrollTo({ top: stageTop + maxScroll * 0.276, behavior: 'smooth' });
         return;
       }
       if (id === 'skills') {
