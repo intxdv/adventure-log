@@ -64,3 +64,47 @@ export interface LogbookMemo {
   is_pinned?: boolean;
   created_at: string;
 }
+
+export interface ResumeSpecItem {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export interface ResumeEntry {
+  id: string;
+  title: string;
+  location: string;
+  subtitle: string;
+  period: string;
+  bullets: string[];
+}
+
+export interface ResumeSkillGroup {
+  id: string;
+  category: string;
+  items: string;
+}
+
+export type ResumePdfMode = 'ats-print' | 'custom-url';
+
+export interface ResumeLinks {
+  pdfMode: ResumePdfMode;
+  customPdfUrl: string;
+  pdfFileName: string;
+  email: string;
+  githubUrl: string;
+  linkedinUrl: string;
+}
+
+export interface ResumeData {
+  headline: string;
+  specStrip: ResumeSpecItem[];
+  summary: string;
+  education: ResumeEntry[];
+  experience: ResumeEntry[];
+  projects: ResumeEntry[];
+  skills: ResumeSkillGroup[];
+  links: ResumeLinks;
+  updatedAt: string;
+}
