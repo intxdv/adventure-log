@@ -7,10 +7,11 @@ import {
   createEmptySpecItem,
   normalizeResumeData,
 } from '../../data/resume';
-import { fetchResume, saveResume, type ResumeDataSource } from '../../lib/firebase';
+import { fetchResume, saveResume } from '../../lib/firebase';
 import type { ResumeData, ResumeEntry, ResumeSkillGroup, ResumeSpecItem } from '../../types';
 import { AtsResumePrint } from '../AtsResumePrint';
 import { ResumeModal } from '../ResumeModal';
+import { PdfPreviewModal } from './PdfPreviewModal';
 import './ResumeEditor.css';
 
 type EditorSection =
@@ -275,7 +276,6 @@ export const ResumeEditor: React.FC = () => {
   const [savedSnapshot, setSavedSnapshot] = useState<ResumeData>(() =>
     cloneResumeData(DEFAULT_RESUME_DATA)
   );
-  const [source, setSource] = useState<ResumeDataSource>('default');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
@@ -284,6 +284,7 @@ export const ResumeEditor: React.FC = () => {
   } | null>(null);
   const [activeSection, setActiveSection] = useState<EditorSection>('header');
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -293,7 +294,6 @@ export const ResumeEditor: React.FC = () => {
       if (cancelled) return;
       setDraft(cloneResumeData(result.data));
       setSavedSnapshot(cloneResumeData(result.data));
-      setSource(result.source);
       setIsLoading(false);
     });
     return () => {
@@ -329,8 +329,6 @@ export const ResumeEditor: React.FC = () => {
     if (res.ok && res.data) {
       setDraft(cloneResumeData(res.data));
       setSavedSnapshot(cloneResumeData(res.data));
-      const refreshed = await fetchResume();
-      setSource(refreshed.source);
       setStatusMessage({
         type: 'success',
         text: 'Resume saved. Live modal and ATS print sheet are now updated.',
@@ -426,13 +424,6 @@ export const ResumeEditor: React.FC = () => {
     { id: 'links', label: '06 // LINKS & PDF' },
   ];
 
-  const sourceLabel =
-    source === 'firestore'
-      ? '● FIRESTORE LIVE'
-      : source === 'local'
-        ? '● LOCAL SANDBOX STORAGE'
-        : '● DEFAULT BASELINE';
-
   return (
     <div className="re-root">
       <AtsResumePrint data={draft} />
@@ -450,7 +441,6 @@ export const ResumeEditor: React.FC = () => {
         </div>
 
         <div className="re-top-status font-mono">
-          <span className={`re-source-pill is-${source}`}>{sourceLabel}</span>
           <span className={`re-dirty-pill ${isDirty ? 'is-dirty' : 'is-clean'}`}>
             {isDirty ? 'UNSAVED CHANGES' : 'SAVED'}
           </span>
@@ -481,9 +471,9 @@ export const ResumeEditor: React.FC = () => {
             type="button"
             className="re-btn re-btn-outline"
             disabled={isLoading}
-            onClick={() => window.print()}
+            onClick={() => setIsPdfPreviewOpen(true)}
           >
-            PRINT ATS PDF
+            PREVIEW PDF
           </button>
         </div>
 
@@ -1034,6 +1024,13 @@ export const ResumeEditor: React.FC = () => {
               </button>
               <button
                 type="button"
+                className="re-btn re-btn-outline"
+                onClick={() => setIsPdfPreviewOpen(true)}
+              >
+                PREVIEW PDF
+              </button>
+              <button
+                type="button"
                 className="re-btn re-btn-primary"
                 disabled={isSaving}
                 onClick={handleSave}
@@ -1050,6 +1047,12 @@ export const ResumeEditor: React.FC = () => {
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
         previewData={draft}
+      />
+
+      <PdfPreviewModal
+        isOpen={isPdfPreviewOpen}
+        onClose={() => setIsPdfPreviewOpen(false)}
+        data={draft}
       />
     </div>
   );

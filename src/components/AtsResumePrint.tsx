@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { sanitizeExternalUrl } from '../data/resume';
-import type { ResumeData } from '../types';
+import type { ResumeData, ResumeEntry } from '../types';
 
 export interface AtsResumePrintProps {
   data: ResumeData;
@@ -14,9 +14,38 @@ function findSpecValue(data: ResumeData, keyword: string): string {
   return match?.value.trim() ?? '';
 }
 
-export const AtsResumePrint: React.FC<AtsResumePrintProps> = ({ data }) => {
-  if (typeof document === 'undefined') return null;
+const renderAtsEntries = (title: string, entries: ResumeEntry[]) => {
+  if (entries.length === 0) return null;
+  return (
+    <section className="ats-section">
+      <h2 className="ats-section-title">{title}</h2>
+      {entries.map((entry) => {
+        const bullets = entry.bullets.filter((b) => b.trim());
+        return (
+          <div key={entry.id} className="ats-entry">
+            <div className="ats-row">
+              <strong className="ats-entry-title">{entry.title}</strong>
+              <span className="ats-entry-meta">{entry.location}</span>
+            </div>
+            <div className="ats-row">
+              <span className="ats-entry-subtitle">{entry.subtitle}</span>
+              <span className="ats-entry-meta">{entry.period}</span>
+            </div>
+            {bullets.length > 0 && (
+              <ul className="ats-bullets">
+                {bullets.map((bullet, idx) => (
+                  <li key={idx}>{bullet}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+};
 
+export const AtsResumeSheet: React.FC<{ data: ResumeData }> = ({ data }) => {
   const fullName = findSpecValue(data, 'identity') || 'Syafiq Abiyyu Taqi';
   const location = findSpecValue(data, 'location');
   const email = data.links.email.trim();
@@ -30,8 +59,12 @@ export const AtsResumePrint: React.FC<AtsResumePrintProps> = ({ data }) => {
     linkedinUrl.replace(/^https?:\/\//, ''),
   ].filter(Boolean);
 
-  return createPortal(
-    <article id="ats-resume-print-sheet" className="ats-print-sheet" aria-hidden="true">
+  const visibleSkills = data.skills.filter(
+    (group) => group.category.trim() || group.items.trim()
+  );
+
+  return (
+    <>
       <header className="ats-header">
         <h1 className="ats-name">{fullName}</h1>
         {data.headline.trim() && <p className="ats-headline">{data.headline}</p>}
@@ -47,101 +80,32 @@ export const AtsResumePrint: React.FC<AtsResumePrintProps> = ({ data }) => {
         </section>
       )}
 
-      {data.education.length > 0 && (
-        <section className="ats-section">
-          <h2 className="ats-section-title">EDUCATION</h2>
-          {data.education.map((entry) => (
-            <div key={entry.id} className="ats-entry">
-              <div className="ats-row">
-                <strong className="ats-entry-title">{entry.title}</strong>
-                <span className="ats-entry-meta">{entry.location}</span>
-              </div>
-              <div className="ats-row">
-                <span className="ats-entry-subtitle">{entry.subtitle}</span>
-                <span className="ats-entry-meta">{entry.period}</span>
-              </div>
-              {entry.bullets.filter((b) => b.trim()).length > 0 && (
-                <ul className="ats-bullets">
-                  {entry.bullets
-                    .filter((b) => b.trim())
-                    .map((bullet, idx) => (
-                      <li key={idx}>{bullet}</li>
-                    ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
+      {renderAtsEntries('EDUCATION', data.education)}
+      {renderAtsEntries('EXPERIENCE', data.experience)}
+      {renderAtsEntries('SELECTED PROJECTS', data.projects)}
 
-      {data.experience.length > 0 && (
-        <section className="ats-section">
-          <h2 className="ats-section-title">EXPERIENCE</h2>
-          {data.experience.map((entry) => (
-            <div key={entry.id} className="ats-entry">
-              <div className="ats-row">
-                <strong className="ats-entry-title">{entry.title}</strong>
-                <span className="ats-entry-meta">{entry.location}</span>
-              </div>
-              <div className="ats-row">
-                <span className="ats-entry-subtitle">{entry.subtitle}</span>
-                <span className="ats-entry-meta">{entry.period}</span>
-              </div>
-              {entry.bullets.filter((b) => b.trim()).length > 0 && (
-                <ul className="ats-bullets">
-                  {entry.bullets
-                    .filter((b) => b.trim())
-                    .map((bullet, idx) => (
-                      <li key={idx}>{bullet}</li>
-                    ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
-
-      {data.projects.length > 0 && (
-        <section className="ats-section">
-          <h2 className="ats-section-title">SELECTED PROJECTS</h2>
-          {data.projects.map((entry) => (
-            <div key={entry.id} className="ats-entry">
-              <div className="ats-row">
-                <strong className="ats-entry-title">{entry.title}</strong>
-                <span className="ats-entry-meta">{entry.location}</span>
-              </div>
-              <div className="ats-row">
-                <span className="ats-entry-subtitle">{entry.subtitle}</span>
-                <span className="ats-entry-meta">{entry.period}</span>
-              </div>
-              {entry.bullets.filter((b) => b.trim()).length > 0 && (
-                <ul className="ats-bullets">
-                  {entry.bullets
-                    .filter((b) => b.trim())
-                    .map((bullet, idx) => (
-                      <li key={idx}>{bullet}</li>
-                    ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
-
-      {data.skills.length > 0 && (
+      {visibleSkills.length > 0 && (
         <section className="ats-section">
           <h2 className="ats-section-title">TECHNICAL SKILLS</h2>
           <ul className="ats-skills-list">
-            {data.skills
-              .filter((group) => group.category.trim() || group.items.trim())
-              .map((group) => (
-                <li key={group.id}>
-                  <strong>{group.category}:</strong> {group.items}
-                </li>
-              ))}
+            {visibleSkills.map((group) => (
+              <li key={group.id}>
+                <strong>{group.category}:</strong> {group.items}
+              </li>
+            ))}
           </ul>
         </section>
       )}
+    </>
+  );
+};
+
+export const AtsResumePrint: React.FC<AtsResumePrintProps> = ({ data }) => {
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <article id="ats-resume-print-sheet" className="ats-print-sheet" aria-hidden="true">
+      <AtsResumeSheet data={data} />
     </article>,
     document.body
   );
