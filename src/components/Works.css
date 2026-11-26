@@ -55,8 +55,8 @@
   width: 100%;
   max-width: 1680px;
   margin: 0 auto;
-  padding-top: clamp(2.4rem, 5vh, 3.6rem);
-  padding-bottom: clamp(0.75rem, 1.8vh, 1.35rem);
+  padding-top: clamp(1.5rem, 3.2vh, 2.5rem);
+  padding-bottom: clamp(0.6rem, 1.4vh, 1.1rem);
   padding-left: 0;
   padding-right: clamp(2rem, 6.2vw, 5.8rem);
   display: flex;
@@ -192,7 +192,6 @@
 .works-poster-media {
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 44vh;
   overflow: hidden;
   background: #141714;
 }
@@ -200,7 +199,7 @@
 .works-poster-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -1158,10 +1157,6 @@
 
   .works-poster-stack-shell {
     min-height: clamp(230px, 36dvh, 330px);
-  }
-
-  .works-poster-media {
-    max-height: 28dvh;
   }
 
   .swiss-stage-bottom-meta {

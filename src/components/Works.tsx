@@ -333,9 +333,9 @@ export const Works: React.FC = () => {
               <ScrollStack
                 ref={stackRef}
                 className="works-scroll-stack"
-                itemDistance={56}
-                itemStackDistance={16}
-                stackPosition="4%"
+                itemDistance={48}
+                itemStackDistance={14}
+                stackPosition="2%"
                 itemScale={0.04}
                 baseScale={0.86}
                 dimAmount={0.18}
