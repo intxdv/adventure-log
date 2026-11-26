@@ -117,10 +117,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
                 }
               }
 
-              if (self.progress >= 0.42 && self.progress < 0.66 && !worksLeaderSynced) {
+              if (self.progress >= 0.445 && self.progress < 0.66 && !worksLeaderSynced) {
                 worksLeaderSynced = true;
                 window.dispatchEvent(new CustomEvent('adventure:works-leader-sync'));
-              } else if (self.progress < 0.40 || self.progress >= 0.66) {
+              } else if (self.progress < 0.42 || self.progress >= 0.66) {
                 worksLeaderSynced = false;
               }
             },

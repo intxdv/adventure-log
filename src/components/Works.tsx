@@ -158,10 +158,11 @@ export const Works: React.FC = () => {
 
     const stageRect = stageEl.getBoundingClientRect();
     const frameRect = frameEl.getBoundingClientRect();
+    const stageColRect = frameEl.parentElement?.getBoundingClientRect() ?? frameRect;
 
     const x1 = anchorRect.left + anchorRect.width / 2 - stageRect.left;
     const y1 = anchorRect.top + anchorRect.height / 2 - stageRect.top;
-    const x2 = frameRect.left - stageRect.left;
+    const x2 = stageColRect.left - stageRect.left;
     const clampedTargetY = Math.max(
       frameRect.top + 34,
       Math.min(frameRect.bottom - 34, anchorRect.top + anchorRect.height / 2)
