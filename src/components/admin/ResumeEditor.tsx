@@ -14,6 +14,7 @@ import {
 } from '../../lib/firebase';
 import type { ResumeData, ResumeEntry, ResumeSkillGroup, ResumeSpecItem } from '../../types';
 import { ResumeModal } from '../ResumeModal';
+import { LiveSplitPreview } from './LiveSplitPreview';
 import { PdfPreviewModal } from './PdfPreviewModal';
 import './ResumeEditor.css';
 
@@ -650,8 +651,10 @@ export const ResumeEditor: React.FC = () => {
             </div>
           </nav>
 
-          {/* Sequential Resume Sections */}
-          <div className="re-sections-flow">
+          {/* Split Workspace: Editor Left + Live Preview Right (>= 1280px) */}
+          <div className="re-workspace-split">
+            <div className="re-editor-col">
+              <div className="re-sections-flow">
             {/* 00 // Header & Spec Strip */}
             <section id="re-sec-header" className="re-panel" aria-label="Header and Spec Strip">
               <div className="re-panel-head">
@@ -1063,14 +1066,14 @@ export const ResumeEditor: React.FC = () => {
               )}
               <button
                 type="button"
-                className="re-btn re-btn-outline"
+                className="re-btn re-btn-outline re-mobile-preview-btn"
                 onClick={() => setIsPreviewOpen(true)}
               >
                 PREVIEW MODAL
               </button>
               <button
                 type="button"
-                className="re-btn re-btn-outline"
+                className="re-btn re-btn-outline re-mobile-preview-btn"
                 onClick={() => setIsPdfPreviewOpen(true)}
               >
                 PREVIEW PDF
@@ -1094,6 +1097,14 @@ export const ResumeEditor: React.FC = () => {
                 {isPublishing ? 'PUBLISHING...' : 'PUBLISH ↗'}
               </button>
             </div>
+          </div>
+            </div>
+
+            <LiveSplitPreview
+              data={draft}
+              onExpandModal={() => setIsPreviewOpen(true)}
+              onExpandPdf={() => setIsPdfPreviewOpen(true)}
+            />
           </div>
         </>
       )}

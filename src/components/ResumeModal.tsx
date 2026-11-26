@@ -40,6 +40,89 @@ const renderCvEntries = (entries: ResumeEntry[]) =>
     </div>
   ));
 
+export const ResumeDossierBody: React.FC<{ data: ResumeData }> = ({ data }) => (
+  <div className="dossier-modal-content">
+    <div className="dossier-title-block">
+      <h3 id="profile-dossier-title" className="dossier-title profile-dossier-main-title font-display">
+        {data.headline}
+      </h3>
+    </div>
+
+    {/* Architectural Spec Strip */}
+    {data.specStrip.length > 0 && (
+      <div className="dossier-spec-strip font-mono">
+        {data.specStrip.map((spec) => (
+          <div key={spec.id} className="dossier-spec-item">
+            <span className="dossier-spec-label">{spec.label}</span>
+            <span className="dossier-spec-val">{spec.value}</span>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {/* Section 1: Professional Summary */}
+    {data.summary.trim() && (
+      <div className="dossier-section">
+        <h4 className="dossier-section-title font-mono">
+          <span className="dossier-sec-num">[01]</span> PROFESSIONAL SUMMARY
+        </h4>
+        <p className="profile-dossier-p">{data.summary}</p>
+      </div>
+    )}
+
+    {/* Section 2: Education */}
+    {data.education.length > 0 && (
+      <div className="dossier-section">
+        <h4 className="dossier-section-title font-mono">
+          <span className="dossier-sec-num">[02]</span> EDUCATION
+        </h4>
+        {renderCvEntries(data.education)}
+      </div>
+    )}
+
+    {/* Section 3: Work Experience */}
+    {data.experience.length > 0 && (
+      <div className="dossier-section">
+        <h4 className="dossier-section-title font-mono">
+          <span className="dossier-sec-num">[03]</span> EXPERIENCE
+        </h4>
+        {renderCvEntries(data.experience)}
+      </div>
+    )}
+
+    {/* Section 4: Selected Projects */}
+    {data.projects.length > 0 && (
+      <div className="dossier-section">
+        <h4 className="dossier-section-title font-mono">
+          <span className="dossier-sec-num">[04]</span> SELECTED PROJECTS
+        </h4>
+        {renderCvEntries(data.projects)}
+      </div>
+    )}
+
+    {/* Section 5: Technical Skills */}
+    {data.skills.length > 0 && (
+      <div className="dossier-section">
+        <h4 className="dossier-section-title font-mono">
+          <span className="dossier-sec-num">[05]</span> TECHNICAL SKILLS &amp; CAPABILITIES
+        </h4>
+        <ul className="dossier-cv-bullets font-mono" style={{ fontSize: '0.8rem' }}>
+          {data.skills.map((group) => (
+            <li key={group.id} className="dossier-cv-bullet">
+              <span className="dossier-cv-bullet-marker" aria-hidden="true">
+                ✦
+              </span>
+              <div>
+                <strong>{group.category}:</strong> {group.items}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+);
+
 export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, previewData }) => {
   const [liveResume, setLiveResume] = useState<ResumeData>(() => getCachedResumeSnapshot());
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
@@ -148,86 +231,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, previ
 
         {/* Modal Scrollable Content */}
         <div className="dossier-modal-body">
-          <div className="dossier-modal-content">
-            <div className="dossier-title-block">
-              <h3 id="profile-dossier-title" className="dossier-title profile-dossier-main-title font-display">
-                {data.headline}
-              </h3>
-            </div>
-
-            {/* Architectural Spec Strip */}
-            {data.specStrip.length > 0 && (
-              <div className="dossier-spec-strip font-mono">
-                {data.specStrip.map((spec) => (
-                  <div key={spec.id} className="dossier-spec-item">
-                    <span className="dossier-spec-label">{spec.label}</span>
-                    <span className="dossier-spec-val">{spec.value}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Section 1: Professional Summary */}
-            {data.summary.trim() && (
-              <div className="dossier-section">
-                <h4 className="dossier-section-title font-mono">
-                  <span className="dossier-sec-num">[01]</span> PROFESSIONAL SUMMARY
-                </h4>
-                <p className="profile-dossier-p">{data.summary}</p>
-              </div>
-            )}
-
-            {/* Section 2: Education */}
-            {data.education.length > 0 && (
-              <div className="dossier-section">
-                <h4 className="dossier-section-title font-mono">
-                  <span className="dossier-sec-num">[02]</span> EDUCATION
-                </h4>
-                {renderCvEntries(data.education)}
-              </div>
-            )}
-
-            {/* Section 3: Work Experience */}
-            {data.experience.length > 0 && (
-              <div className="dossier-section">
-                <h4 className="dossier-section-title font-mono">
-                  <span className="dossier-sec-num">[03]</span> EXPERIENCE
-                </h4>
-                {renderCvEntries(data.experience)}
-              </div>
-            )}
-
-            {/* Section 4: Selected Projects */}
-            {data.projects.length > 0 && (
-              <div className="dossier-section">
-                <h4 className="dossier-section-title font-mono">
-                  <span className="dossier-sec-num">[04]</span> SELECTED PROJECTS
-                </h4>
-                {renderCvEntries(data.projects)}
-              </div>
-            )}
-
-            {/* Section 5: Technical Skills */}
-            {data.skills.length > 0 && (
-              <div className="dossier-section">
-                <h4 className="dossier-section-title font-mono">
-                  <span className="dossier-sec-num">[05]</span> TECHNICAL SKILLS &amp; CAPABILITIES
-                </h4>
-                <ul className="dossier-cv-bullets font-mono" style={{ fontSize: '0.8rem' }}>
-                  {data.skills.map((group) => (
-                    <li key={group.id} className="dossier-cv-bullet">
-                      <span className="dossier-cv-bullet-marker" aria-hidden="true">
-                        ✦
-                      </span>
-                      <div>
-                        <strong>{group.category}:</strong> {group.items}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+          <ResumeDossierBody data={data} />
         </div>
 
         {/* Modal Bottom Actions */}

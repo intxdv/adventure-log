@@ -158,6 +158,10 @@
   margin: 0 auto;
 }
 
+.admin-main-inner.is-wide {
+  max-width: 1480px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

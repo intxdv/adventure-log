@@ -537,7 +537,7 @@ export const AdminLogbook: React.FC = () => {
         </header>
 
         <main className="admin-main">
-          <div className="admin-main-inner">
+          <div className={`admin-main-inner ${activeModule === 'resume' ? 'is-wide' : ''}`}>
             {activeModule === 'resume' ? (
             <ResumeEditor />
           ) : (
