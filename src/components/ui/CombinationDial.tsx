@@ -40,6 +40,8 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     const dragStartRef = useRef<{ y: number; active: boolean } | null>(null);
     const prevIndexRef = useRef<number>(activeIndex);
     const isFirstRenderRef = useRef(true);
+    const lastNotchRef = useRef<number>(0);
+    const lastAudioAtRef = useRef<number>(0);
 
     const count = items.length;
     const totalSweepDeg = Math.max(0, (count - 1) * ITEM_STEP_DEG);
@@ -50,45 +52,102 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       getPawlAnchorRect: () => pawlAnchorRef.current?.getBoundingClientRect() ?? null,
     }));
 
-    const playDetentClick = useCallback(() => {
-      try {
-        if (!audioCtxRef.current) {
-          const Ctx =
-            window.AudioContext ||
-            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-          if (Ctx) audioCtxRef.current = new Ctx();
-        }
-        const ctx = audioCtxRef.current;
-        if (!ctx) return;
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const gain = ctx.createGain();
-
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(1680, now);
-        osc.frequency.exponentialRampToValueAtTime(320, now + 0.018);
-
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(2200, now);
-        filter.Q.setValueAtTime(2.5, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.002);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.023);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.025);
-      } catch {
-        // Ignore audio errors on restricted autoplay contexts
-      }
+    const getOrCreateAudioCtx = useCallback((): AudioContext | null => {
+      if (audioCtxRef.current) return audioCtxRef.current;
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtxRef.current = new Ctx();
+      return audioCtxRef.current;
     }, []);
+
+    // Pre-unlock Web Audio on first pointer/touch/key gesture so subsequent scroll detents play crisply
+    useEffect(() => {
+      const unlockAudio = () => {
+        try {
+          const ctx = getOrCreateAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+        } catch {
+          // Ignore audio init errors
+        }
+      };
+
+      window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+      window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+      window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+      return () => {
+        window.removeEventListener('pointerdown', unlockAudio, { capture: true });
+        window.removeEventListener('touchstart', unlockAudio, { capture: true });
+        window.removeEventListener('keydown', unlockAudio, { capture: true });
+      };
+    }, [getOrCreateAudioCtx]);
+
+    const playDetentClick = useCallback(
+      async (kind: 'notch' | 'station' = 'station') => {
+        try {
+          const nowMs = performance.now();
+          if (kind === 'notch' && nowMs - lastAudioAtRef.current < 32) return;
+
+          const ctx = getOrCreateAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            await ctx.resume();
+          }
+          // Skip if browser policy still blocks playback (scroll-only without prior gesture)
+          if (ctx.state !== 'running') return;
+
+          lastAudioAtRef.current = nowMs;
+          const now = ctx.currentTime;
+
+          // Layer 1: Crisp metallic striker transient
+          const clickOsc = ctx.createOscillator();
+          const clickFilter = ctx.createBiquadFilter();
+          const clickGain = ctx.createGain();
+
+          clickOsc.type = 'triangle';
+          clickOsc.frequency.setValueAtTime(kind === 'station' ? 2600 : 2200, now);
+          clickOsc.frequency.exponentialRampToValueAtTime(kind === 'station' ? 540 : 820, now + (kind === 'station' ? 0.018 : 0.011));
+
+          clickFilter.type = 'highpass';
+          clickFilter.frequency.setValueAtTime(850, now);
+
+          clickGain.gain.setValueAtTime(0.001, now);
+          clickGain.gain.linearRampToValueAtTime(kind === 'station' ? 0.26 : 0.08, now + 0.002);
+          clickGain.gain.exponentialRampToValueAtTime(0.0008, now + (kind === 'station' ? 0.032 : 0.016));
+
+          clickOsc.connect(clickFilter);
+          clickFilter.connect(clickGain);
+          clickGain.connect(ctx.destination);
+          clickOsc.start(now);
+          clickOsc.stop(now + (kind === 'station' ? 0.034 : 0.018));
+
+          // Layer 2: Low machined housing thud for major station detent lock
+          if (kind === 'station') {
+            const bodyOsc = ctx.createOscillator();
+            const bodyGain = ctx.createGain();
+            bodyOsc.type = 'sine';
+            bodyOsc.frequency.setValueAtTime(210, now);
+            bodyOsc.frequency.exponentialRampToValueAtTime(78, now + 0.036);
+
+            bodyGain.gain.setValueAtTime(0.001, now);
+            bodyGain.gain.linearRampToValueAtTime(0.22, now + 0.003);
+            bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.044);
+
+            bodyOsc.connect(bodyGain);
+            bodyGain.connect(ctx.destination);
+            bodyOsc.start(now);
+            bodyOsc.stop(now + 0.046);
+          }
+        } catch {
+          // Ignore audio errors on restricted autoplay contexts
+        }
+      },
+      [getOrCreateAudioCtx]
+    );
 
     const geometry = useMemo(() => {
       const cx = 300;
@@ -196,6 +255,14 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         if (detentTextRef.current) {
           detentTextRef.current.textContent = `${String(Math.round(clamped * 100)).padStart(2, '0')}%`;
         }
+
+        const notchIndex = Math.round(deg / 8);
+        if (notchIndex !== lastNotchRef.current) {
+          lastNotchRef.current = notchIndex;
+          if (notchIndex % 4 !== 0) {
+            void playDetentClick('notch');
+          }
+        }
       };
 
       window.addEventListener('adventure:works-progress', onWorksProgress);
@@ -203,7 +270,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         window.removeEventListener('adventure:works-progress', onWorksProgress);
         quickRotateRef.current = null;
       };
-    }, [totalSweepDeg]);
+    }, [totalSweepDeg, playDetentClick]);
 
     useEffect(() => {
       const rotor = rotorRef.current;
