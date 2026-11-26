@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import gsap from 'gsap';
 import './CombinationDial.css';
 
@@ -8,249 +16,589 @@ export interface CombinationDialItem {
   title: string;
 }
 
+export interface CombinationDialHandle {
+  getPawlAnchorRect: () => DOMRect | null;
+}
+
 export interface CombinationDialProps {
   items: CombinationDialItem[];
   activeIndex: number;
+  xrayMode: boolean;
+  sfxEnabled: boolean;
   onSelect: (index: number) => void;
 }
 
-const TICK_COUNT = 48;
-const STEP_ANGLE = 90;
+const ITEM_STEP_DEG = 32;
 
-export const CombinationDial = ({
-  items,
-  activeIndex,
-  onSelect,
-}: CombinationDialProps) => {
-  const rotorRef = useRef<HTMLDivElement | null>(null);
-  const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const currentAngleRef = useRef<number>(-activeIndex * STEP_ANGLE);
-  const dragStartRef = useRef<{ y: number; x: number } | null>(null);
-  const isFirstRenderRef = useRef(true);
+export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDialProps>(
+  ({ items, activeIndex, xrayMode, sfxEnabled, onSelect }, ref) => {
+    const rotorRef = useRef<SVGGElement | null>(null);
+    const pawlRef = useRef<SVGGElement | null>(null);
+    const pawlAnchorRef = useRef<SVGCircleElement | null>(null);
+    const audioCtxRef = useRef<AudioContext | null>(null);
+    const dragStartRef = useRef<{ y: number; active: boolean } | null>(null);
+    const prevIndexRef = useRef<number>(activeIndex);
+    const isFirstRenderRef = useRef(true);
 
-  const count = items.length;
+    const count = items.length;
+    const totalSweepDeg = Math.max(0, (count - 1) * ITEM_STEP_DEG);
+    const currentDeg = activeIndex * ITEM_STEP_DEG;
+    const pct = count > 1 ? Math.round((activeIndex / (count - 1)) * 100) : 0;
 
-  useEffect(() => {
-    const rotor = rotorRef.current;
-    if (!rotor || !count) return;
+    useImperativeHandle(ref, () => ({
+      getPawlAnchorRect: () => pawlAnchorRef.current?.getBoundingClientRect() ?? null,
+    }));
 
-    const targetAngle = -activeIndex * STEP_ANGLE;
-    currentAngleRef.current = targetAngle;
+    const playDetentClick = useCallback(() => {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtxRef.current) {
+          const Ctx =
+            window.AudioContext ||
+            (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          if (Ctx) audioCtxRef.current = new Ctx();
+        }
+        const ctx = audioCtxRef.current;
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
 
-    const mm = gsap.matchMedia();
-    mm.add(
-      {
-        standard: '(prefers-reduced-motion: no-preference)',
-        reduced: '(prefers-reduced-motion: reduce)',
-      },
-      (context) => {
-        const isReduced = Boolean(context.conditions?.reduced);
-        const animate = !isFirstRenderRef.current;
-        const duration = !animate ? 0 : isReduced ? 0.16 : 0.56;
-        const ease = isReduced ? 'power1.out' : 'back.out(1.12)';
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1680, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.018);
 
-        gsap.to(rotor, {
-          rotation: targetAngle,
-          duration,
-          ease,
-          overwrite: 'auto',
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(2200, now);
+        filter.Q.setValueAtTime(2.5, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.023);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.025);
+      } catch {
+        // Ignore audio errors on restricted autoplay contexts
+      }
+    }, [sfxEnabled]);
+
+    // Precompute static CAD geometry once
+    const geometry = useMemo(() => {
+      const cx = 300;
+      const cy = 300;
+
+      const knurlNotches = Array.from({ length: 120 }, (_, i) => {
+        const rad = ((i / 120) * 360 * Math.PI) / 180;
+        const isMajor = i % 10 === 0;
+        const isMid = i % 5 === 0 && !isMajor;
+        const rOuter = 270;
+        const rInner = isMajor ? 256 : isMid ? 260 : 263;
+        return {
+          x1: (cx + rOuter * Math.cos(rad)).toFixed(2),
+          y1: (cy + rOuter * Math.sin(rad)).toFixed(2),
+          x2: (cx + rInner * Math.cos(rad)).toFixed(2),
+          y2: (cy + rInner * Math.sin(rad)).toFixed(2),
+          strokeWidth: isMajor ? '1.35' : isMid ? '0.95' : '0.65',
+          opacity: isMajor ? '0.9' : '0.55',
+        };
+      });
+
+      const scaleTicks: Array<{
+        x1: string;
+        y1: string;
+        x2: string;
+        y2: string;
+        strokeWidth: string;
+        opacity: string;
+      }> = [];
+      const midDegrees: Array<{ x: string; y: string; deg: number }> = [];
+
+      for (let deg = 0; deg < 360; deg += 2) {
+        const rad = (deg * Math.PI) / 180;
+        const isSlot = deg % ITEM_STEP_DEG === 0 && deg <= totalSweepDeg;
+        const isSubMajor = deg % 16 === 0 && !isSlot;
+        const isEight = deg % 8 === 0 && !isSlot && !isSubMajor;
+        const rOuter = 235;
+        const rInner = isSlot ? 214 : isSubMajor ? 220 : isEight ? 224 : 229;
+
+        scaleTicks.push({
+          x1: (cx + rOuter * Math.cos(rad)).toFixed(2),
+          y1: (cy + rOuter * Math.sin(rad)).toFixed(2),
+          x2: (cx + rInner * Math.cos(rad)).toFixed(2),
+          y2: (cy + rInner * Math.sin(rad)).toFixed(2),
+          strokeWidth: isSlot ? '1.75' : isSubMajor ? '1.05' : '0.6',
+          opacity: isSlot ? '1' : isSubMajor ? '0.72' : '0.45',
         });
 
-        // Counter-rotate numeral buttons so digits stay upright as the dial turns
-        labelRefs.current.forEach((btn) => {
-          if (!btn) return;
-          gsap.to(btn, {
-            rotation: -targetAngle,
-            duration,
-            ease,
+        if (deg % ITEM_STEP_DEG === ITEM_STEP_DEG / 2) {
+          const rDeg = 188;
+          midDegrees.push({
+            x: (cx + rDeg * Math.cos(rad)).toFixed(2),
+            y: (cy + rDeg * Math.sin(rad)).toFixed(2),
+            deg,
+          });
+        }
+      }
+
+      const numerals = items.map((item, idx) => {
+        const deg = idx * ITEM_STEP_DEG;
+        const rad = (deg * Math.PI) / 180;
+        const rNum = 188;
+        return {
+          idx,
+          id: item.id,
+          label: item.index,
+          title: item.title,
+          deg,
+          nx: (cx + rNum * Math.cos(rad)).toFixed(2),
+          ny: (cy + rNum * Math.sin(rad)).toFixed(2),
+          dotX: (cx + 158 * Math.cos(rad)).toFixed(2),
+          dotY: (cy + 158 * Math.sin(rad)).toFixed(2),
+        };
+      });
+
+      return { knurlNotches, scaleTicks, midDegrees, numerals };
+    }, [items, totalSweepDeg]);
+
+    // Rotate rotor + kick mechanical pawl on activeIndex change
+    useEffect(() => {
+      const rotor = rotorRef.current;
+      const pawl = pawlRef.current;
+      if (!rotor) return;
+
+      const targetAngle = -activeIndex * ITEM_STEP_DEG;
+      const direction = activeIndex >= prevIndexRef.current ? 1 : -1;
+      const changed = prevIndexRef.current !== activeIndex;
+      prevIndexRef.current = activeIndex;
+
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          standard: '(prefers-reduced-motion: no-preference)',
+          reduced: '(prefers-reduced-motion: reduce)',
+        },
+        (context) => {
+          const isReduced = Boolean(context.conditions?.reduced);
+          const animate = !isFirstRenderRef.current;
+
+          gsap.to(rotor, {
+            rotation: targetAngle,
+            svgOrigin: '300 300',
+            duration: !animate ? 0 : isReduced ? 0.14 : 0.45,
+            ease: isReduced ? 'power1.out' : 'power3.out',
             overwrite: 'auto',
           });
-        });
+
+          if (animate && changed && !isReduced && pawl) {
+            gsap.killTweensOf(pawl);
+            gsap.fromTo(
+              pawl,
+              { rotation: direction * 7, svgOrigin: '618 300' },
+              {
+                rotation: 0,
+                svgOrigin: '618 300',
+                duration: 0.56,
+                ease: 'elastic.out(1.2, 0.4)',
+              }
+            );
+          }
+        }
+      );
+
+      if (!isFirstRenderRef.current && changed) {
+        playDetentClick();
       }
+      isFirstRenderRef.current = false;
+
+      return () => mm.revert();
+    }, [activeIndex, playDetentClick]);
+
+    const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement).closest('button, [role="button"]')) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragStartRef.current = { y: e.clientY, active: true };
+    }, []);
+
+    const handlePointerUp = useCallback(
+      (e: ReactPointerEvent<HTMLDivElement>) => {
+        const start = dragStartRef.current;
+        dragStartRef.current = null;
+        if (!start?.active) return;
+
+        const dy = e.clientY - start.y;
+        if (Math.abs(dy) < 26) return;
+
+        const next = dy < 0 ? Math.min(count - 1, activeIndex + 1) : Math.max(0, activeIndex - 1);
+        if (next !== activeIndex) onSelect(next);
+      },
+      [activeIndex, count, onSelect]
     );
 
-    isFirstRenderRef.current = false;
-    return () => mm.revert();
-  }, [activeIndex, count]);
-
-  const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    dragStartRef.current = { x: e.clientX, y: e.clientY };
-  }, []);
-
-  const handlePointerUp = useCallback(
-    (e: ReactPointerEvent<HTMLDivElement>) => {
-      const start = dragStartRef.current;
-      dragStartRef.current = null;
-      if (!start) return;
-
-      const dy = e.clientY - start.y;
-      if (Math.abs(dy) < 28) return;
-
-      // Dragging down rotates clockwise (previous), dragging up rotates counter-clockwise (next)
-      const next = dy < 0 ? Math.min(count - 1, activeIndex + 1) : Math.max(0, activeIndex - 1);
-      if (next !== activeIndex) onSelect(next);
-    },
-    [activeIndex, count, onSelect]
-  );
-
-  // Outer machined tick marks (48 ticks, every 7.5deg)
-  const ticks = Array.from({ length: TICK_COUNT }, (_, i) => {
-    const angle = (i * 360) / TICK_COUNT;
-    const isMajor = i % 12 === 0;
-    const isMid = i % 3 === 0 && !isMajor;
-    return { angle, isMajor, isMid };
-  });
-
-  // Position 4 numeral stations at 0deg (3 o'clock), 90deg (6 o'clock), 180deg (9 o'clock), 270deg (12 o'clock)
-  const stationPositions = [
-    { top: '50%', left: '83%' },
-    { top: '83%', left: '50%' },
-    { top: '50%', left: '17%' },
-    { top: '17%', left: '50%' },
-  ];
-
-  return (
-    <div
-      className="combination-dial"
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={() => {
-        dragStartRef.current = null;
-      }}
-      role="region"
-      aria-label="Combination dial project selector"
-    >
-      {/* Half-bleed rotary housing on desktop */}
-      <div className="combination-dial__housing">
-        {/* Fixed Olive Detent Pointer at 3 o'clock */}
-        <div className="combination-dial__pointer" aria-hidden="true">
-          <span className="combination-dial__pointer-arrow" />
-          <span className="combination-dial__pointer-line" />
-        </div>
-
-        {/* Rotating Rotor (SVG + 4 Upright Numeral Buttons) */}
-        <div ref={rotorRef} className="combination-dial__rotor">
-          <svg
-            className="combination-dial__svg"
-            viewBox="0 0 400 400"
-            aria-hidden="true"
-          >
-            {/* Outer machined rim */}
+    return (
+      <>
+        <div
+          id="dial-hit-area"
+          className={`cad-dial${xrayMode ? ' is-xray' : ''}`}
+          role="region"
+          aria-label="Rotary Works Index Dial"
+          onPointerDown={handlePointerDown}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            dragStartRef.current = null;
+          }}
+        >
+          {/* LAYER A: Stationary Outer Machined Bezel & X-Ray Ghosted Rings */}
+          <svg className="dial-layer layer-bezel" viewBox="0 0 600 600" fill="none">
+            <defs>
+              <linearGradient id="bezel-ao" x1="12%" y1="10%" x2="88%" y2="90%">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="50%" stopColor="#EFECE5" />
+                <stop offset="100%" stopColor="#D6D4CA" />
+              </linearGradient>
+              <radialGradient id="bezel-recess" cx="50%" cy="50%" r="50%">
+                <stop offset="76%" stopColor="#F4F3EF" />
+                <stop offset="93%" stopColor="#E3E1D8" />
+                <stop offset="100%" stopColor="#C9C7BD" />
+              </radialGradient>
+            </defs>
             <circle
-              cx="200"
-              cy="200"
-              r="192"
-              fill="#E5E3DD"
-              stroke="rgba(18, 21, 18, 0.28)"
-              strokeWidth="1.5"
+              cx="300"
+              cy="300"
+              r="290"
+              fill="url(#bezel-ao)"
+              className="cad-fill"
+              stroke="#1A1A1A"
+              strokeWidth="1.6"
             />
+            <circle cx="300" cy="300" r="282" stroke="#1A1A1A" strokeWidth="0.75" opacity="0.6" />
             <circle
-              cx="200"
-              cy="200"
-              r="182"
-              fill="none"
-              stroke="rgba(18, 21, 18, 0.14)"
-              strokeWidth="1"
+              cx="300"
+              cy="300"
+              r="272"
+              fill="url(#bezel-recess)"
+              className="cad-fill"
+              stroke="#1A1A1A"
+              strokeWidth="1.15"
             />
 
-            {/* Precision calibration ticks */}
-            {ticks.map((tick, idx) => (
-              <line
-                key={idx}
-                x1="200"
-                y1={tick.isMajor ? '12' : tick.isMid ? '16' : '20'}
-                x2="200"
-                y2="27"
-                stroke={tick.isMajor ? '#4A5844' : 'rgba(18, 21, 18, 0.35)'}
-                strokeWidth={tick.isMajor ? '2' : '1'}
-                transform={`rotate(${tick.angle} 200 200)`}
-              />
-            ))}
-
-            {/* Inner dial plate */}
-            <circle
-              cx="200"
-              cy="200"
-              r="110"
-              fill="#ECEBE8"
-              stroke="rgba(18, 21, 18, 0.22)"
-              strokeWidth="1.25"
-            />
-            <circle
-              cx="200"
-              cy="200"
-              r="76"
-              fill="none"
-              stroke="rgba(18, 21, 18, 0.1)"
-              strokeDasharray="3 4"
-              strokeWidth="1"
-            />
-
-            {/* Center hub */}
-            <circle
-              cx="200"
-              cy="200"
-              r="28"
-              fill="#121512"
-            />
-            <circle
-              cx="200"
-              cy="200"
-              r="8"
-              fill="#4A5844"
-            />
+            <g className="xray-only" stroke="#1A1A1A">
+              <circle cx="300" cy="300" r="296" strokeWidth="0.7" strokeDasharray="4 4" opacity="0.45" />
+              <circle cx="300" cy="300" r="204" strokeWidth="0.8" strokeDasharray="6 3" opacity="0.5" />
+              <circle cx="300" cy="300" r="118" strokeWidth="0.9" strokeDasharray="2 3" opacity="0.6" />
+              <circle cx="300" cy="300" r="88" strokeWidth="0.75" strokeDasharray="5 3" opacity="0.5" />
+              <line x1="300" y1="6" x2="300" y2="594" strokeWidth="0.65" strokeDasharray="4 4" opacity="0.4" />
+              <line x1="300" y1="300" x2="596" y2="300" strokeWidth="0.65" strokeDasharray="4 4" opacity="0.4" />
+            </g>
           </svg>
 
-          {/* 4 Interactive Numeral Stations */}
-          {items.slice(0, 4).map((item, idx) => {
-            const pos = stationPositions[idx];
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={item.id}
-                ref={(el) => {
-                  labelRefs.current[idx] = el;
-                }}
-                type="button"
-                className={`combination-dial__station font-display${isActive ? ' is-active' : ''}`}
-                style={{ top: pos.top, left: pos.left }}
-                onClick={() => onSelect(idx)}
-                aria-label={`Rotate dial to 0${idx + 1}: ${item.title}`}
-                aria-pressed={isActive}
-              >
-                0{idx + 1}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          {/* LAYER B: Rotating Knurled Ring + Engraved Scale + Index Numerals */}
+          <svg className="dial-layer layer-rotor" viewBox="0 0 600 600" fill="none">
+            <defs>
+              <linearGradient id="knurl-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="52%" stopColor="#EEECE5" />
+                <stop offset="100%" stopColor="#D5D3C9" />
+              </linearGradient>
+              <radialGradient id="scale-face" cx="55%" cy="45%" r="55%">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="72%" stopColor="#F5F4EF" />
+                <stop offset="100%" stopColor="#E4E2D9" />
+              </radialGradient>
+              <mask id="knurl-ring-mask">
+                <rect width="600" height="600" fill="white" />
+                <circle cx="300" cy="300" r="236" fill="black" />
+              </mask>
+            </defs>
 
-      {/* Compact Mobile Detent Strip (<= 900px) */}
-      <div className="combination-dial__mobile-strip" role="tablist" aria-label="Expedition dial selector">
-        <span className="combination-dial__mobile-kicker font-mono">DIAL // LOCK</span>
-        <div className="combination-dial__mobile-pills">
-          {items.slice(0, 4).map((item, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`combination-dial__mobile-btn font-mono${isActive ? ' is-active' : ''}`}
-                onClick={() => onSelect(idx)}
-                aria-label={`Select expedition 0${idx + 1}: ${item.title}`}
-              >
-                0{idx + 1}
-              </button>
-            );
-          })}
+            <g ref={rotorRef} id="dial-rotor">
+              <circle
+                cx="300"
+                cy="300"
+                r="270"
+                fill="url(#knurl-metal)"
+                mask="url(#knurl-ring-mask)"
+                className="cad-fill"
+              />
+              <circle cx="300" cy="300" r="270" stroke="#1A1A1A" strokeWidth="1.35" />
+              <circle cx="300" cy="300" r="256" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.65" />
+              <circle cx="300" cy="300" r="236" stroke="#1A1A1A" strokeWidth="1.15" />
+
+              <g>
+                {geometry.knurlNotches.map((n, i) => (
+                  <line
+                    key={i}
+                    x1={n.x1}
+                    y1={n.y1}
+                    x2={n.x2}
+                    y2={n.y2}
+                    stroke="#1A1A1A"
+                    strokeWidth={n.strokeWidth}
+                    opacity={n.opacity}
+                  />
+                ))}
+              </g>
+
+              <circle
+                cx="300"
+                cy="300"
+                r="235"
+                fill="url(#scale-face)"
+                className="cad-fill"
+                stroke="#1A1A1A"
+                strokeWidth="1"
+              />
+              <circle cx="300" cy="300" r="214" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.55" />
+              <circle cx="300" cy="300" r="158" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.85" />
+
+              <g>
+                {geometry.scaleTicks.map((t, i) => (
+                  <line
+                    key={i}
+                    x1={t.x1}
+                    y1={t.y1}
+                    x2={t.x2}
+                    y2={t.y2}
+                    stroke="#1A1A1A"
+                    strokeWidth={t.strokeWidth}
+                    opacity={t.opacity}
+                  />
+                ))}
+              </g>
+
+              <g>
+                {geometry.midDegrees.map((m, i) => (
+                  <text
+                    key={i}
+                    x={m.x}
+                    y={m.y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="#6E6D68"
+                    fontSize="8.5"
+                    fontFamily="JetBrains Mono, monospace"
+                    transform={`rotate(${m.deg} ${m.x} ${m.y})`}
+                  >
+                    {m.deg}°
+                  </text>
+                ))}
+
+                {geometry.numerals.map((item) => {
+                  const isActive = item.idx === activeIndex;
+                  return (
+                    <g
+                      key={item.id}
+                      className="cad-dial__numeral-hit"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Rotate dial to ${item.label}: ${item.title}`}
+                      onClick={() => onSelect(item.idx)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelect(item.idx);
+                        }
+                      }}
+                    >
+                      <circle cx={item.nx} cy={item.ny} r="20" fill="transparent" />
+                      <circle
+                        cx={item.dotX}
+                        cy={item.dotY}
+                        r={isActive ? '3.5' : '2.6'}
+                        fill={isActive ? '#4A5844' : '#1A1A1A'}
+                      />
+                      <text
+                        x={item.nx}
+                        y={item.ny}
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        fill={isActive ? '#4A5844' : '#1A1A1A'}
+                        fontSize="21"
+                        fontWeight="600"
+                        letterSpacing="1"
+                        fontFamily="JetBrains Mono, monospace"
+                        transform={`rotate(${item.deg} ${item.nx} ${item.ny})`}
+                      >
+                        {item.label}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            </g>
+          </svg>
+
+          {/* LAYER C: Stationary Central Telemetry Hub */}
+          <svg className="dial-layer layer-hub" viewBox="0 0 600 600" fill="none">
+            <defs>
+              <radialGradient id="hub-ao" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="70%" stopColor="#F3F2ED" />
+                <stop offset="100%" stopColor="#DDDCD2" />
+              </radialGradient>
+            </defs>
+            <circle
+              cx="300"
+              cy="300"
+              r="144"
+              fill="url(#hub-ao)"
+              className="cad-fill cad-fill-hub"
+              stroke="#1A1A1A"
+              strokeWidth="1.4"
+            />
+            <circle cx="300" cy="300" r="134" stroke="#1A1A1A" strokeWidth="0.7" strokeDasharray="3 3" opacity="0.55" />
+
+            <circle cx="300" cy="300" r="10" fill="#F4F3EF" stroke="#1A1A1A" strokeWidth="1.2" />
+            <circle cx="300" cy="300" r="3" fill="#4A5844" />
+            <line x1="312" y1="300" x2="438" y2="300" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.4" />
+            <line x1="300" y1="168" x2="300" y2="288" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.4" />
+            <line x1="300" y1="312" x2="300" y2="432" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.4" />
+
+            <g fontFamily="JetBrains Mono, monospace">
+              <text x="328" y="264" fill="#6E6D68" fontSize="9" letterSpacing="1.8">
+                INDEX
+              </text>
+              <text x="328" y="286" fill="#1A1A1A" fontSize="20" fontWeight="600" letterSpacing="0.8">
+                {String(activeIndex + 1).padStart(2, '0')}/{String(count).padStart(2, '0')}
+              </text>
+
+              <text x="328" y="320" fill="#6E6D68" fontSize="8.5" letterSpacing="1.6">
+                ANGLE
+              </text>
+              <text x="328" y="336" fill="#1A1A1A" fontSize="13" fontWeight="500">
+                {currentDeg.toFixed(1).padStart(5, '0')}°
+              </text>
+
+              <text x="328" y="357" fill="#6E6D68" fontSize="8.5" letterSpacing="1.6">
+                DETENT
+              </text>
+              <text x="328" y="372" fill="#4A5844" fontSize="12" fontWeight="600">
+                {String(pct).padStart(2, '0')}%
+              </text>
+            </g>
+          </svg>
+
+          {/* LAYER D: Curved Aperture Window, Micro Vernier Ticks, Split-Tip Pawl & X-Ray Callouts */}
+          <svg className="dial-layer" style={{ pointerEvents: 'none' }} viewBox="0 0 600 600" fill="none">
+            <g id="vernier-reticle">
+              <g id="curved-aperture-window" stroke="#1A1A1A">
+                <path d="M 464.18,275.46 A 166 166 0 0 1 464.18,324.54" strokeWidth="1.15" />
+                <path d="M 509.67,268.66 A 212 212 0 0 1 509.67,331.34" strokeWidth="1.15" />
+                <line x1="464.18" y1="275.46" x2="473.08" y2="274.13" strokeWidth="1.15" />
+                <line x1="500.77" y1="270.00" x2="509.67" y2="268.66" strokeWidth="1.15" />
+                <line x1="464.18" y1="324.54" x2="473.08" y2="325.87" strokeWidth="1.15" />
+                <line x1="500.77" y1="330.00" x2="509.67" y2="331.34" strokeWidth="1.15" />
+                <line x1="448" y1="300" x2="462" y2="300" strokeWidth="1.15" opacity="0.85" />
+                <circle cx="462" cy="300" r="1.6" fill="#4A5844" stroke="none" />
+              </g>
+
+              <g id="micro-vernier-scale" fontFamily="JetBrains Mono, monospace">
+                <path d="M 591.48,261.62 A 294 294 0 0 1 591.48,338.38" stroke="#1A1A1A" strokeWidth="0.65" opacity="0.45" />
+                <line x1="588.41" y1="269.69" x2="597.36" y2="268.75" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.8" />
+                <text x="601" y="271.5" fill="#6E6D68" fontSize="7.5">
+                  -2
+                </text>
+                <line x1="589.60" y1="284.82" x2="598.59" y2="284.35" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.85" />
+                <text x="602" y="286.5" fill="#6E6D68" fontSize="7">
+                  -1
+                </text>
+                <line x1="585.50" y1="300.00" x2="603.50" y2="300.00" stroke="#4A5844" strokeWidth="1.65" />
+                <line x1="589.60" y1="315.18" x2="598.59" y2="315.65" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.85" />
+                <text x="602" y="317.8" fill="#6E6D68" fontSize="7">
+                  +1
+                </text>
+                <line x1="588.41" y1="330.31" x2="597.36" y2="331.25" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.8" />
+                <text x="601" y="333.5" fill="#6E6D68" fontSize="7.5">
+                  +2
+                </text>
+              </g>
+
+              <g id="pawl-assembly">
+                <g ref={pawlRef} id="pawl-arm">
+                  <path
+                    d="M 610,293.8 L 535,298.35 L 544,299.35 L 605,297.15 Z"
+                    fill="#F4F3EF"
+                    fillOpacity="0.92"
+                    stroke="#1A1A1A"
+                    strokeWidth="1.15"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M 610,306.2 L 535,301.65 L 544,300.65 L 605,302.85 Z"
+                    fill="#F4F3EF"
+                    fillOpacity="0.92"
+                    stroke="#1A1A1A"
+                    strokeWidth="1.15"
+                    strokeLinejoin="round"
+                  />
+                  <line x1="582" y1="296.8" x2="582" y2="303.2" stroke="#1A1A1A" strokeWidth="0.9" />
+                  <line x1="564" y1="297.6" x2="564" y2="302.4" stroke="#1A1A1A" strokeWidth="0.75" opacity="0.75" />
+                  <circle cx="531" cy="300" r="1.65" fill="#4A5844" />
+                </g>
+
+                <circle cx="618" cy="300" r="10.5" fill="#F4F3EF" stroke="#1A1A1A" strokeWidth="1.25" />
+                <circle cx="618" cy="300" r="6.2" fill="none" stroke="#1A1A1A" strokeWidth="0.8" opacity="0.8" />
+                <circle cx="618" cy="300" r="2.9" fill="#4A5844" />
+                <circle ref={pawlAnchorRef} id="pawl-pivot-anchor" cx="629" cy="300" r="1.4" fill="#1A1A1A" opacity="0.8" />
+              </g>
+            </g>
+
+            <g className="xray-only" fontFamily="JetBrains Mono, monospace">
+              <circle cx="388" cy="48" r="2.8" fill="#1A1A1A" />
+              <polyline points="388,48 416,10 456,10" stroke="#1A1A1A" strokeWidth="0.9" strokeDasharray="3 3" />
+              <text x="462" y="13" fill="#1A1A1A" fontSize="9.5" letterSpacing="1.4">
+                [ 01 // KNURLED RING ]
+              </text>
+
+              <circle cx="372" cy="108" r="2.8" fill="#1A1A1A" />
+              <polyline points="372,108 408,36 456,36" stroke="#1A1A1A" strokeWidth="0.9" strokeDasharray="3 3" />
+              <text x="462" y="39" fill="#1A1A1A" fontSize="9.5" letterSpacing="1.4">
+                [ 02 // INDEX SCALE ]
+              </text>
+
+              <circle cx="430" cy="542" r="2.8" fill="#4A5844" />
+              <polyline points="430,542 456,580 492,580" stroke="#1A1A1A" strokeWidth="0.9" strokeDasharray="3 3" />
+              <text x="498" y="583" fill="#1A1A1A" fontSize="9.5" letterSpacing="1.4">
+                [ 03 // SPLIT-TIP PAWL ]
+              </text>
+            </g>
+          </svg>
         </div>
-      </div>
-    </div>
-  );
-};
+
+        {/* Mobile Compact Detent Strip (<= 900px) */}
+        <div className="cad-dial__mobile-strip" role="tablist" aria-label="Expedition dial selector">
+          <span className="cad-dial__mobile-kicker font-mono">DIAL // {currentDeg.toFixed(0)}°</span>
+          <div className="cad-dial__mobile-pills">
+            {items.map((item, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`cad-dial__mobile-btn font-mono${isActive ? ' is-active' : ''}`}
+                  onClick={() => onSelect(idx)}
+                  aria-label={`Select expedition ${item.label}: ${item.title}`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </>
+    );
+  }
+);
+
+CombinationDial.displayName = 'CombinationDial';
 
 export default CombinationDial;

@@ -1,135 +1,99 @@
 /* ==========================================================================
-   CombinationDial: Precision 2D SVG Mechanical Vault Dial
-   GPU-composited rotation only. Zero 3D/filter overhead.
+   CombinationDial: 4-Layer CAD Rotary Instrument
+   GPU-composited SVG rotation + X-Ray blueprint explode mode.
    ========================================================================== */
 
-.combination-dial {
+.cad-dial {
   position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  overflow: hidden;
+  width: clamp(440px, 60vh, 620px);
+  height: clamp(440px, 60vh, 620px);
+  margin-left: calc(clamp(440px, 60vh, 620px) * -0.48);
+  flex-shrink: 0;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
-  contain: layout style paint;
-}
-
-.combination-dial__housing {
-  position: relative;
-  width: clamp(320px, 31vw, 440px);
-  height: clamp(320px, 31vw, 440px);
-  margin-left: calc(clamp(320px, 31vw, 440px) * -0.44);
-  flex-shrink: 0;
   cursor: grab;
+  z-index: 20;
+  contain: layout style;
 }
 
-.combination-dial__housing:active {
+.cad-dial:active {
   cursor: grabbing;
 }
 
-.combination-dial__rotor {
-  position: relative;
+.dial-layer {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  transform-origin: center center;
+  overflow: visible;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease;
 }
 
-.combination-dial__svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.cad-fill {
+  transition: fill-opacity 0.4s ease;
+}
+
+.xray-only {
+  opacity: 0;
+  transition: opacity 0.4s ease;
   pointer-events: none;
 }
 
-/* Interactive Numeral Stations around the Dial Ring */
-.combination-dial__station {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: clamp(0.95rem, 1.3vw, 1.2rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: rgba(18, 21, 18, 0.55);
-  background: transparent;
-  border: 1px solid transparent;
+.cad-dial.is-xray .cad-fill {
+  fill-opacity: 0.14 !important;
+}
+
+.cad-dial.is-xray .cad-fill-hub {
+  fill-opacity: 0.28 !important;
+}
+
+.cad-dial.is-xray .layer-bezel {
+  transform: translate(-12px, 6px) scale(0.99);
+}
+
+.cad-dial.is-xray .layer-rotor {
+  transform: translate(16px, 0px);
+}
+
+.cad-dial.is-xray .layer-hub {
+  transform: translate(28px, 4px);
+}
+
+.cad-dial.is-xray .xray-only {
+  opacity: 1;
+}
+
+.cad-dial__numeral-hit {
   cursor: pointer;
   pointer-events: auto;
-  transition:
-    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.combination-dial__station.is-active {
-  color: #ECEBE8;
-  background-color: #121512;
-  border-color: #4A5844;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .combination-dial__station:not(.is-active):hover {
-    color: #121512;
-    background-color: rgba(74, 88, 68, 0.12);
-    border-color: rgba(74, 88, 68, 0.35);
-  }
-}
-
-.combination-dial__station:focus-visible {
+.cad-dial__numeral-hit:focus-visible {
   outline: 2px solid var(--color-olive, #4A5844);
   outline-offset: 2px;
 }
 
-/* Fixed Olive Detent Pointer on the Right Rim (3 o'clock) */
-.combination-dial__pointer {
-  position: absolute;
-  top: 50%;
-  right: -28px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.combination-dial__pointer-arrow {
-  width: 0;
-  height: 0;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-right: 9px solid var(--color-olive, #4A5844);
-}
-
-.combination-dial__pointer-line {
-  width: 24px;
-  height: 1.5px;
-  background-color: var(--color-olive, #4A5844);
-}
-
-/* Mobile Compact Strip (Hidden on Desktop) */
-.combination-dial__mobile-strip {
+.cad-dial__mobile-strip {
   display: none;
 }
 
-@media (max-width: 900px) {
-  .combination-dial {
-    height: auto;
-    overflow: visible;
-    justify-content: space-between;
+@media (max-width: 1200px) {
+  .cad-dial {
+    width: clamp(360px, 50vh, 480px);
+    height: clamp(360px, 50vh, 480px);
+    margin-left: calc(clamp(360px, 50vh, 480px) * -0.48);
   }
+}
 
-  .combination-dial__housing {
+@media (max-width: 900px) {
+  .cad-dial {
     display: none;
   }
 
-  .combination-dial__mobile-strip {
+  .cad-dial__mobile-strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -138,7 +102,7 @@
     padding: 4px 0;
   }
 
-  .combination-dial__mobile-kicker {
+  .cad-dial__mobile-kicker {
     font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -146,13 +110,13 @@
     white-space: nowrap;
   }
 
-  .combination-dial__mobile-pills {
+  .cad-dial__mobile-pills {
     display: flex;
     align-items: center;
     gap: 6px;
   }
 
-  .combination-dial__mobile-btn {
+  .cad-dial__mobile-btn {
     min-width: 44px;
     min-height: 44px;
     border-radius: 2px;
@@ -170,20 +134,22 @@
       transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  .combination-dial__mobile-btn.is-active {
+  .cad-dial__mobile-btn.is-active {
     background-color: #121512;
     color: #ECEBE8;
     border-color: #4A5844;
   }
 
-  .combination-dial__mobile-btn:active {
+  .cad-dial__mobile-btn:active {
     transform: scale(0.95);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .combination-dial__station,
-  .combination-dial__mobile-btn {
+  .dial-layer,
+  .cad-fill,
+  .xray-only,
+  .cad-dial__mobile-btn {
     transition: none;
   }
 }
