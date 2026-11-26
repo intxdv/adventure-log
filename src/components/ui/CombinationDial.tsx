@@ -406,7 +406,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         } else if (notchIndex !== lastNotchRef.current) {
           lastNotchRef.current = notchIndex;
           if (notchIndex % 4 !== 0) {
-            void playDetentClick('notch');
+            void playDetentClick('ratchet', 0.35);
           }
         }
       };
