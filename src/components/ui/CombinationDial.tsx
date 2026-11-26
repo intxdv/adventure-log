@@ -586,9 +586,9 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                   aria-selected={isActive}
                   className={`cad-dial__mobile-btn font-mono${isActive ? ' is-active' : ''}`}
                   onClick={() => onSelect(idx)}
-                  aria-label={`Select expedition ${item.label}: ${item.title}`}
+                  aria-label={`Select expedition ${item.index}: ${item.title}`}
                 >
-                  {item.label}
+                  {item.index}
                 </button>
               );
             })}
