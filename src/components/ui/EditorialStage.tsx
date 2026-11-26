@@ -88,15 +88,15 @@ export const EditorialStage = ({
             zIndex = 40;
             scrimOpacity = 0;
           } else if (d > 0) {
-            y = isReduced ? 0 : -14 * d;
-            scale = isReduced ? 1 : Math.max(0.88, 1 - d * 0.045);
+            y = isReduced ? 0 : -10 * d;
+            scale = isReduced ? 1 : Math.max(0.92, 1 - d * 0.035);
             opacity = isVisible ? 1 : 0;
             zIndex = 40 - d * 5;
             scrimOpacity = Math.min(0.62, d * 0.26);
           } else {
-            // Passed cards exit downward & fade without crossing active card plane
-            y = isReduced ? 0 : 24;
-            scale = isReduced ? 1 : 0.96;
+            // Passed cards exit cleanly downward without crossing active card plane
+            y = isReduced ? 0 : 20;
+            scale = isReduced ? 1 : 0.97;
             opacity = 0;
             zIndex = 10;
             scrimOpacity = 0.4;
@@ -105,15 +105,37 @@ export const EditorialStage = ({
           card.style.zIndex = String(zIndex);
           card.style.pointerEvents = d >= 0 && d <= 2 ? 'auto' : 'none';
 
-          tl.to(
-            card,
-            {
-              y,
-              scale,
-              autoAlpha: opacity,
-            },
-            0
-          );
+          if (d === 0 && animate && !isReduced) {
+            tl.fromTo(
+              card,
+              {
+                clipPath: 'inset(0% 0% 10% 0%)',
+                scale: 1.035,
+                y: 12,
+                autoAlpha: 0.7,
+              },
+              {
+                clipPath: 'inset(0% 0% 0% 0%)',
+                scale: 1,
+                y: 0,
+                autoAlpha: 1,
+                duration: 0.52,
+                ease: 'expo.out',
+                clearProps: 'clipPath',
+              },
+              0
+            );
+          } else {
+            tl.to(
+              card,
+              {
+                y,
+                scale,
+                autoAlpha: opacity,
+              },
+              0
+            );
+          }
 
           if (scrim) {
             tl.to(

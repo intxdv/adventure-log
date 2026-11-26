@@ -33,6 +33,9 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     const rotorRef = useRef<SVGGElement | null>(null);
     const pawlRef = useRef<SVGGElement | null>(null);
     const pawlAnchorRef = useRef<SVGCircleElement | null>(null);
+    const angleTextRef = useRef<SVGTextElement | null>(null);
+    const detentTextRef = useRef<SVGTextElement | null>(null);
+    const quickRotateRef = useRef<((value: number) => void) | null>(null);
     const audioCtxRef = useRef<AudioContext | null>(null);
     const dragStartRef = useRef<{ y: number; active: boolean } | null>(null);
     const prevIndexRef = useRef<number>(activeIndex);
@@ -164,6 +167,41 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       return { knurlNotches, scaleTicks, midDegrees, numerals };
     }, [items, totalSweepDeg]);
 
+    // Continuous scroll-coupled rotation via gsap.quickTo (zero React re-renders)
+    useEffect(() => {
+      const rotor = rotorRef.current;
+      if (!rotor) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      gsap.set(rotor, { svgOrigin: '300 300' });
+      quickRotateRef.current = reduced
+        ? null
+        : gsap.quickTo(rotor, 'rotation', { duration: 0.32, ease: 'power3.out' });
+
+      const onWorksProgress = (e: Event) => {
+        if (reduced) return;
+        const p = (e as CustomEvent<{ progress: number }>).detail?.progress;
+        if (typeof p !== 'number') return;
+
+        const clamped = Math.min(1, Math.max(0, p));
+        const deg = clamped * totalSweepDeg;
+        quickRotateRef.current?.(-deg);
+
+        if (angleTextRef.current) {
+          angleTextRef.current.textContent = `${deg.toFixed(1).padStart(5, '0')}°`;
+        }
+        if (detentTextRef.current) {
+          detentTextRef.current.textContent = `${String(Math.round(clamped * 100)).padStart(2, '0')}%`;
+        }
+      };
+
+      window.addEventListener('adventure:works-progress', onWorksProgress);
+      return () => {
+        window.removeEventListener('adventure:works-progress', onWorksProgress);
+        quickRotateRef.current = null;
+      };
+    }, [totalSweepDeg]);
+
     useEffect(() => {
       const rotor = rotorRef.current;
       const pawl = pawlRef.current;
@@ -173,6 +211,14 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       const direction = activeIndex >= prevIndexRef.current ? 1 : -1;
       const changed = prevIndexRef.current !== activeIndex;
       prevIndexRef.current = activeIndex;
+
+      if (angleTextRef.current) {
+        angleTextRef.current.textContent = `${(activeIndex * ITEM_STEP_DEG).toFixed(1).padStart(5, '0')}°`;
+      }
+      if (detentTextRef.current) {
+        const nextPct = count > 1 ? Math.round((activeIndex / (count - 1)) * 100) : 0;
+        detentTextRef.current.textContent = `${String(nextPct).padStart(2, '0')}%`;
+      }
 
       const mm = gsap.matchMedia();
       mm.add(
@@ -184,13 +230,23 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           const isReduced = Boolean(context.conditions?.reduced);
           const animate = !isFirstRenderRef.current;
 
-          gsap.to(rotor, {
-            rotation: targetAngle,
-            svgOrigin: '300 300',
-            duration: !animate ? 0 : isReduced ? 0.14 : 0.45,
-            ease: isReduced ? 'power1.out' : 'power3.out',
-            overwrite: 'auto',
-          });
+          if (!animate || isReduced) {
+            gsap.to(rotor, {
+              rotation: targetAngle,
+              svgOrigin: '300 300',
+              duration: !animate ? 0 : 0.14,
+              ease: 'power1.out',
+              overwrite: 'auto',
+            });
+          } else if (changed) {
+            gsap.to(rotor, {
+              rotation: targetAngle,
+              svgOrigin: '300 300',
+              duration: 0.48,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            });
+          }
 
           if (animate && changed && !isReduced && pawl) {
             gsap.killTweensOf(pawl);
@@ -214,7 +270,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       isFirstRenderRef.current = false;
 
       return () => mm.revert();
-    }, [activeIndex, playDetentClick]);
+    }, [activeIndex, count, playDetentClick]);
 
     const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
       if ((e.target as HTMLElement).closest('button, [role="button"]')) return;
@@ -433,14 +489,14 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
               <text x="328" y="320" fill="#52514C" fontSize="8.5" letterSpacing="1.6">
                 ANGLE
               </text>
-              <text x="328" y="336" fill="#181A18" fontSize="13" fontWeight="500">
+              <text ref={angleTextRef} x="328" y="336" fill="#181A18" fontSize="13" fontWeight="500">
                 {currentDeg.toFixed(1).padStart(5, '0')}°
               </text>
 
               <text x="328" y="357" fill="#52514C" fontSize="8.5" letterSpacing="1.6">
                 DETENT
               </text>
-              <text x="328" y="372" fill="#4A5844" fontSize="12" fontWeight="600">
+              <text ref={detentTextRef} x="328" y="372" fill="#4A5844" fontSize="12" fontWeight="600">
                 {String(pct).padStart(2, '0')}%
               </text>
             </g>

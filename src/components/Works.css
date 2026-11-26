@@ -53,15 +53,15 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1580px;
+  max-width: 1680px;
   margin: 0 auto;
-  padding-top: clamp(3.5rem, 8vh, 5.2rem);
-  padding-bottom: clamp(0.8rem, 1.8vh, 1.4rem);
-  padding-left: clamp(1rem, 2.5vw, 2.5rem);
+  padding-top: clamp(2.4rem, 5vh, 3.6rem);
+  padding-bottom: clamp(0.75rem, 1.8vh, 1.35rem);
+  padding-left: 0;
   padding-right: clamp(1.2rem, 4.5vw, 4.5rem);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: stretch;
   height: 100%;
   box-sizing: border-box;
   opacity: 0;
@@ -86,13 +86,13 @@
 .ch-bc { bottom: 16px; left: 50%; transform: translateX(-50%); }
 .ch-br { bottom: 16px; right: 24px; }
 
-/* 2. Three-Zone CAD Rotary Dial Layout Grid (Zero Overlap, Clean Negative Space) */
+/* 2. Three-Zone CAD Rotary Dial Layout Grid (Monumental Dial + Dense Artwork) */
 .swiss-grid {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(310px, 26vw, 380px) minmax(440px, 1.48fr) minmax(270px, 0.86fr);
-  gap: clamp(18px, 2.4vw, 38px);
-  align-items: center;
+  grid-template-columns: clamp(360px, 31vw, 480px) minmax(480px, 1.72fr) minmax(260px, 0.78fr);
+  gap: clamp(16px, 2vw, 32px);
+  align-items: stretch;
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -108,46 +108,46 @@
   z-index: 22;
 }
 
-/* CAD Blueprint Frame around EditorialStage */
+/* CAD Blueprint Frame around EditorialStage (Full-Bleed Artwork) */
 .cad-blueprint-frame {
   position: relative;
   background-color: var(--color-canvas-subtle, #EFECE4);
   border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.2));
   border-radius: 4px;
-  padding: 26px 18px 22px;
+  padding: 24px 0 22px;
 }
 
 .cad-crop-mark {
   position: absolute;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
   color: rgba(24, 26, 24, 0.55);
   user-select: none;
   pointer-events: none;
 }
 
-.cad-crop-mark.crop-tl { top: 6px; left: 9px; }
-.cad-crop-mark.crop-tr { top: 6px; right: 9px; }
-.cad-crop-mark.crop-bl { bottom: 6px; left: 9px; }
-.cad-crop-mark.crop-br { bottom: 6px; right: 9px; }
+.cad-crop-mark.crop-tl { top: 6px; left: 8px; }
+.cad-crop-mark.crop-tr { top: 6px; right: 8px; }
+.cad-crop-mark.crop-bl { bottom: 5px; left: 8px; }
+.cad-crop-mark.crop-br { bottom: 5px; right: 8px; }
 
 .cad-fig-label {
   position: absolute;
-  top: 7px;
-  left: 26px;
+  top: 6px;
+  left: 24px;
   font-size: 0.6rem;
   letter-spacing: 0.14em;
-  color: rgba(24, 26, 24, 0.72);
+  color: rgba(24, 26, 24, 0.74);
   pointer-events: none;
 }
 
 .cad-scale-label {
   position: absolute;
-  bottom: 7px;
-  right: 26px;
+  bottom: 5px;
+  right: 24px;
   font-size: 0.6rem;
   letter-spacing: 0.14em;
-  color: rgba(24, 26, 24, 0.72);
+  color: rgba(24, 26, 24, 0.74);
   pointer-events: none;
 }
 
@@ -239,10 +239,10 @@
 }
 
 .swiss-rail-display-title {
-  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+  font-size: clamp(2.6rem, 4.2vw, 3.8rem);
   font-weight: 900;
   letter-spacing: -0.04em;
-  line-height: 0.92;
+  line-height: 0.9;
   color: var(--color-ink, #181A18);
 }
 
@@ -363,12 +363,12 @@
 }
 
 .swiss-project-title {
-  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  font-size: clamp(1.85rem, 2.8vw, 2.65rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: #121512;
-  margin: 0 0 2px 0;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--color-ink, #181A18);
+  margin: 0 0 3px 0;
   text-wrap: balance;
 }
 
@@ -399,12 +399,6 @@
 .swiss-project-status .status-dot {
   color: #4ade80;
   font-size: 0.55rem;
-}
-
-.swiss-project-dynamic-details {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 /* Mid Section: Editorial Narrative, Impact & Arsenal Telemetry (Option A) */
@@ -607,8 +601,8 @@
   flex-direction: column;
   justify-content: center;
   align-items: stretch;
-  gap: 12px;
-  padding: 0;
+  gap: 10px;
+  padding: 0.5rem 0;
   position: relative;
   background: transparent;
   min-width: 0;
@@ -616,11 +610,19 @@
   contain: layout style paint;
 }
 
+.swiss-project-dynamic-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  justify-content: center;
+}
+
 .swiss-depth-carousel-wrapper {
   width: 100%;
   max-width: none;
   flex: 1;
-  min-height: clamp(240px, 38vh, 410px);
+  min-height: clamp(280px, 44vh, 520px);
   position: relative;
   display: flex;
   align-items: center;

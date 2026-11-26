@@ -5,9 +5,9 @@
 
 .cad-dial {
   position: relative;
-  width: clamp(410px, 58vh, 550px);
-  height: clamp(410px, 58vh, 550px);
-  margin-left: calc(clamp(410px, 58vh, 550px) * -0.45);
+  width: clamp(580px, 84vh, 840px);
+  height: clamp(580px, 84vh, 840px);
+  margin-left: calc(clamp(580px, 84vh, 840px) * -0.5);
   flex-shrink: 0;
   user-select: none;
   -webkit-user-select: none;
