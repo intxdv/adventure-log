@@ -30,6 +30,7 @@ import {
   useSidebar,
 } from '../components/ui/Sidebar';
 import { ResumeEditor } from '../components/admin/ResumeEditor';
+import { CuttingMatBackground } from '../components/admin/CuttingMatBackground';
 import './AdminLogbook.css';
 
 type FilterTab = 'pending' | 'approved' | 'all';
@@ -270,107 +271,105 @@ export const AdminLogbook: React.FC = () => {
 
   if (authChecking || !isAuthorized) {
     return (
-      <div className="admin-page">
-        <div className="admin-container">
-          <header className="admin-topbar font-mono">
-            <div className="admin-brand">
-              <span className="tag-badge">[ ADMIN // CURATOR CONSOLE ]</span>
-            </div>
-            <div className="admin-topbar-actions">
-              <a href="/" className="admin-back-link">
-                ← BACK TO LOG
-              </a>
-            </div>
-          </header>
+      <div className="admin-login-gate">
+        <CuttingMatBackground />
 
+        <div className="admin-login-center">
           {authChecking ? (
-            <div className="admin-empty font-mono">VERIFYING CURATOR SESSION...</div>
+            <section className="admin-login-card is-checking" aria-busy="true">
+              <p className="admin-login-status font-mono">VERIFYING CURATOR SESSION...</p>
+            </section>
           ) : (
             <section className="admin-login-card" aria-labelledby="admin-login-heading">
-              <span className="admin-eyebrow font-mono">
-                {isFirebaseConfigured ? '00 / GOOGLE AUTH GATE' : '00 / SANDBOX PIN GATE'}
-              </span>
-              <h1 id="admin-login-heading" className="admin-title font-display">
-                Postbox <em className="font-serif">Curation.</em>
-              </h1>
-              <p className="admin-subtitle font-body">
-                {isFirebaseConfigured
-                  ? 'Sign in with your authorized Google account to review dispatches and edit your resume.'
-                  : 'Enter your local curator PIN to access the admin console.'}
-              </p>
-
-              {isFirebaseConfigured ? (
-                <div className="admin-login-form">
-                  {authError && (
-                    <p className="admin-auth-error font-mono" role="alert">
-                      {authError}
-                    </p>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleGoogleSignIn}
-                    disabled={isSigningIn}
-                    className="admin-login-btn admin-google-btn font-mono"
-                  >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fill="#EA4335"
-                        d="M12 10.2v3.9h5.4c-.2 1.3-.9 2.4-2 3.1l3.2 2.5c1.9-1.7 3-4.3 3-7.3 0-.7-.1-1.4-.2-2.2H12z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 22c2.7 0 5-1 6.6-2.6l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.9-1.8-5.7-4.2l-3.3 2.5C4.7 19.6 8.1 22 12 22z"
-                      />
-                      <path
-                        fill="#4A90E2"
-                        d="M6.3 13.6c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9L3 7.3C2.4 8.6 2 10.1 2 11.7s.4 3.1 1 4.4l3.3-2.5z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M12 5.6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.5 14.7 1.5 12 1.5 8.1 1.5 4.7 3.9 3 7.3l3.3 2.5C7.1 7.4 9.4 5.6 12 5.6z"
-                      />
-                    </svg>
-                    <span>{isSigningIn ? 'SIGNING IN...' : 'SIGN IN WITH GOOGLE ↗'}</span>
-                  </button>
-                </div>
-              ) : ADMIN_PIN ? (
-                <form onSubmit={handlePinSubmit} className="admin-login-form">
-                  <div className="admin-field">
-                    <label htmlFor="admin-pin-input" className="admin-field-label font-mono">
-                      CURATOR PIN
-                    </label>
-                    <input
-                      id="admin-pin-input"
-                      type="password"
-                      value={pinInput}
-                      onChange={(e) => setPinInput(e.target.value)}
-                      placeholder="Enter curator PIN"
-                      className="admin-input font-mono"
-                      autoFocus
-                    />
-                  </div>
-
-                  {authError && (
-                    <p className="admin-auth-error font-mono" role="alert">
-                      {authError}
-                    </p>
-                  )}
-
-                  <button type="submit" className="admin-login-btn font-mono">
-                    UNLOCK CURATION ↗
-                  </button>
-                </form>
-              ) : (
-                <p className="admin-auth-error font-mono" role="alert">
-                  Authentication is not configured for this build. Configure Firebase Auth to unlock the console.
+              <div className="admin-login-head">
+                <h1 id="admin-login-heading" className="admin-login-title">
+                  Postbox
+                </h1>
+                <p className="admin-login-subtitle font-body">
+                  {isFirebaseConfigured
+                    ? 'Sign in with your authorized Google account to review dispatches and edit your resume.'
+                    : 'Enter your local curator PIN to access the admin console.'}
                 </p>
-              )}
+              </div>
+
+              <div className="admin-login-actions">
+                {isFirebaseConfigured ? (
+                  <div className="admin-login-form">
+                    {authError && (
+                      <p className="admin-auth-error font-mono" role="alert">
+                        {authError}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={isSigningIn}
+                      className="admin-login-btn admin-google-btn font-mono"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill="#EA4335"
+                          d="M12 10.2v3.9h5.4c-.2 1.3-.9 2.4-2 3.1l3.2 2.5c1.9-1.7 3-4.3 3-7.3 0-.7-.1-1.4-.2-2.2H12z"
+                        />
+                        <path
+                          fill="#34A853"
+                          d="M12 22c2.7 0 5-1 6.6-2.6l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.9-1.8-5.7-4.2l-3.3 2.5C4.7 19.6 8.1 22 12 22z"
+                        />
+                        <path
+                          fill="#4A90E2"
+                          d="M6.3 13.6c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9L3 7.3C2.4 8.6 2 10.1 2 11.7s.4 3.1 1 4.4l3.3-2.5z"
+                        />
+                        <path
+                          fill="#FBBC05"
+                          d="M12 5.6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.5 14.7 1.5 12 1.5 8.1 1.5 4.7 3.9 3 7.3l3.3 2.5C7.1 7.4 9.4 5.6 12 5.6z"
+                        />
+                      </svg>
+                      <span>{isSigningIn ? 'SIGNING IN...' : 'SIGN IN WITH GOOGLE ↗'}</span>
+                    </button>
+                  </div>
+                ) : ADMIN_PIN ? (
+                  <form onSubmit={handlePinSubmit} className="admin-login-form">
+                    <div className="admin-field">
+                      <label htmlFor="admin-pin-input" className="admin-field-label font-mono">
+                        CURATOR PIN
+                      </label>
+                      <input
+                        id="admin-pin-input"
+                        type="password"
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value)}
+                        placeholder="Enter curator PIN"
+                        className="admin-input font-mono"
+                        autoFocus
+                      />
+                    </div>
+
+                    {authError && (
+                      <p className="admin-auth-error font-mono" role="alert">
+                        {authError}
+                      </p>
+                    )}
+
+                    <button type="submit" className="admin-login-btn font-mono">
+                      UNLOCK CURATION ↗
+                    </button>
+                  </form>
+                ) : (
+                  <p className="admin-auth-error font-mono" role="alert">
+                    Authentication is not configured for this build. Configure Firebase Auth to unlock the console.
+                  </p>
+                )}
+
+                <a href="/" className="admin-login-back-link font-mono">
+                  ← BACK TO LOG
+                </a>
+              </div>
             </section>
           )}
         </div>
