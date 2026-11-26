@@ -72,21 +72,26 @@
 .works-entrance-wordmark {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   user-select: none;
+  overflow: hidden;
   opacity: 0;
 }
 
-.works-entrance-title {
-  font-size: clamp(3.6rem, 12vw, 10.5rem);
+.works-entrance-svg {
+  width: clamp(320px, 84vw, 1340px);
+  height: auto;
+  overflow: visible;
+}
+
+.works-wordmark-text {
+  font-size: 230px;
   font-weight: 800;
   letter-spacing: -0.04em;
-  line-height: 0.92;
-  color: var(--color-ink, #181A18);
 }
 
 /* Crosshair Registration Marks (+) */

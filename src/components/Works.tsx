@@ -291,9 +291,56 @@ export const Works: React.FC = () => {
       {/* 0. Expanding White/Neutral Canvas (Base for Section 3) */}
       <div id="expeditions-white-canvas" className="expeditions-white-canvas" aria-hidden="true" />
 
-      {/* 0b. Step 1 Entrance Wordmark Reveal */}
+      {/* 0b. Step 1 -> 3 Entrance Wordmark: Solid Fade-In -> Diagonal CAD Hatch Background */}
       <div id="works-entrance-wordmark" className="works-entrance-wordmark" aria-hidden="true">
-        <span className="works-entrance-title font-display">WORKS</span>
+        <svg
+          className="works-entrance-svg"
+          viewBox="0 0 1200 280"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <pattern
+              id="works-hatch-pattern"
+              width="12"
+              height="12"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(-45)"
+            >
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="12"
+                stroke="rgba(24, 26, 24, 0.22)"
+                strokeWidth="2.4"
+              />
+            </pattern>
+          </defs>
+          <text
+            id="works-wordmark-hatch"
+            className="works-wordmark-text font-display"
+            x="600"
+            y="148"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="url(#works-hatch-pattern)"
+            stroke="rgba(24, 26, 24, 0.16)"
+            strokeWidth="1.5"
+          >
+            WORKS
+          </text>
+          <text
+            id="works-wordmark-solid"
+            className="works-wordmark-text font-display"
+            x="600"
+            y="148"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#181A18"
+          >
+            WORKS
+          </text>
+        </svg>
       </div>
 
       {/* 1. Swiss Editorial Stage Container */}
