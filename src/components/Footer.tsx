@@ -26,11 +26,11 @@ export const Footer: React.FC = () => {
           return;
         }
         if (id === 'profile') {
-          window.scrollTo({ top: stageTop + maxScroll * 0.155, behavior: 'smooth' });
+          window.scrollTo({ top: stageTop + maxScroll * 0.15, behavior: 'smooth' });
           return;
         }
         if (id === 'works') {
-          window.scrollTo({ top: stageTop + maxScroll * 0.276, behavior: 'smooth' });
+          window.scrollTo({ top: stageTop + maxScroll * 0.348, behavior: 'smooth' });
           return;
         }
         if (id === 'skills') {
