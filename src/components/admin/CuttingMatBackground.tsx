@@ -10,7 +10,6 @@ interface ScoreCut {
   points: CutPoint[];
   isActive: boolean;
   finishedAt: number | null;
-  healProgress: number;
 }
 
 interface MicroShaving {
@@ -52,8 +51,10 @@ const PALETTE = {
 const MINOR_STEP = 10;
 const MAJOR_STEP = 50;
 const PX_PER_MM = 5;
-const HEAL_DELAY_MS = 3600;
-const HEAL_DURATION_MS = 4600;
+const HEAL_DELAY_MS = 2600;
+const HEAL_WAVE_SPREAD_MS = 3400;
+const HEAL_SEGMENT_DURATION_MS = 2800;
+const TOTAL_HEAL_MS = HEAL_DELAY_MS + HEAL_WAVE_SPREAD_MS + HEAL_SEGMENT_DURATION_MS;
 
 function drawCrosshair(
   ctx: CanvasRenderingContext2D,
@@ -174,16 +175,29 @@ function drawCornerCropMarks(
   ctx.restore();
 }
 
-function drawScoreLine(ctx: CanvasRenderingContext2D, cut: ScoreCut) {
+function drawScoreLine(ctx: CanvasRenderingContext2D, cut: ScoreCut, now: number) {
   const pts = cut.points;
   if (pts.length < 2) return;
 
-  const heal = cut.healProgress;
-  const alpha = 1 - heal;
-  if (alpha <= 0.01) return;
+  const total = pts.length;
+  const elapsedSinceFinish =
+    !cut.isActive && cut.finishedAt !== null ? Math.max(0, now - cut.finishedAt) : 0;
 
-  const widthScale = 1 - heal * 0.65;
-  const bevelAlpha = Math.max(0, 1 - heal * 1.45);
+  if (!cut.isActive && elapsedSinceFinish >= TOTAL_HEAL_MS) {
+    return;
+  }
+
+  // Precompute normalized start-to-end healing progress [0..1] for each segment
+  const segHeals = new Float32Array(total);
+  if (!cut.isActive && cut.finishedAt !== null && elapsedSinceFinish > HEAL_DELAY_MS) {
+    const denom = Math.max(1, total - 2);
+    for (let i = 1; i < total; i++) {
+      const u = (i - 1) / denom;
+      const segStart = HEAL_DELAY_MS + u * HEAL_WAVE_SPREAD_MS;
+      const rawT = Math.max(0, Math.min(1, (elapsedSinceFinish - segStart) / HEAL_SEGMENT_DURATION_MS));
+      segHeals[i] = rawT * rawT * (3 - 2 * rawT);
+    }
+  }
 
   ctx.save();
   ctx.lineCap = 'round';
@@ -194,15 +208,18 @@ function drawScoreLine(ctx: CanvasRenderingContext2D, cut: ScoreCut) {
     offsetY: number,
     color: string,
     widthMult: number,
-    passAlpha: number
+    baseAlpha: number,
+    fadeSpeed = 1
   ) => {
-    if (passAlpha <= 0.01) return;
+    if (baseAlpha <= 0.01) return;
     ctx.save();
-    ctx.globalAlpha = passAlpha;
     ctx.strokeStyle = color;
 
-    const total = pts.length;
     for (let i = 1; i < total; i++) {
+      const heal = segHeals[i];
+      const segAlpha = Math.max(0, 1 - heal * fadeSpeed) * baseAlpha;
+      if (segAlpha <= 0.01) continue;
+
       const p0 = pts[i - 1];
       const p1 = pts[i];
 
@@ -215,7 +232,9 @@ function drawScoreLine(ctx: CanvasRenderingContext2D, cut: ScoreCut) {
       if (i < 4) taper *= 0.45 + (i / 4) * 0.55;
       if (!cut.isActive && i > total - 4) taper *= 0.45 + ((total - i) / 4) * 0.55;
 
-      ctx.lineWidth = Math.max(0.35, p1.width * widthScale * widthMult * taper);
+      const widthScale = 1 - heal * 0.72;
+      ctx.globalAlpha = segAlpha;
+      ctx.lineWidth = Math.max(0.3, p1.width * widthScale * widthMult * taper);
       ctx.beginPath();
       ctx.moveTo(prevMidX + offsetX, prevMidY + offsetY);
       ctx.quadraticCurveTo(p0.x + offsetX, p0.y + offsetY, midX + offsetX, midY + offsetY);
@@ -228,9 +247,9 @@ function drawScoreLine(ctx: CanvasRenderingContext2D, cut: ScoreCut) {
     ctx.restore();
   };
 
-  strokeSmoothPass(-0.6, -0.6, PALETTE.cutShadow, 1.85, alpha * 0.55);
-  strokeSmoothPass(1.15, 1.15, PALETTE.cutBevel, 0.95, bevelAlpha);
-  strokeSmoothPass(0, 0, PALETTE.cutCore, 0.85, alpha);
+  strokeSmoothPass(-0.6, -0.6, PALETTE.cutShadow, 1.85, 0.55, 1);
+  strokeSmoothPass(1.15, 1.15, PALETTE.cutBevel, 0.95, 1, 1.45);
+  strokeSmoothPass(0, 0, PALETTE.cutCore, 0.85, 1, 1);
 
   ctx.restore();
 }
@@ -626,7 +645,6 @@ export const CuttingMatBackground: React.FC = () => {
         points: [{ x, y, width: 0.75 }],
         isActive: true,
         finishedAt: null,
-        healProgress: 0,
       };
       cuts.push(activeCut);
     };
@@ -654,7 +672,16 @@ export const CuttingMatBackground: React.FC = () => {
       const prevWidth = activeCut.points[activeCut.points.length - 1].width;
       const smoothedWidth = prevWidth * 0.65 + targetWidth * 0.35;
 
-      activeCut.points.push({ x, y, width: smoothedWidth });
+      // Subdivide long segments so the start-to-end self-healing wave glides smoothly
+      const steps = Math.max(1, Math.ceil(dist / 8));
+      for (let s = 1; s <= steps; s++) {
+        const frac = s / steps;
+        activeCut.points.push({
+          x: pointer.lastX + dx * frac,
+          y: pointer.lastY + dy * frac,
+          width: prevWidth + (smoothedWidth - prevWidth) * frac,
+        });
+      }
 
       pointer.lengthPx += dist;
       const totalDx = x - pointer.startX;
@@ -692,17 +719,12 @@ export const CuttingMatBackground: React.FC = () => {
     };
 
     const renderFX = (now: number) => {
-      // Auto-heal completed score lines
+      // Remove cuts only after the tip has completely finished healing
       for (let i = cuts.length - 1; i >= 0; i--) {
         const cut = cuts[i];
         if (cut.isActive || cut.finishedAt === null) continue;
-        const elapsed = now - cut.finishedAt;
-        if (elapsed > HEAL_DELAY_MS) {
-          const t = Math.min(1, (elapsed - HEAL_DELAY_MS) / HEAL_DURATION_MS);
-          cut.healProgress = t * t * (3 - 2 * t);
-          if (t >= 1) {
-            cuts.splice(i, 1);
-          }
+        if (now - cut.finishedAt >= TOTAL_HEAL_MS) {
+          cuts.splice(i, 1);
         }
       }
 
@@ -723,7 +745,7 @@ export const CuttingMatBackground: React.FC = () => {
       fxCtx.clearRect(0, 0, width, height);
 
       for (const cut of cuts) {
-        drawScoreLine(fxCtx, cut);
+        drawScoreLine(fxCtx, cut, now);
       }
 
       if (particles.length > 0) {
