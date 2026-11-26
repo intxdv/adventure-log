@@ -71,7 +71,9 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         const dispatchCompassWarp = (progress: number, immediate = false) => {
           const compassWarp = Math.min(1.0, Math.max(0.0, progress / 0.11));
           window.dispatchEvent(
-            new CustomEvent('adventure:compass-warp', { detail: { progress: compassWarp, immediate } })
+            new CustomEvent('adventure:compass-warp', {
+              detail: { progress: compassWarp, immediate: immediate || progress >= 0.22 },
+            })
           );
         };
 
@@ -302,8 +304,9 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           2.30
         );
 
-        // Sembunyikan Section 01 (#profile) sepenuhnya setelah tirai Section 02 menutup sempurna (t = 3.00)
+        // Sembunyikan Section 01 (#profile) & 3D Hero Compass setelah tirai Section 02 menutup sempurna (t = 3.00)
         portalTimeline.set('#profile', { opacity: 0, visibility: 'hidden', display: 'none' }, 3.00);
+        portalTimeline.set('.hero-compass-3d-wrapper', { visibility: 'hidden', pointerEvents: 'none' }, 2.20);
 
         // Munculkan konten showcase proyek Section 02 secara tenang dan proporsional
         portalTimeline.fromTo(
