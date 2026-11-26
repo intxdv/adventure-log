@@ -1413,12 +1413,382 @@
   .archive-row-card,
   .archive-row-idx,
   .archive-row-title,
-  .archive-row-btn {
+  .archive-row-btn,
+  .dial-vault-row,
+  .dial-vault-row-arrow,
+  .dial-vault-filter-btn,
+  .dial-vault-cta-primary,
+  .dial-vault-cta-secondary {
     transition: none;
   }
 
   .dossier-modal-backdrop,
   .dossier-modal-container {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   Dial Spin-Warp Darkroom Void & Complete Index Vault (Opsi 1)
+   ========================================================================== */
+
+.works-dial-vault-void {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  background-color: #0e100e;
+  background-image:
+    linear-gradient(to right, rgba(236, 235, 232, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 235, 232, 0.032) 1px, transparent 1px);
+  background-size: 60px 60px;
+  background-position: center center;
+}
+
+.works-dial-vault {
+  position: absolute;
+  inset: 0;
+  z-index: 32;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 4.5vh, 3.5rem) clamp(4.8rem, 6.5vw, 6.2rem) clamp(1.5rem, 3.5vh, 2.8rem) clamp(24px, 4.5vw, 72px);
+  box-sizing: border-box;
+  color: #f3f2ed;
+}
+
+.dial-vault-inner {
+  width: 100%;
+  max-width: 1360px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 2.4vh, 26px);
+}
+
+.dial-vault-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(236, 235, 232, 0.14);
+}
+
+.dial-vault-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dial-vault-kicker {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: #9ab08f;
+  font-weight: 700;
+}
+
+.dial-vault-headline {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.1vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: #f3f2ed;
+}
+
+.dial-vault-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dial-vault-filter-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(236, 235, 232, 0.22);
+  border-radius: 2px;
+  background: transparent;
+  color: rgba(236, 235, 232, 0.78);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.dial-vault-filter-btn:hover {
+  border-color: rgba(236, 235, 232, 0.6);
+  color: #f3f2ed;
+}
+
+.dial-vault-filter-btn.is-active {
+  background-color: #f3f2ed;
+  color: #0e100e;
+  border-color: #f3f2ed;
+  font-weight: 700;
+}
+
+.dial-vault-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(300px, 0.96fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  min-height: 0;
+}
+
+.dial-vault-ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(236, 235, 232, 0.14);
+}
+
+.dial-vault-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1.15fr) minmax(0, 1fr) 44px 20px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: clamp(7px, 1.1vh, 12px) 10px;
+  border: none;
+  border-bottom: 1px solid rgba(236, 235, 232, 0.12);
+  background: transparent;
+  color: #f3f2ed;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.dial-vault-row:hover,
+.dial-vault-row:focus-visible,
+.dial-vault-row.is-selected {
+  background: rgba(236, 235, 232, 0.055);
+  border-bottom-color: rgba(154, 176, 143, 0.6);
+  outline: none;
+}
+
+.dial-vault-row-num {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(236, 235, 232, 0.56);
+}
+
+.dial-vault-row.is-selected .dial-vault-row-num,
+.dial-vault-row:hover .dial-vault-row-num {
+  color: #9ab08f;
+  font-weight: 700;
+}
+
+.dial-vault-row-title {
+  font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f3f2ed;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dial-vault-row-cat {
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: rgba(236, 235, 232, 0.64);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dial-vault-row-year {
+  font-size: 0.66rem;
+  color: rgba(236, 235, 232, 0.56);
+  text-align: right;
+}
+
+.dial-vault-row-arrow {
+  font-size: 0.8rem;
+  color: rgba(236, 235, 232, 0.45);
+  text-align: right;
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.dial-vault-row.is-selected .dial-vault-row-arrow,
+.dial-vault-row:hover .dial-vault-row-arrow {
+  color: #9ab08f;
+  transform: translate(2px, -2px);
+}
+
+.dial-vault-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dial-vault-preview-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(236, 235, 232, 0.65);
+}
+
+.dial-vault-preview-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #141714;
+  border: 1px solid rgba(236, 235, 232, 0.22);
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.dial-vault-preview-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.dial-vault-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dial-vault-preview-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dial-vault-preview-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #f3f2ed;
+}
+
+.dial-vault-preview-role {
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: #9ab08f;
+}
+
+.dial-vault-preview-summary {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(236, 235, 232, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dial-vault-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.dial-vault-cta-primary,
+.dial-vault-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 2px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.dial-vault-cta-primary {
+  background-color: #f3f2ed;
+  color: #0e100e;
+  border: 1px solid #f3f2ed;
+  font-weight: 700;
+}
+
+.dial-vault-cta-primary:hover {
+  background-color: #9ab08f;
+  border-color: #9ab08f;
+}
+
+.dial-vault-cta-secondary {
+  background: transparent;
+  color: #f3f2ed;
+  border: 1px solid rgba(236, 235, 232, 0.28);
+}
+
+.dial-vault-cta-secondary:hover {
+  border-color: #f3f2ed;
+}
+
+@media (max-width: 1080px) {
+  .dial-vault-row {
+    grid-template-columns: 30px minmax(0, 1fr) 44px 18px;
+  }
+
+  .dial-vault-row-cat {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .works-dial-vault {
+    padding: clamp(3.6rem, 7vh, 4.4rem) 16px 4.5rem;
+    align-items: flex-start;
+  }
+
+  .dial-vault-inner {
+    height: 100%;
+    justify-content: flex-start;
+  }
+
+  .dial-vault-filters {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .dial-vault-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dial-vault-filter-btn {
+    min-height: 44px;
+    padding: 0 11px;
+    flex-shrink: 0;
+  }
+
+  .dial-vault-grid {
+    grid-template-columns: 1fr;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .dial-vault-ledger {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dial-vault-preview {
+    display: none;
   }
 }

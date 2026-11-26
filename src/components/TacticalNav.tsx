@@ -28,6 +28,7 @@ const MOBILE_LABELS: Record<string, string> = {
 
 export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = DEFAULT_SECTIONS }) => {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id || 'hero');
+  const [isDarkTheme, setIsDarkTheme] = useState<boolean>(false);
   const [scrollPct, setScrollPct] = useState<number>(0);
   const [altimeter, setAltimeter] = useState<number>(280);
   const [navFloatIdx, setNavFloatIdx] = useState<number>(0);
@@ -78,20 +79,26 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
           if (scrollY < stageTop + maxScroll) {
             const stageProgress = maxScroll > 0 ? Math.max(0, scrollY - stageTop) / maxScroll : 0;
 
-            if (stageProgress <= 0.19) {
+            if (stageProgress <= 0.155) {
               // 0 (Hero) -> 1 (About)
-              floatProgress = Math.min(1.0, stageProgress / 0.19);
-            } else if (stageProgress <= 0.50) {
+              floatProgress = Math.min(1.0, stageProgress / 0.155);
+            } else if (stageProgress <= 0.382) {
               // 1 (About) -> 2 (Expeditions)
-              floatProgress = 1.0 + Math.min(1.0, (stageProgress - 0.19) / 0.31);
-            } else if (stageProgress <= 0.84) {
-              // Resting in Expeditions 4 mockups
+              floatProgress = 1.0 + Math.min(1.0, (stageProgress - 0.155) / 0.227);
+            } else if (stageProgress <= 0.884) {
+              // Resting in Expeditions 4 mockups + Dial Vault
               floatProgress = 2.0;
             } else {
-              // 2 (Expeditions) -> 3 (Arsenal)
-              floatProgress = 2.0 + Math.min(1.0, (stageProgress - 0.84) / 0.16);
+              // 2 (Dial Vault) -> 3 (Arsenal)
+              floatProgress = 2.0 + Math.min(1.0, (stageProgress - 0.884) / 0.116);
             }
+
+            setIsDarkTheme(
+              (stageProgress >= 0.06 && stageProgress < 0.21) ||
+                (stageProgress >= 0.69 && stageProgress < 0.90)
+            );
           } else {
+            setIsDarkTheme(false);
             // Past stageWrapper: 3 (Skills) -> 4 (Logbook) -> 5 (Footer)
             const logbookElem = document.getElementById('logbook');
             const footerElem = document.getElementById('footer');
@@ -160,13 +167,13 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         return;
       }
       if (id === 'profile') {
-        // Scroll to Profile resting/reading zone (progress 0.19)
-        window.scrollTo({ top: stageTop + maxScroll * 0.19, behavior: 'smooth' });
+        // Scroll to Profile resting/reading zone (progress 0.155)
+        window.scrollTo({ top: stageTop + maxScroll * 0.155, behavior: 'smooth' });
         return;
       }
       if (id === 'works') {
-        // Scroll to Works stage (progress 0.50 - Mock 0 settled)
-        window.scrollTo({ top: stageTop + maxScroll * 0.50, behavior: 'smooth' });
+        // Scroll to Works stage (progress 0.382 - Mock 0 settled)
+        window.scrollTo({ top: stageTop + maxScroll * 0.382, behavior: 'smooth' });
         return;
       }
       if (id === 'skills') {
@@ -205,7 +212,7 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   return (
     <>
       {/* Desktop Vertical Rail */}
-      <nav className={`tactical-nav-rail ${activeId === 'profile' ? 'theme-dark' : ''}`} aria-label="Expedition Sections">
+      <nav className={`tactical-nav-rail ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`} aria-label="Expedition Sections">
         {/* Reading Progress Telemetry Header */}
         <div className="tactical-nav-altimeter">
           <span className="alt-label">PROGRESS</span>

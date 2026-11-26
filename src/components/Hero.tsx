@@ -219,7 +219,7 @@ export const Hero: React.FC<HeroProps> = ({ isAppLoaded = true }) => {
     if (stageWrapper) {
       const stageTop = stageWrapper.offsetTop;
       const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-      const targetScroll = stageTop + maxScroll * 0.24;
+      const targetScroll = stageTop + maxScroll * 0.155;
 
       gsap.to(window, {
         duration: 1.2,

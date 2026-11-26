@@ -102,7 +102,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
                 }
               }
               // Coordinate About section pointer-events interactivity (aktif saat bio tampil)
-              if (self.progress >= 0.08 && self.progress < 0.28) {
+              if (self.progress >= 0.06 && self.progress < 0.22) {
                 aboutSection.classList.add('is-active');
               } else {
                 aboutSection.classList.remove('is-active');
@@ -110,17 +110,17 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
 
               // Coordinate Expeditions stage visibility & interactivity (aktif saat Section 02 meluncur naik menutup Section 01)
               if (expeditionsSection) {
-                if (self.progress >= 0.25) {
+                if (self.progress >= 0.20 && self.progress < 0.995) {
                   expeditionsSection.classList.add('is-active');
                 } else {
                   expeditionsSection.classList.remove('is-active');
                 }
               }
 
-              if (self.progress >= 0.485 && !worksLeaderSynced) {
+              if (self.progress >= 0.36 && self.progress < 0.62 && !worksLeaderSynced) {
                 worksLeaderSynced = true;
                 window.dispatchEvent(new CustomEvent('adventure:works-leader-sync'));
-              } else if (self.progress < 0.46) {
+              } else if (self.progress < 0.34 || self.progress >= 0.62) {
                 worksLeaderSynced = false;
               }
             },
@@ -149,6 +149,8 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('.swiss-stage-top-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : -28 }, 0);
         portalTimeline.set('.swiss-stage-bottom-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 30 }, 0);
         portalTimeline.set('.works-poster-stack-shell', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 88, scale: prefersReducedMotion ? 1 : 0.94 }, 0);
+        portalTimeline.set('#works-dial-vault-void', { clipPath: 'circle(0vmax at 50% 50%)', autoAlpha: 0 }, 0);
+        portalTimeline.set('#works-dial-vault', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, pointerEvents: 'none' }, 0);
 
         // Konten kiri Hero (judul & bio) meredup lembut di awal scroll
         portalTimeline.fromTo(
@@ -432,20 +434,107 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         );
 
         // ----------------------------------------------------------------------
-        // 1e. Swiss Editorial Showcase: Timeline pacing (t = 3.20 -> 8.30)
-        // Project indexing is synchronized continuously via onUpdate (reverse-scrub safe)
+        // 1e. Dial Spin-Warp Portal -> Darkroom All-Projects Vault (t = 7.15 -> 11.40)
         // ----------------------------------------------------------------------
 
-        // Project 04 stays settled and calm on screen (section 3 tetap di situ)
-        // Stationary resting room as Section 4 pulls over it
+        // Right editorial stage & crosshairs exit softly once Project 04 has settled (t = 7.15 -> 7.45)
         portalTimeline.to(
-          '#expeditions-swiss-container',
+          '.swiss-stage-top-meta, .works-poster-stack-shell, .swiss-stage-bottom-meta, .cad-leader-overlay, .swiss-crosshair',
+          {
+            autoAlpha: 0,
+            duration: 0.30,
+            ease: 'power2.inOut',
+          },
+          7.15
+        );
+
+        // Dial glides to horizontal center of viewport and zooms slightly toward viewer
+        portalTimeline.to(
+          '.swiss-col-dial',
+          {
+            x: () => (window.innerWidth <= 900 || prefersReducedMotion ? 0 : window.innerWidth * 0.5),
+            scale: prefersReducedMotion ? 1 : 1.08,
+            duration: 0.52,
+            ease: 'power2.inOut',
+          },
+          7.16
+        );
+
+        // Accelerating Dial Spin-Warp (t = 7.18 -> 8.18): 96deg -> 1176deg (3 full accelerating turns + tick flurry)
+        const dialWarpProxy = { progress: 0 };
+        portalTimeline.to(
+          dialWarpProxy,
+          {
+            progress: 1,
+            duration: 1.00,
+            ease: 'power2.in',
+            onUpdate: () => {
+              window.dispatchEvent(
+                new CustomEvent('adventure:works-dial-warp', { detail: { progress: dialWarpProxy.progress } })
+              );
+            },
+          },
+          7.18
+        );
+
+        // Center black dot aperture blooms outward to engulf the viewport into #0E100E (t = 7.34 -> 8.18)
+        portalTimeline.set('#works-dial-vault-void', { autoAlpha: 1 }, 7.32);
+        portalTimeline.fromTo(
+          '#works-dial-vault-void',
+          { clipPath: 'circle(4px at 50% 50%)' },
+          {
+            clipPath: 'circle(125vmax at 50% 50%)',
+            duration: 0.84,
+            ease: 'power2.in',
+          },
+          7.34
+        );
+
+        // Dissolve centered dial behind the expanding void
+        portalTimeline.to(
+          '.swiss-col-dial',
+          {
+            autoAlpha: 0,
+            duration: 0.32,
+            ease: 'power2.in',
+          },
+          7.86
+        );
+
+        // Enable Vault interactivity & reveal Swiss Ledger Index + Live Preview inside the darkroom (t = 8.24 -> 8.64)
+        portalTimeline.set('#works-dial-vault', { pointerEvents: 'auto' }, 8.22);
+        portalTimeline.to(
+          '#works-dial-vault',
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.40,
+            ease: 'power2.out',
+          },
+          8.24
+        );
+        portalTimeline.fromTo(
+          '.dial-vault-row',
+          { autoAlpha: 0, y: prefersReducedMotion ? 0 : 12 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            stagger: 0.025,
+            duration: 0.24,
+            ease: 'power2.out',
+          },
+          8.32
+        );
+
+        // Calm browsing room inside Dial Vault before Section 4 (#skills) slides up at 0.884 (t = 10.07 -> 11.40)
+        portalTimeline.to(
+          '#works-dial-vault',
           {
             y: 0,
             duration: 0.50,
             ease: 'none',
           },
-          8.20
+          10.90
         );
       }
 

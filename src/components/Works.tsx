@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { initialWorks } from '../data/works';
@@ -11,6 +11,14 @@ import './Works.css';
 const FEATURED_EXPEDITIONS = initialWorks.filter((exp) => exp.featured).slice(0, 4);
 const TOTAL_WORKS_COUNT = String(initialWorks.length).padStart(2, '0');
 
+const VAULT_FILTERS: Array<{ id: 'all' | Expedition['category']; label: string }> = [
+  { id: 'all', label: `ALL [${TOTAL_WORKS_COUNT}]` },
+  { id: 'mobile', label: 'MOBILE' },
+  { id: 'systems', label: 'SYSTEMS' },
+  { id: 'ai-tools', label: 'AI' },
+  { id: 'editorial', label: 'EDITORIAL' },
+];
+
 const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
   id: exp.id,
   index: `0${idx + 1}`,
@@ -22,6 +30,20 @@ export const Works: React.FC = () => {
   const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
   const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
   const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
+  const [vaultFilter, setVaultFilter] = useState<'all' | Expedition['category']>('all');
+  const [previewVaultId, setPreviewVaultId] = useState<string>(
+    initialWorks[4]?.id ?? initialWorks[0]?.id ?? ''
+  );
+
+  const filteredVaultWorks = useMemo(
+    () => (vaultFilter === 'all' ? initialWorks : initialWorks.filter((w) => w.category === vaultFilter)),
+    [vaultFilter]
+  );
+
+  const activeVaultPreview = useMemo(
+    () => filteredVaultWorks.find((w) => w.id === previewVaultId) ?? filteredVaultWorks[0] ?? initialWorks[0],
+    [filteredVaultWorks, previewVaultId]
+  );
 
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const footerMetaRef = useRef<HTMLDivElement | null>(null);
@@ -40,8 +62,8 @@ export const Works: React.FC = () => {
     const stageWrapper = document.getElementById('hero-stage-wrapper');
     if (stageWrapper) {
       const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-      const progressMap = [0.50, 0.593, 0.687, 0.78];
-      const targetRatio = progressMap[newIndex] ?? (0.50 + newIndex * 0.093);
+      const progressMap = [0.382, 0.453, 0.524, 0.595];
+      const targetRatio = progressMap[newIndex] ?? (0.382 + newIndex * 0.071);
       const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
       window.scrollTo({ top: targetScroll, behavior: 'smooth' });
     }
@@ -467,6 +489,128 @@ export const Works: React.FC = () => {
                 </button>
               </div>
             </footer>
+          </div>
+        </div>
+      </div>
+
+      {/* Dial Spin-Warp Expanding Center Void & Darkroom All-Projects Vault */}
+      <div id="works-dial-vault-void" className="works-dial-vault-void" aria-hidden="true" />
+
+      <div id="works-dial-vault" className="works-dial-vault">
+        <div className="dial-vault-inner">
+          <header className="dial-vault-header">
+            <div className="dial-vault-title-group">
+              <span className="dial-vault-kicker font-mono">[ 02.5 // VAULT · ALL {TOTAL_WORKS_COUNT} WORKS ]</span>
+              <h2 className="dial-vault-headline font-display">Complete Expedition Index.</h2>
+            </div>
+
+            <div className="dial-vault-filters font-mono" role="group" aria-label="Filter expedition archive">
+              {VAULT_FILTERS.map((filter) => {
+                const isSelected = vaultFilter === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    className={`dial-vault-filter-btn ${isSelected ? 'is-active' : ''}`}
+                    onClick={() => setVaultFilter(filter.id)}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+          </header>
+
+          <div className="dial-vault-grid">
+            {/* Left: Swiss Ledger Index Table */}
+            <div className="dial-vault-ledger font-mono" role="list" aria-label="Complete project index">
+              {filteredVaultWorks.map((exp) => {
+                const isSelected = activeVaultPreview?.id === exp.id;
+                const rowNum = exp.indexNumber.replace('EXP. ', '').split('/')[0]?.trim() || '01';
+                return (
+                  <button
+                    key={exp.id}
+                    type="button"
+                    role="listitem"
+                    className={`dial-vault-row ${isSelected ? 'is-selected' : ''}`}
+                    onMouseEnter={() => setPreviewVaultId(exp.id)}
+                    onFocus={() => setPreviewVaultId(exp.id)}
+                    onClick={() => {
+                      setOpenedFromArchive(false);
+                      setActiveDossier(exp);
+                    }}
+                  >
+                    <span className="dial-vault-row-num">{rowNum}</span>
+                    <span className="dial-vault-row-title font-display">{exp.title}</span>
+                    <span className="dial-vault-row-cat">{exp.categoryLabel}</span>
+                    <span className="dial-vault-row-year">{exp.year}</span>
+                    <span className="dial-vault-row-arrow" aria-hidden="true">↗</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Live Poster Preview */}
+            {activeVaultPreview && (
+              <aside className="dial-vault-preview" aria-label="Selected project live preview">
+                <div className="dial-vault-preview-chrome font-mono">
+                  <span>{activeVaultPreview.indexNumber}</span>
+                  <span>{activeVaultPreview.status.toUpperCase()} · {activeVaultPreview.period || activeVaultPreview.year}</span>
+                </div>
+
+                <div
+                  className="dial-vault-preview-media"
+                  onClick={() => {
+                    setOpenedFromArchive(false);
+                    setActiveDossier(activeVaultPreview);
+                  }}
+                >
+                  <img
+                    src={activeVaultPreview.image}
+                    alt={`${activeVaultPreview.title} preview poster`}
+                    width={1440}
+                    height={810}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+
+                <div className="dial-vault-preview-meta">
+                  <div className="dial-vault-preview-heading">
+                    <h3 className="dial-vault-preview-title font-display">{activeVaultPreview.title}</h3>
+                    <span className="dial-vault-preview-role font-mono">{activeVaultPreview.role}</span>
+                  </div>
+
+                  <p className="dial-vault-preview-summary font-mono">
+                    {activeVaultPreview.dossier?.englishSummary || activeVaultPreview.summary}
+                  </p>
+
+                  <div className="dial-vault-preview-actions font-mono">
+                    <button
+                      type="button"
+                      className="dial-vault-cta-primary"
+                      onClick={() => {
+                        setOpenedFromArchive(false);
+                        setActiveDossier(activeVaultPreview);
+                      }}
+                    >
+                      <span>OPEN DOSSIER</span>
+                      <span aria-hidden="true">↗</span>
+                    </button>
+                    {activeVaultPreview.repoUrl && (
+                      <a
+                        href={activeVaultPreview.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="dial-vault-cta-secondary"
+                      >
+                        <span>SOURCE ↗</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </aside>
+            )}
           </div>
         </div>
       </div>
