@@ -546,7 +546,21 @@ export const ResumeEditor: React.FC = () => {
           </p>
         </div>
 
-        <div className="re-toolbar-group font-mono">
+        <div className="re-header-tools font-mono">
+          <button
+            type="button"
+            className="re-btn re-btn-outline re-mobile-preview-btn"
+            onClick={() => setIsPreviewOpen(true)}
+          >
+            PREVIEW MODAL
+          </button>
+          <button
+            type="button"
+            className="re-btn re-btn-outline re-mobile-preview-btn"
+            onClick={() => setIsPdfPreviewOpen(true)}
+          >
+            PREVIEW PDF
+          </button>
           <button
             type="button"
             className="re-btn re-btn-ghost"
@@ -590,24 +604,27 @@ export const ResumeEditor: React.FC = () => {
         <div className="admin-empty font-mono">LOADING RESUME DOSSIER...</div>
       ) : (
         <>
-          {/* Mobile Dot Progress Bar */}
+          {/* Mobile Floating Telemetry Navigation Pill (Matches Main Page TacticalNav) */}
           <nav className="re-mobile-dot-nav font-mono" aria-label="Resume sections">
-            <span className="re-mobile-dot-label">
-              [{activeMeta.index}] {activeMeta.label}
-            </span>
-            <div className="re-mobile-dots">
-              {SECTION_META.map((sec) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => scrollToSection(sec.id)}
-                  className={`re-mobile-dot-btn ${activeSection === sec.id ? 'active' : ''}`}
-                  aria-label={`Jump to ${sec.label}`}
-                  aria-current={activeSection === sec.id ? 'true' : undefined}
-                >
-                  {sec.index}
-                </button>
-              ))}
+            <div className="re-mobile-pill">
+              <div className="re-mobile-telemetry">
+                <span className="re-mobile-pct">[{activeMeta.index}/06]</span>
+                <span className="re-mobile-sec-name">{activeMeta.label}</span>
+              </div>
+              <div className="re-mobile-dots">
+                {SECTION_META.map((sec) => (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => scrollToSection(sec.id)}
+                    className={`re-mobile-dot-btn ${activeSection === sec.id ? 'active' : ''}`}
+                    aria-label={`Jump to ${sec.label}`}
+                    aria-current={activeSection === sec.id ? 'true' : undefined}
+                  >
+                    <span className="re-mobile-dot-circle">{sec.index}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </nav>
 
@@ -1020,9 +1037,9 @@ export const ResumeEditor: React.FC = () => {
             </section>
           </div>
 
-          {/* Bottom Sticky Save & Publish Bar */}
+          {/* Save & Publish Footer Bar */}
           <div className="re-bottom-save-bar font-mono">
-            <div className="re-toolbar-group">
+            <div className="re-save-secondary">
               {confirmReset ? (
                 <div className="re-confirm-group">
                   <button
@@ -1051,20 +1068,9 @@ export const ResumeEditor: React.FC = () => {
                   RESET
                 </button>
               )}
-              <button
-                type="button"
-                className="re-btn re-btn-outline re-mobile-preview-btn"
-                onClick={() => setIsPreviewOpen(true)}
-              >
-                PREVIEW MODAL
-              </button>
-              <button
-                type="button"
-                className="re-btn re-btn-outline re-mobile-preview-btn"
-                onClick={() => setIsPdfPreviewOpen(true)}
-              >
-                PREVIEW PDF
-              </button>
+            </div>
+
+            <div className="re-save-primary-pair">
               <button
                 type="button"
                 className="re-btn re-btn-outline"

@@ -118,9 +118,8 @@
   justify-content: space-between;
   height: 60px;
   padding: 0 clamp(16px, 3vw, 32px);
-  background-color: rgba(247, 246, 242, 0.94);
+  background-color: rgba(247, 246, 242, 0.98);
   border-bottom: 1px solid var(--hairline-base);
-  backdrop-filter: blur(8px);
 }
 
 @media (max-width: 960px) {
@@ -790,7 +789,7 @@
 
 @media (max-width: 960px) {
   .admin-main {
-    padding: 20px 16px 80px;
+    padding: 20px 16px calc(116px + env(safe-area-inset-bottom, 0px));
   }
 }
 
