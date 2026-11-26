@@ -62,10 +62,12 @@ function serializeComparable(data: ResumeData): string {
 interface AutoGrowTextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   value: string;
+  maxHeight?: number;
 }
 
 const AutoGrowTextarea: React.FC<AutoGrowTextareaProps> = ({
   value,
+  maxHeight = 180,
   className = '',
   onChange,
   ...props
@@ -76,8 +78,10 @@ const AutoGrowTextarea: React.FC<AutoGrowTextareaProps> = ({
     const el = ref.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-  }, []);
+    const nextHeight = Math.min(el.scrollHeight, maxHeight);
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden';
+  }, [maxHeight]);
 
   useEffect(() => {
     syncHeight();
@@ -821,6 +825,7 @@ export const ResumeEditor: React.FC = () => {
                 <AutoGrowTextarea
                   id="re-summary-input"
                   rows={4}
+                  maxHeight={260}
                   className="re-textarea"
                   value={draft.summary}
                   onChange={(e) => setDraft((prev) => ({ ...prev, summary: e.target.value }))}

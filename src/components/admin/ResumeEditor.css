@@ -664,7 +664,6 @@
 
 .re-textarea {
   resize: vertical;
-  overflow: hidden;
   line-height: 1.55;
 }
 
