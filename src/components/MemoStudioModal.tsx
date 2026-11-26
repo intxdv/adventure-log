@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { submitMemo } from '../lib/firebase';
@@ -42,13 +42,25 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
     return () => clearTimeout(focusTimer);
   }, [isOpen]);
 
+  const handleResetAndClose = useCallback(() => {
+    setName('');
+    setHandle('');
+    setMessage('');
+    setErrorMsg(null);
+    onClose();
+  }, [onClose]);
+
   // Escape key & background scroll lock
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && stage !== 'sending') {
-        onClose();
+        if (stage === 'done') {
+          handleResetAndClose();
+        } else {
+          onClose();
+        }
       }
     };
 
@@ -69,7 +81,7 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
       window.removeEventListener('wheel', preventBgScroll);
       window.removeEventListener('touchmove', preventBgScroll);
     };
-  }, [isOpen, stage, onClose]);
+  }, [isOpen, stage, onClose, handleResetAndClose]);
 
   useEffect(() => {
     if (stage === 'writing') {
@@ -178,14 +190,6 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
     }
   };
 
-  const handleResetAndClose = () => {
-    setName('');
-    setHandle('');
-    setMessage('');
-    setErrorMsg(null);
-    onClose();
-  };
-
   return createPortal(
     <div
       className="memo-studio-backdrop"
@@ -194,36 +198,38 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
       aria-label="Visitor Memo Studio"
     >
       <div className="memo-studio-shell memo-studio-scroll-area">
-        {/* Top Bar */}
-        <div className="memo-studio-topbar font-mono">
-          <div className="memo-studio-topbar-left">
-            <span className="memo-studio-kicker">[ VISITOR POSTBOX // MEMO STUDIO ]</span>
-            {stage !== 'identity' && (
+        {/* Top Bar (hidden on final done/error result card to avoid redundant close action) */}
+        {stage !== 'done' && stage !== 'error' && (
+          <div className="memo-studio-topbar font-mono">
+            <div className="memo-studio-topbar-left">
+              <span className="memo-studio-kicker">[ VISITOR POSTBOX // MEMO STUDIO ]</span>
+              {stage !== 'identity' && (
+                <button
+                  type="button"
+                  className="memo-studio-from-chip"
+                  onClick={() => stage === 'writing' && setStage('identity')}
+                  disabled={stage !== 'writing'}
+                  title={stage === 'writing' ? 'Edit sender identity' : undefined}
+                >
+                  FROM: <strong>{name}</strong>
+                  {handle ? ` (${handle})` : ''}
+                  {stage === 'writing' && <span className="chip-edit-hint"> · EDIT</span>}
+                </button>
+              )}
+            </div>
+
+            {stage !== 'sending' && (
               <button
                 type="button"
-                className="memo-studio-from-chip"
-                onClick={() => stage === 'writing' && setStage('identity')}
-                disabled={stage !== 'writing'}
-                title={stage === 'writing' ? 'Edit sender identity' : undefined}
+                className="memo-studio-close-btn font-mono"
+                onClick={onClose}
+                aria-label="Close memo studio"
               >
-                FROM: <strong>{name}</strong>
-                {handle ? ` (${handle})` : ''}
-                {stage === 'writing' && <span className="chip-edit-hint"> · EDIT</span>}
+                <span>CLOSE [ESC]</span>
               </button>
             )}
           </div>
-
-          {stage !== 'sending' && (
-            <button
-              type="button"
-              className="memo-studio-close-btn font-mono"
-              onClick={stage === 'done' ? handleResetAndClose : onClose}
-              aria-label="Close memo studio"
-            >
-              <span>CLOSE [ESC]</span>
-            </button>
-          )}
-        </div>
+        )}
 
         {/* STAGE 1: IDENTITY MODAL */}
         {stage === 'identity' && (
@@ -333,6 +339,14 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
                 maxLength={500}
                 value={message}
                 onChange={handleMessageChange}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && e.shiftKey) {
+                    e.preventDefault();
+                    if (message.trim()) {
+                      runFoldAndPostboxSequence();
+                    }
+                  }
+                }}
               />
 
               <div className="memo-paper-footer font-mono">
@@ -342,6 +356,7 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
                   className="memo-send-btn font-mono"
                   disabled={!message.trim()}
                   onClick={runFoldAndPostboxSequence}
+                  title="Send memo (Shift + Enter)"
                 >
                   <span>SEND MEMO</span>
                   <span aria-hidden="true">↗</span>

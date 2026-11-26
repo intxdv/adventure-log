@@ -5,30 +5,94 @@ import {
   formatRelativeTime,
   isFirebaseConfigured,
   onAdminAuthChanged,
-  signInAdmin,
+  signInAdminWithGoogle,
   signOutAdmin,
   toggleMemoPinned,
   updateMemoApproval,
 } from '../lib/firebase';
 import type { LogbookMemo } from '../types';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+  useSidebar,
+} from '../components/ui/Sidebar';
+import { ResumeEditor } from '../components/admin/ResumeEditor';
+import { CuttingMatBackground } from '../components/admin/CuttingMatBackground';
 import './AdminLogbook.css';
 
 type FilterTab = 'pending' | 'approved' | 'all';
+type AdminModule = 'logbook' | 'resume';
 
-const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || (import.meta.env.DEV ? '123157' : '');
+const SidebarBrandHeader: React.FC = () => {
+  const { state, isMobile, toggleSidebar } = useSidebar();
+  const isIconMode = !isMobile && state === 'collapsed';
+
+  return (
+    <SidebarHeader>
+      <div className="admin-sb-brand-row">
+        {isIconMode ? (
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="admin-sb-emblem-btn"
+            aria-label="Expand sidebar"
+            title="Expand sidebar (Ctrl+B)"
+          >
+            <img
+              src="/logo/Logo SVG/Logo-deep-ink.svg"
+              alt="Selvagant"
+              className="admin-sb-logo-icon"
+              width={24}
+              height={14}
+            />
+          </button>
+        ) : (
+          <>
+            <img
+              src="/logo/Logo SVG/Logo-text-deep-ink.svg"
+              alt="Selvagant"
+              className="admin-sb-logo-full"
+              width={134}
+              height={20}
+            />
+            <SidebarTrigger />
+          </>
+        )}
+      </div>
+    </SidebarHeader>
+  );
+};
+
+const ADMIN_PIN = ((import.meta.env.VITE_ADMIN_PIN as string | undefined) || (import.meta.env.DEV ? '123157' : '')).trim();
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
 
 export const AdminLogbook: React.FC = () => {
+  const [activeModule, setActiveModule] = useState<AdminModule>(() => {
+    if (typeof window === 'undefined') return 'logbook';
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    return tab === 'resume' ? 'resume' : 'logbook';
+  });
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
     if (isFirebaseConfigured) return false;
+    if (!ADMIN_PIN) return false;
     return sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
   });
   const [authChecking, setAuthChecking] = useState<boolean>(isFirebaseConfigured);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
-
-  // Firebase Email/Password auth form state
-  const [emailInput, setEmailInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
+  const [headerActionsEl, setHeaderActionsEl] = useState<HTMLDivElement | null>(null);
 
   // Local sandbox PIN auth form state
   const [pinInput, setPinInput] = useState('');
@@ -83,6 +147,10 @@ export const AdminLogbook: React.FC = () => {
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!ADMIN_PIN) {
+      setAuthError('Sandbox PIN is disabled because no curator PIN is configured.');
+      return;
+    }
     if (pinInput.trim() === ADMIN_PIN) {
       sessionStorage.setItem(SESSION_AUTH_KEY, '1');
       setIsAuthorized(true);
@@ -93,20 +161,12 @@ export const AdminLogbook: React.FC = () => {
     }
   };
 
-  const handleFirebaseSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim() || !passwordInput) {
-      setAuthError('Email and password are required.');
-      return;
-    }
-
+  const handleGoogleSignIn = async () => {
     setIsSigningIn(true);
     setAuthError(null);
-    const res = await signInAdmin(emailInput, passwordInput);
+    const res = await signInAdminWithGoogle();
     if (!res.ok) {
       setAuthError(res.error || 'Authentication failed.');
-    } else {
-      setPasswordInput('');
     }
     setIsSigningIn(false);
   };
@@ -119,6 +179,19 @@ export const AdminLogbook: React.FC = () => {
     } else {
       sessionStorage.removeItem(SESSION_AUTH_KEY);
       setIsAuthorized(false);
+    }
+  };
+
+  const handleModuleChange = (module: AdminModule) => {
+    setActiveModule(module);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (module === 'resume') {
+        url.searchParams.set('tab', 'resume');
+      } else {
+        url.searchParams.delete('tab');
+      }
+      window.history.replaceState({}, '', url.toString());
     }
   };
 
@@ -196,155 +269,295 @@ export const AdminLogbook: React.FC = () => {
       });
   }, [memos, activeTab, searchQuery]);
 
-  return (
-    <div className="admin-page">
-      <div className="admin-container">
-        <header className="admin-topbar font-mono">
-          <div className="admin-brand">
-            <span className="tag-badge">[ ADMIN // CURATOR CONSOLE ]</span>
-            <span
-              className={`admin-storage-pill ${
-                isFirebaseConfigured ? 'is-connected' : 'is-sandbox'
-              }`}
-            >
-              {isFirebaseConfigured ? '● FIREBASE CONNECTED' : '● LOCAL SANDBOX MODE'}
-            </span>
-            {isAuthorized && adminEmail && (
-              <span className="admin-user-pill">{adminEmail}</span>
-            )}
-          </div>
+  if (authChecking || !isAuthorized) {
+    return (
+      <div className="admin-login-gate">
+        <CuttingMatBackground />
 
-          <div className="admin-topbar-actions">
-            {isAuthorized && (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="admin-signout-btn"
-              >
-                {isFirebaseConfigured ? 'SIGN OUT' : 'LOCK CONSOLE'}
-              </button>
-            )}
-            <a href="/" className="admin-back-link">
-              ← BACK TO LOG
-            </a>
-          </div>
-        </header>
-
-        {authChecking ? (
-          <div className="admin-empty font-mono">VERIFYING CURATOR SESSION...</div>
-        ) : !isAuthorized ? (
-          <section className="admin-login-card" aria-labelledby="admin-login-heading">
-            <span className="admin-eyebrow font-mono">
-              {isFirebaseConfigured ? '00 / FIREBASE AUTH GATE' : '00 / SANDBOX PIN GATE'}
-            </span>
-            <h1 id="admin-login-heading" className="admin-title font-display">
-              Postbox <em className="font-serif">Curation.</em>
-            </h1>
-            <p className="admin-subtitle font-body">
-              {isFirebaseConfigured
-                ? 'Sign in with your curator credentials to review, pin, and publish incoming dispatches.'
-                : 'Enter your local curator PIN to review incoming visitor dispatches.'}
-            </p>
-
-            {isFirebaseConfigured ? (
-              <form onSubmit={handleFirebaseSignIn} className="admin-login-form">
-                <div className="admin-field">
-                  <label htmlFor="admin-email-input" className="admin-field-label font-mono">
-                    CURATOR EMAIL
-                  </label>
-                  <input
-                    id="admin-email-input"
-                    type="email"
-                    autoComplete="email"
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="curator@adventure-log.dev"
-                    className="admin-input font-mono"
-                    autoFocus
-                  />
-                </div>
-
-                <div className="admin-field">
-                  <label htmlFor="admin-password-input" className="admin-field-label font-mono">
-                    PASSWORD
-                  </label>
-                  <input
-                    id="admin-password-input"
-                    type="password"
-                    autoComplete="current-password"
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                    placeholder="Enter password"
-                    className="admin-input font-mono"
-                  />
-                </div>
-
-                {authError && (
-                  <p className="admin-auth-error font-mono" role="alert">
-                    {authError}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isSigningIn}
-                  className="admin-login-btn font-mono"
-                >
-                  {isSigningIn ? 'AUTHENTICATING...' : 'SIGN IN TO CONSOLE ↗'}
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handlePinSubmit} className="admin-login-form">
-                <div className="admin-field">
-                  <label htmlFor="admin-pin-input" className="admin-field-label font-mono">
-                    CURATOR PIN
-                  </label>
-                  <input
-                    id="admin-pin-input"
-                    type="password"
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="Enter curator PIN"
-                    className="admin-input font-mono"
-                    autoFocus
-                  />
-                </div>
-
-                {authError && (
-                  <p className="admin-auth-error font-mono" role="alert">
-                    {authError}
-                  </p>
-                )}
-
-                <button type="submit" className="admin-login-btn font-mono">
-                  UNLOCK CURATION ↗
-                </button>
-              </form>
-            )}
-          </section>
-        ) : (
-          <main className="admin-workspace">
-            <div className="admin-header-row">
-              <div>
-                <span className="admin-eyebrow font-mono">DISPATCH MODERATION</span>
-                <h1 className="admin-title font-display">
-                  Incoming <em className="font-serif">Dispatches.</em>
+        <div className="admin-login-center">
+          {authChecking ? (
+            <section className="admin-login-card is-checking" aria-busy="true">
+              <p className="admin-login-status font-mono">VERIFYING CURATOR SESSION...</p>
+            </section>
+          ) : (
+            <section className="admin-login-card" aria-labelledby="admin-login-heading">
+              <div className="admin-login-head">
+                <h1 id="admin-login-heading" className="admin-login-title">
+                  Postbox
                 </h1>
-                <p className="admin-subtitle font-body">
-                  Approve notes for the public Scrapbook Wall, star standout dispatches to pin them
-                  to the top, or prune unwanted entries.
+                <p className="admin-login-subtitle font-body">
+                  {isFirebaseConfigured
+                    ? 'Sign in with your authorized Google account to review dispatches and edit your resume.'
+                    : 'Enter your local curator PIN to access the admin console.'}
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={loadAll}
-                disabled={isLoading}
-                className="admin-refresh-btn font-mono"
-              >
-                {isLoading ? 'SYNCING...' : '↻ REFRESH QUEUE'}
-              </button>
+              <div className="admin-login-actions">
+                {isFirebaseConfigured ? (
+                  <div className="admin-login-form">
+                    {authError && (
+                      <p className="admin-auth-error font-mono" role="alert">
+                        {authError}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={isSigningIn}
+                      className="admin-login-btn admin-google-btn font-mono"
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          fill="#EA4335"
+                          d="M12 10.2v3.9h5.4c-.2 1.3-.9 2.4-2 3.1l3.2 2.5c1.9-1.7 3-4.3 3-7.3 0-.7-.1-1.4-.2-2.2H12z"
+                        />
+                        <path
+                          fill="#34A853"
+                          d="M12 22c2.7 0 5-1 6.6-2.6l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.9-1.8-5.7-4.2l-3.3 2.5C4.7 19.6 8.1 22 12 22z"
+                        />
+                        <path
+                          fill="#4A90E2"
+                          d="M6.3 13.6c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9L3 7.3C2.4 8.6 2 10.1 2 11.7s.4 3.1 1 4.4l3.3-2.5z"
+                        />
+                        <path
+                          fill="#FBBC05"
+                          d="M12 5.6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.5 14.7 1.5 12 1.5 8.1 1.5 4.7 3.9 3 7.3l3.3 2.5C7.1 7.4 9.4 5.6 12 5.6z"
+                        />
+                      </svg>
+                      <span>{isSigningIn ? 'SIGNING IN...' : 'SIGN IN WITH GOOGLE ↗'}</span>
+                    </button>
+                  </div>
+                ) : ADMIN_PIN ? (
+                  <form onSubmit={handlePinSubmit} className="admin-login-form">
+                    <div className="admin-field">
+                      <label htmlFor="admin-pin-input" className="admin-field-label font-mono">
+                        CURATOR PIN
+                      </label>
+                      <input
+                        id="admin-pin-input"
+                        type="password"
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value)}
+                        placeholder="Enter curator PIN"
+                        className="admin-input font-mono"
+                        autoFocus
+                      />
+                    </div>
+
+                    {authError && (
+                      <p className="admin-auth-error font-mono" role="alert">
+                        {authError}
+                      </p>
+                    )}
+
+                    <button type="submit" className="admin-login-btn font-mono">
+                      UNLOCK CURATION ↗
+                    </button>
+                  </form>
+                ) : (
+                  <p className="admin-auth-error font-mono" role="alert">
+                    Authentication is not configured for this build. Configure Firebase Auth to unlock the console.
+                  </p>
+                )}
+
+                <a href="/" className="admin-login-back-link font-mono">
+                  ← BACK TO LOG
+                </a>
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <SidebarProvider>
+      <Sidebar collapsible="icon" aria-label="Admin sidebar navigation">
+        <SidebarBrandHeader />
+
+        <SidebarContent>
+          {/* Top Navigation: Back to Public Portfolio */}
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton href="/" tooltip="Back to Adventure Log">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="19" y1="12" x2="5" y2="12" />
+                      <polyline points="12 19 5 12 12 5" />
+                    </svg>
+                    <span className="sb-btn-label">BACK TO LOG</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+
+          {/* Workspace Modules */}
+          <SidebarGroup>
+            <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={activeModule === 'logbook'}
+                    aria-current={activeModule === 'logbook' ? 'page' : undefined}
+                    tooltip="Postbox Curation"
+                    onClick={() => handleModuleChange('logbook')}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+                      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+                    </svg>
+                    <span className="sb-btn-label">POSTBOX CURATION</span>
+                    {pendingCount > 0 && <SidebarMenuBadge>{pendingCount}</SidebarMenuBadge>}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={activeModule === 'resume'}
+                    aria-current={activeModule === 'resume' ? 'page' : undefined}
+                    tooltip="Resume Editor"
+                    onClick={() => handleModuleChange('resume')}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                    <span className="sb-btn-label">RESUME EDITOR</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+
+        {/* Footer: User Info & Sign Out */}
+        <SidebarFooter>
+          {adminEmail && (
+            <div className="admin-sb-user font-mono" title={`Taki · ${adminEmail}`}>
+              <img
+                src="/images/taki-portrait.webp"
+                alt="Taki"
+                className="admin-sb-avatar-img"
+                width={32}
+                height={32}
+              />
+              <div className="admin-sb-user-meta sb-hide-on-collapse">
+                <strong>Taki</strong>
+                <span>{adminEmail}</span>
+              </div>
             </div>
+          )}
+
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={handleSignOut}
+                tooltip={isFirebaseConfigured ? 'Sign Out' : 'Lock Console'}
+                className="admin-sb-signout"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span className="sb-btn-label">
+                  {isFirebaseConfigured ? 'SIGN OUT' : 'LOCK CONSOLE'}
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+
+        <SidebarRail />
+      </Sidebar>
+
+      <SidebarInset>
+        <header
+          className={`admin-inset-header ${
+            activeModule === 'resume' ? 'is-resume-mode' : 'admin-mobile-only-header'
+          } font-mono`}
+        >
+          <div className="admin-inset-header-left">
+            <SidebarTrigger />
+            <span className="admin-inset-sep" aria-hidden="true" />
+            <span className="admin-inset-crumb">
+              {activeModule === 'resume' ? '02 // RESUME EDITOR' : '01 // POSTBOX CURATION'}
+            </span>
+          </div>
+          <div ref={setHeaderActionsEl} className="admin-inset-header-right" />
+        </header>
+
+        <main className="admin-main">
+          <div className={`admin-main-inner ${activeModule === 'resume' ? 'is-wide' : ''}`}>
+            {activeModule === 'resume' ? (
+            <ResumeEditor headerActionsContainer={headerActionsEl} />
+          ) : (
+            <>
+              <div className="admin-header-row">
+                <div>
+                  <span className="admin-eyebrow font-mono">DISPATCH MODERATION</span>
+                  <h1 className="admin-title font-display">
+                    Incoming <em className="font-serif">Dispatches.</em>
+                  </h1>
+                  <p className="admin-subtitle font-body">
+                    Approve notes for the public Scrapbook Wall, star standout dispatches to pin
+                    them to the top, or prune unwanted entries.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={loadAll}
+                  disabled={isLoading}
+                  className="admin-refresh-btn font-mono"
+                >
+                  {isLoading ? 'SYNCING...' : '↻ REFRESH QUEUE'}
+                </button>
+              </div>
 
             {/* Summary Telemetry Strip */}
             <section className="admin-telemetry-strip" aria-label="Logbook telemetry summary">
@@ -534,10 +747,12 @@ export const AdminLogbook: React.FC = () => {
                 })}
               </div>
             )}
-          </main>
-        )}
-      </div>
-    </div>
+            </>
+          )}
+          </div>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };
 

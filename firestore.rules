@@ -16,6 +16,19 @@ service cloud.firestore {
     //   - is_pinned: boolean (optional, MUST be false or absent on public create) - Pinned status
     //   - created_at: timestamp | string (required, immutable on update) - Creation timestamp or ISO 8601 string
     //
+    // Collection: site_content
+    // Document IDs: 'resume' (public singleton) and 'resume_draft' (admin-only draft singleton)
+    // Fields:
+    //   - headline: string (required, 1..140 chars) - Portfolio resume headline
+    //   - specStrip: list (required, <= 12 items) - Key profile spec strip entries
+    //   - summary: string (required, <= 2500 chars) - Professional summary
+    //   - education: list (required, <= 20 items) - Education history entries
+    //   - experience: list (required, <= 30 items) - Work/project experience entries
+    //   - projects: list (required, <= 30 items) - Featured project entries
+    //   - skills: list (required, <= 20 items) - Grouped skills entries
+    //   - links: map (required, exact keys: pdfMode, customPdfUrl, pdfFileName, email, githubUrl, linkedinUrl)
+    //   - updatedAt: timestamp | string (required) - Last updated timestamp or ISO 8601 string
+    //
     // ===============================================================
 
     // ===============================================================
@@ -30,6 +43,7 @@ service cloud.firestore {
     // Check if the authenticated user is the admin
     function isAdmin() {
       return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
         request.auth.token.email == 'selvagant@gmail.com';
     }
 
@@ -102,6 +116,62 @@ service cloud.firestore {
         isValidCreatedAt(data.created_at);
     }
 
+    function isValidResume(data) {
+      return hasOnlyAllowedFields([
+          'headline',
+          'specStrip',
+          'summary',
+          'education',
+          'experience',
+          'projects',
+          'skills',
+          'links',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'headline',
+          'specStrip',
+          'summary',
+          'education',
+          'experience',
+          'projects',
+          'skills',
+          'links',
+          'updatedAt'
+        ]) &&
+        validStringLength(data.headline, 1, 140) &&
+        data.summary is string && data.summary.size() <= 2500 &&
+        data.specStrip is list && data.specStrip.size() <= 12 &&
+        data.education is list && data.education.size() <= 20 &&
+        data.experience is list && data.experience.size() <= 30 &&
+        data.projects is list && data.projects.size() <= 30 &&
+        data.skills is list && data.skills.size() <= 20 &&
+        data.links is map &&
+        data.links.keys().hasOnly([
+          'pdfMode',
+          'customPdfUrl',
+          'pdfFileName',
+          'email',
+          'githubUrl',
+          'linkedinUrl'
+        ]) &&
+        data.links.keys().hasAll([
+          'pdfMode',
+          'customPdfUrl',
+          'pdfFileName',
+          'email',
+          'githubUrl',
+          'linkedinUrl'
+        ]) &&
+        data.links.pdfMode in ['ats-print', 'custom-url'] &&
+        data.links.customPdfUrl is string && data.links.customPdfUrl.size() <= 500 &&
+        data.links.pdfFileName is string && data.links.pdfFileName.size() <= 120 &&
+        data.links.email is string && data.links.email.size() <= 120 &&
+        data.links.githubUrl is string && data.links.githubUrl.size() <= 300 &&
+        data.links.linkedinUrl is string && data.links.linkedinUrl.size() <= 300 &&
+        isValidCreatedAt(data.updatedAt);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -121,6 +191,28 @@ service cloud.firestore {
         areImmutableFieldsUnchanged(['created_at']);
 
       // Only admins can delete dispatches
+      allow delete: if isAdmin();
+    }
+
+    match /site_content/resume {
+      // Public portfolio ResumeModal reads resume content without authentication
+      allow read: if true;
+
+      // Only admins can create or update the resume document with strict schema validation
+      allow create, update: if isAdmin() && isValidResume(request.resource.data);
+
+      // Only admins can delete the resume document
+      allow delete: if isAdmin();
+    }
+
+    match /site_content/resume_draft {
+      // Private draft only readable by authenticated admin, never public
+      allow read: if isAdmin();
+
+      // Only admins can create or update the resume draft with strict schema validation
+      allow create, update: if isAdmin() && isValidResume(request.resource.data);
+
+      // Only admins can delete the resume draft
       allow delete: if isAdmin();
     }
 
