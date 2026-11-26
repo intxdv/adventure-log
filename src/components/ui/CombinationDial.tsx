@@ -264,6 +264,8 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
 
     // Continuous scroll-coupled rotation via single gsap.quickTo (zero React re-renders or competing tweens)
     const lastProgressAtRef = useRef(0);
+    const worksProgressRef = useRef(0);
+    const warpProgressRef = useRef(0);
 
     const kickPawl = useCallback((direction: 1 | -1) => {
       const pawl = pawlRef.current;
@@ -293,24 +295,39 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         ? null
         : gsap.quickTo(rotor, 'rotation', { duration: 0.28, ease: 'power3.out' });
 
-      const onWorksProgress = (e: Event) => {
+      const applyRotationAndAudio = () => {
         if (reduced) return;
-        const p = (e as CustomEvent<{ progress: number }>).detail?.progress;
-        if (typeof p !== 'number') return;
 
         lastProgressAtRef.current = performance.now();
-        const clamped = Math.min(1, Math.max(0, p));
-        const deg = clamped * totalSweepDeg;
+        const worksClamped = Math.min(1, Math.max(0, worksProgressRef.current));
+        const warpClamped = Math.min(1, Math.max(0, warpProgressRef.current));
+        const baseDeg = worksClamped * totalSweepDeg;
+        const warpSpinDeg = Math.pow(warpClamped, 1.55) * 1080;
+        const deg = baseDeg + warpSpinDeg;
         const prevDeg = lastDegRef.current;
         lastDegRef.current = deg;
 
         quickRotateRef.current?.(-deg);
 
         if (angleTextRef.current) {
-          angleTextRef.current.textContent = `${deg.toFixed(1).padStart(5, '0')}°`;
+          const displayDeg = deg > 360 ? deg % 360 : deg;
+          angleTextRef.current.textContent = `${displayDeg.toFixed(1).padStart(5, '0')}°`;
         }
         if (detentTextRef.current) {
-          detentTextRef.current.textContent = `${String(Math.round(clamped * 100)).padStart(2, '0')}%`;
+          detentTextRef.current.textContent =
+            warpClamped > 0.02
+              ? 'VAULT'
+              : `${String(Math.round(worksClamped * 100)).padStart(2, '0')}%`;
+        }
+
+        // During Dial Spin-Warp into the center vault, play accelerating mechanical ratchet ticks without re-triggering station locks
+        if (warpClamped > 0.01) {
+          const warpNotch = Math.round(deg / 18);
+          if (warpNotch !== lastNotchRef.current) {
+            lastNotchRef.current = warpNotch;
+            void playDetentClick('notch');
+          }
+          return;
         }
 
         // Fire heavy station detent right on unit marks (01=0°, 02=32°, 03=64°, 04=96°), never at 16°/48°/80° half marks
@@ -347,9 +364,25 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
         }
       };
 
+      const onWorksProgress = (e: Event) => {
+        const p = (e as CustomEvent<{ progress: number }>).detail?.progress;
+        if (typeof p !== 'number') return;
+        worksProgressRef.current = p;
+        applyRotationAndAudio();
+      };
+
+      const onDialWarp = (e: Event) => {
+        const p = (e as CustomEvent<{ progress: number }>).detail?.progress;
+        if (typeof p !== 'number') return;
+        warpProgressRef.current = p;
+        applyRotationAndAudio();
+      };
+
       window.addEventListener('adventure:works-progress', onWorksProgress);
+      window.addEventListener('adventure:works-dial-warp', onDialWarp);
       return () => {
         window.removeEventListener('adventure:works-progress', onWorksProgress);
+        window.removeEventListener('adventure:works-dial-warp', onDialWarp);
         quickRotateRef.current = null;
       };
     }, [count, totalSweepDeg, playDetentClick, kickPawl]);
