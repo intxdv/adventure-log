@@ -658,11 +658,67 @@
 .re-textarea {
   resize: vertical;
   overflow-y: auto;
-  line-height: 1.55;
+  min-height: 108px;
+  line-height: 1.5;
 }
 
 .re-textarea.is-compact {
-  min-height: 58px;
+  height: 78px;
+  min-height: 64px;
+}
+
+/* Swiss Editorial Scrollbars (Textarea, PDF Viewport, Live Modal) */
+.re-textarea,
+.re-pdf-scroll-viewport,
+.re-live-modal-sheet {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 88, 68, 0.38) transparent;
+}
+
+.re-textarea::-webkit-scrollbar,
+.re-pdf-scroll-viewport::-webkit-scrollbar,
+.re-live-modal-sheet::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.re-textarea::-webkit-scrollbar-track,
+.re-pdf-scroll-viewport::-webkit-scrollbar-track,
+.re-live-modal-sheet::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.re-textarea::-webkit-scrollbar-thumb,
+.re-pdf-scroll-viewport::-webkit-scrollbar-thumb,
+.re-live-modal-sheet::-webkit-scrollbar-thumb {
+  background-color: rgba(74, 88, 68, 0.34);
+  border-radius: 2px;
+}
+
+.re-textarea::-webkit-scrollbar-thumb:hover,
+.re-pdf-scroll-viewport::-webkit-scrollbar-thumb:hover,
+.re-live-modal-sheet::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-olive);
+}
+
+.re-textarea::-webkit-scrollbar-button,
+.re-pdf-scroll-viewport::-webkit-scrollbar-button,
+.re-live-modal-sheet::-webkit-scrollbar-button {
+  display: none;
+}
+
+.re-textarea::-webkit-resizer {
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    rgba(74, 88, 68, 0.45) 50%,
+    rgba(74, 88, 68, 0.45) 62%,
+    transparent 62%,
+    transparent 76%,
+    rgba(74, 88, 68, 0.45) 76%,
+    rgba(74, 88, 68, 0.45) 88%,
+    transparent 88%
+  );
 }
 
 .re-input:focus,

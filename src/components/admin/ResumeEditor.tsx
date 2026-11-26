@@ -59,47 +59,6 @@ function serializeComparable(data: ResumeData): string {
   return JSON.stringify(rest);
 }
 
-interface AutoGrowTextareaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  value: string;
-  maxHeight?: number;
-}
-
-const AutoGrowTextarea: React.FC<AutoGrowTextareaProps> = ({
-  value,
-  maxHeight = 180,
-  className = '',
-  onChange,
-  ...props
-}) => {
-  const ref = useRef<HTMLTextAreaElement | null>(null);
-
-  const syncHeight = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    const nextHeight = Math.min(el.scrollHeight, maxHeight);
-    el.style.height = `${nextHeight}px`;
-  }, [maxHeight]);
-
-  useEffect(() => {
-    syncHeight();
-  }, [value, syncHeight]);
-
-  return (
-    <textarea
-      ref={ref}
-      value={value}
-      className={className}
-      onChange={(e) => {
-        onChange?.(e);
-        syncHeight();
-      }}
-      {...props}
-    />
-  );
-};
-
 interface EntrySectionEditorProps {
   sectionId: string;
   sectionTitle: string;
@@ -283,8 +242,8 @@ const EntrySectionEditor: React.FC<EntrySectionEditorProps> = ({
                     {entry.bullets.map((bullet, bIdx) => (
                       <div key={bIdx} className="re-bullet-row">
                         <span className="re-bullet-num font-mono">{bIdx + 1}.</span>
-                        <AutoGrowTextarea
-                          rows={2}
+                        <textarea
+                          rows={3}
                           className="re-textarea is-compact"
                           value={bullet}
                           onChange={(e) => updateBullet(idx, bIdx, e.target.value)}
@@ -815,10 +774,9 @@ export const ResumeEditor: React.FC = () => {
                 <label htmlFor="re-summary-input" className="re-label font-mono">
                   SUMMARY PARAGRAPH
                 </label>
-                <AutoGrowTextarea
+                <textarea
                   id="re-summary-input"
                   rows={4}
-                  maxHeight={260}
                   className="re-textarea"
                   value={draft.summary}
                   onChange={(e) => setDraft((prev) => ({ ...prev, summary: e.target.value }))}
@@ -962,8 +920,8 @@ export const ResumeEditor: React.FC = () => {
                       </div>
                       <div className="re-field">
                         <label className="re-label font-mono">SKILLS / TOOLS (COMMA SEPARATED)</label>
-                        <AutoGrowTextarea
-                          rows={2}
+                        <textarea
+                          rows={3}
                           className="re-textarea is-compact"
                           value={group.items}
                           onChange={(e) => updateSkillGroup(idx, { items: e.target.value })}

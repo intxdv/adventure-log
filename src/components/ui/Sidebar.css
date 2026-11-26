@@ -75,6 +75,17 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 88, 68, 0.35) transparent;
+}
+
+.sb-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sb-content::-webkit-scrollbar-thumb {
+  background-color: rgba(74, 88, 68, 0.32);
+  border-radius: 2px;
 }
 
 .sb-sidebar[data-collapsible='icon'] .sb-content {
