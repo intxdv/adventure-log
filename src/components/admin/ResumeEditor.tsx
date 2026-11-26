@@ -80,7 +80,6 @@ const AutoGrowTextarea: React.FC<AutoGrowTextareaProps> = ({
     el.style.height = 'auto';
     const nextHeight = Math.min(el.scrollHeight, maxHeight);
     el.style.height = `${nextHeight}px`;
-    el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden';
   }, [maxHeight]);
 
   useEffect(() => {

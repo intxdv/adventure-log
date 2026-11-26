@@ -215,12 +215,16 @@
 .re-live-pane-body {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: 12px;
   background-color: var(--color-canvas-subtle);
 }
 
 .re-live-modal-sheet {
+  flex: 1 1 auto;
+  overflow-y: auto;
   background-color: #ffffff;
   border: 1px solid var(--hairline-base);
   border-radius: 2px;
@@ -229,6 +233,8 @@
 
 /* Custom Theme-Matched PDF Canvas Viewer */
 .re-pdf-viewer {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -238,11 +244,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 6px 10px;
   background-color: var(--color-canvas);
   border: 1px solid var(--hairline-base);
   border-radius: 2px;
+  flex-shrink: 0;
 }
 
 .re-pdf-page-pill {
@@ -252,6 +260,12 @@
   color: var(--color-olive);
 }
 
+.re-pdf-zoom-hint {
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-faint);
+}
+
 .re-pdf-zoom-controls {
   display: inline-flex;
   align-items: center;
@@ -259,8 +273,8 @@
 }
 
 .re-pdf-zoom-btn {
-  min-width: 30px;
-  min-height: 30px;
+  min-width: 32px;
+  min-height: 32px;
   padding: 0 8px;
   border: 1px solid var(--hairline-base);
   border-radius: 2px;
@@ -276,17 +290,27 @@
   color: var(--color-olive);
 }
 
+.re-pdf-scroll-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 4px 12px;
+}
+
 .re-pdf-pages-stack {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
   gap: 14px;
-  overflow-x: auto;
-  padding: 4px 2px 10px;
 }
 
 .re-pdf-canvas-page {
   display: block;
+  margin: 0 auto;
+  max-width: none !important;
+  flex-shrink: 0;
   background-color: #ffffff;
   border: 1px solid var(--hairline-strong);
   border-radius: 2px;
@@ -664,6 +688,7 @@
 
 .re-textarea {
   resize: vertical;
+  overflow-y: auto;
   line-height: 1.55;
 }
 
@@ -764,6 +789,9 @@
 
 /* PDF Preview Modal Stage */
 .re-pdf-stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background-color: var(--color-canvas-subtle);
   padding: clamp(12px, 2.5vw, 22px);
 }

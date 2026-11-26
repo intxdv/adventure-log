@@ -9,24 +9,32 @@ export interface PdfCanvasViewerProps {
   maxPageWidth?: number;
 }
 
+const MIN_ZOOM = 0.6;
+const MAX_ZOOM = 2.5;
+
+function clampZoom(value: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(value * 100) / 100));
+}
+
 export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
   pdfBytes,
   maxPageWidth = 760,
 }) => {
-  const stageRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const pagesHostRef = useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>(560);
   const [zoomMultiplier, setZoomMultiplier] = useState<number>(1);
+  const [settledZoom, setSettledZoom] = useState<number>(1);
   const [pageCount, setPageCount] = useState<number>(0);
   const [renderError, setRenderError] = useState<string | null>(null);
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const el = stageRef.current;
+    const el = viewportRef.current;
     if (!el) return;
 
     const measure = () => {
-      const nextWidth = Math.max(260, el.clientWidth - 24);
+      const nextWidth = Math.max(260, el.clientWidth - 28);
       setContainerWidth(nextWidth);
     };
     measure();
@@ -36,11 +44,51 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
     return () => observer.disconnect();
   }, []);
 
+  // Support Ctrl/Cmd + Wheel and trackpad pinch gestures for smooth zoom without zooming the whole browser
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const factor = Math.exp(-e.deltaY * 0.0028);
+      setZoomMultiplier((prev) => clampZoom(prev * factor));
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, []);
+
+  // Debounce HiDPI re-rasterization while updating CSS dimensions smoothly
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSettledZoom(zoomMultiplier);
+    }, 110);
+    return () => window.clearTimeout(timer);
+  }, [zoomMultiplier]);
+
+  // Immediately scale existing canvases proportionally during rapid zoom gestures
+  useEffect(() => {
+    const host = pagesHostRef.current;
+    if (!host) return;
+    const baseFitWidth = Math.min(containerWidth, maxPageWidth);
+    const canvases = host.querySelectorAll<HTMLCanvasElement>('.re-pdf-canvas-page');
+    canvases.forEach((canvas) => {
+      const ratio = Number(canvas.dataset.aspectRatio || '1.4142');
+      const cssW = Math.round(baseFitWidth * zoomMultiplier);
+      const cssH = Math.round(cssW * ratio);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+    });
+  }, [zoomMultiplier, containerWidth, maxPageWidth]);
+
   useEffect(() => {
     if (!pdfBytes || pdfBytes.byteLength === 0) return;
 
     let cancelled = false;
-    // Pass a copy because pdf.js transfers the underlying ArrayBuffer to its worker
     const dataCopy = new Uint8Array(pdfBytes);
     const loadingTask = pdfjsLib.getDocument({ data: dataCopy });
 
@@ -48,23 +96,26 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
       .then(async (pdfDoc) => {
         if (cancelled) return;
         const total = pdfDoc.numPages;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const targetCssWidth = Math.min(containerWidth, maxPageWidth) * zoomMultiplier;
+        // Supersample at least 2.4x so small serif fonts remain crisp on 1x and HiDPI screens
+        const qualityMultiplier = Math.max(window.devicePixelRatio || 1, 2.4);
+        const targetCssWidth = Math.min(containerWidth, maxPageWidth) * settledZoom;
         const renderedCanvases: HTMLCanvasElement[] = [];
 
         for (let pageNum = 1; pageNum <= total; pageNum++) {
           if (cancelled) return;
           const page = await pdfDoc.getPage(pageNum);
           const unscaledViewport = page.getViewport({ scale: 1 });
+          const aspectRatio = unscaledViewport.height / unscaledViewport.width;
           const cssScale = targetCssWidth / unscaledViewport.width;
-          const renderViewport = page.getViewport({ scale: cssScale * dpr });
+          const renderViewport = page.getViewport({ scale: cssScale * qualityMultiplier });
 
           const canvas = document.createElement('canvas');
           canvas.className = 're-pdf-canvas-page';
+          canvas.dataset.aspectRatio = String(aspectRatio);
           canvas.width = Math.floor(renderViewport.width);
           canvas.height = Math.floor(renderViewport.height);
-          canvas.style.width = `${Math.floor(unscaledViewport.width * cssScale)}px`;
-          canvas.style.height = `${Math.floor(unscaledViewport.height * cssScale)}px`;
+          canvas.style.width = `${Math.round(unscaledViewport.width * cssScale)}px`;
+          canvas.style.height = `${Math.round(unscaledViewport.height * cssScale)}px`;
 
           const ctx = canvas.getContext('2d');
           if (!ctx) continue;
@@ -91,19 +142,20 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
       cancelled = true;
       loadingTask.destroy();
     };
-  }, [pdfBytes, containerWidth, zoomMultiplier, maxPageWidth]);
+  }, [pdfBytes, containerWidth, settledZoom, maxPageWidth]);
 
   return (
-    <div className="re-pdf-viewer" ref={stageRef}>
+    <div className="re-pdf-viewer">
       <div className="re-pdf-viewer-meta font-mono">
         <span className="re-pdf-page-pill">
           {pageCount > 0 ? `A4 // ${pageCount} ${pageCount === 1 ? 'PAGE' : 'PAGES'}` : 'RENDERING...'}
         </span>
+        <span className="re-pdf-zoom-hint">CTRL + SCROLL / PINCH</span>
         <div className="re-pdf-zoom-controls">
           <button
             type="button"
             className="re-pdf-zoom-btn"
-            onClick={() => setZoomMultiplier((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}
+            onClick={() => setZoomMultiplier((z) => clampZoom(z - 0.15))}
             aria-label="Zoom out PDF"
             title="Zoom out"
           >
@@ -120,7 +172,7 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
           <button
             type="button"
             className="re-pdf-zoom-btn"
-            onClick={() => setZoomMultiplier((z) => Math.min(1.5, +(z + 0.1).toFixed(2)))}
+            onClick={() => setZoomMultiplier((z) => clampZoom(z + 0.15))}
             aria-label="Zoom in PDF"
             title="Zoom in"
           >
@@ -129,16 +181,18 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
         </div>
       </div>
 
-      {renderError ? (
-        <div className="re-status-banner is-error font-mono">{renderError}</div>
-      ) : (
-        <>
-          {isInitialLoading && (
-            <div className="admin-empty font-mono">RENDERING EXACT .PDF PREVIEW...</div>
-          )}
-          <div ref={pagesHostRef} className="re-pdf-pages-stack" />
-        </>
-      )}
+      <div className="re-pdf-scroll-viewport" ref={viewportRef}>
+        {renderError ? (
+          <div className="re-status-banner is-error font-mono">{renderError}</div>
+        ) : (
+          <>
+            {isInitialLoading && (
+              <div className="admin-empty font-mono">RENDERING EXACT .PDF PREVIEW...</div>
+            )}
+            <div ref={pagesHostRef} className="re-pdf-pages-stack" />
+          </>
+        )}
+      </div>
     </div>
   );
 };
