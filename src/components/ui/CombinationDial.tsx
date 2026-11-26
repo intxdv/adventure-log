@@ -167,7 +167,9 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       return { knurlNotches, scaleTicks, midDegrees, numerals };
     }, [items, totalSweepDeg]);
 
-    // Continuous scroll-coupled rotation via gsap.quickTo (zero React re-renders)
+    // Continuous scroll-coupled rotation via single gsap.quickTo (zero React re-renders or competing tweens)
+    const lastProgressAtRef = useRef(0);
+
     useEffect(() => {
       const rotor = rotorRef.current;
       if (!rotor) return;
@@ -176,13 +178,14 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       gsap.set(rotor, { svgOrigin: '300 300' });
       quickRotateRef.current = reduced
         ? null
-        : gsap.quickTo(rotor, 'rotation', { duration: 0.32, ease: 'power3.out' });
+        : gsap.quickTo(rotor, 'rotation', { duration: 0.28, ease: 'power3.out' });
 
       const onWorksProgress = (e: Event) => {
         if (reduced) return;
         const p = (e as CustomEvent<{ progress: number }>).detail?.progress;
         if (typeof p !== 'number') return;
 
+        lastProgressAtRef.current = performance.now();
         const clamped = Math.min(1, Math.max(0, p));
         const deg = clamped * totalSweepDeg;
         quickRotateRef.current?.(-deg);
@@ -212,64 +215,43 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       const changed = prevIndexRef.current !== activeIndex;
       prevIndexRef.current = activeIndex;
 
-      if (angleTextRef.current) {
-        angleTextRef.current.textContent = `${(activeIndex * ITEM_STEP_DEG).toFixed(1).padStart(5, '0')}°`;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animate = !isFirstRenderRef.current;
+
+      if (!animate || reduced) {
+        gsap.set(rotor, { rotation: targetAngle, svgOrigin: '300 300' });
+      } else if (changed && performance.now() - lastProgressAtRef.current > 120) {
+        quickRotateRef.current?.(targetAngle);
       }
-      if (detentTextRef.current) {
-        const nextPct = count > 1 ? Math.round((activeIndex / (count - 1)) * 100) : 0;
-        detentTextRef.current.textContent = `${String(nextPct).padStart(2, '0')}%`;
-      }
 
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          standard: '(prefers-reduced-motion: no-preference)',
-          reduced: '(prefers-reduced-motion: reduce)',
-        },
-        (context) => {
-          const isReduced = Boolean(context.conditions?.reduced);
-          const animate = !isFirstRenderRef.current;
-
-          if (!animate || isReduced) {
-            gsap.to(rotor, {
-              rotation: targetAngle,
-              svgOrigin: '300 300',
-              duration: !animate ? 0 : 0.14,
-              ease: 'power1.out',
-              overwrite: 'auto',
-            });
-          } else if (changed) {
-            gsap.to(rotor, {
-              rotation: targetAngle,
-              svgOrigin: '300 300',
-              duration: 0.48,
-              ease: 'power3.out',
-              overwrite: 'auto',
-            });
-          }
-
-          if (animate && changed && !isReduced && pawl) {
-            gsap.killTweensOf(pawl);
-            gsap.fromTo(
-              pawl,
-              { rotation: direction * 7, svgOrigin: '618 300' },
-              {
-                rotation: 0,
-                svgOrigin: '618 300',
-                duration: 0.56,
-                ease: 'elastic.out(1.2, 0.4)',
-              }
-            );
-          }
+      if (!animate || (changed && performance.now() - lastProgressAtRef.current > 120)) {
+        if (angleTextRef.current) {
+          angleTextRef.current.textContent = `${(activeIndex * ITEM_STEP_DEG).toFixed(1).padStart(5, '0')}°`;
         }
-      );
+        if (detentTextRef.current) {
+          const nextPct = count > 1 ? Math.round((activeIndex / (count - 1)) * 100) : 0;
+          detentTextRef.current.textContent = `${String(nextPct).padStart(2, '0')}%`;
+        }
+      }
 
-      if (!isFirstRenderRef.current && changed) {
+      if (animate && changed && !reduced && pawl) {
+        gsap.killTweensOf(pawl);
+        gsap.fromTo(
+          pawl,
+          { rotation: direction * 7, svgOrigin: '618 300' },
+          {
+            rotation: 0,
+            svgOrigin: '618 300',
+            duration: 0.56,
+            ease: 'elastic.out(1.2, 0.4)',
+          }
+        );
+      }
+
+      if (animate && changed) {
         playDetentClick();
       }
       isFirstRenderRef.current = false;
-
-      return () => mm.revert();
     }, [activeIndex, count, playDetentClick]);
 
     const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
