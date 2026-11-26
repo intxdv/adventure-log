@@ -328,3 +328,20 @@ export const playUiTick = async (kind: 'ledger' | 'shutter' = 'shutter'): Promis
     // Ignore audio context issues
   }
 };
+
+/**
+ * Delicate agate jewel-bearing micro-tick as the 3D Hero compass needle tracks pointer hover or gyro.
+ */
+export const playCompassNeedleTick = async (): Promise<void> => {
+  try {
+    if (!canFire('compass-needle', 42)) return;
+    const ctx = await acquireRunningContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const jitter = 0.95 + Math.random() * 0.1;
+    scheduleNoiseBurst(ctx, now, 3800 * jitter, 2.8, 0.11, 0.008);
+  } catch {
+    // Ignore audio context issues
+  }
+};

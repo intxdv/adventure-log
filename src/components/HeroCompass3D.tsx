@@ -7,6 +7,7 @@ import {
   installAudioUnlock,
   playCompassAssemble,
   playCompassExplode,
+  playCompassNeedleTick,
   playCompassWarpStep,
 } from '../utils/soundEngine';
 import './HeroCompass3D.css';
@@ -436,6 +437,9 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     let targetWarp = 0;
     let currentWarp = 0;
     let lastWarpSoundStep = -1;
+    let lastPointerMoveAt = 0;
+    let trackedNeedleNoWobble = 0;
+    let lastNeedleTickStep = 0;
 
     const handleWarp = (e: Event) => {
       const customEvent = e as CustomEvent<{ progress: number; immediate?: boolean }>;
@@ -600,6 +604,7 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     window.addEventListener('touchstart', requestDevicePermission, { once: true, passive: true });
 
     const handlePointerMove = (e: PointerEvent) => {
+      lastPointerMoveAt = performance.now();
       const w = window.innerWidth;
       const h = window.innerHeight;
       mouseX = (e.clientX / w) * 2 - 1;
@@ -713,11 +718,13 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
 
       if (currentWarp > 0.03 && currentWarp < 0.96) {
         const warpStep = Math.floor(Math.pow(currentWarp, 1.35) * 26);
-        if (warpStep > lastWarpSoundStep) {
+        if (warpStep !== lastWarpSoundStep) {
           lastWarpSoundStep = warpStep;
           void playCompassWarpStep(currentWarp);
         }
-      } else if (currentWarp <= 0.02) {
+      } else if (currentWarp >= 0.96) {
+        lastWarpSoundStep = 26;
+      } else {
         lastWarpSoundStep = -1;
       }
 
@@ -852,7 +859,19 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
       if (hasGyroData) {
         targetNeedleRot = -currentGyroX * 1.65 + (currentGyroY * 0.45);
       }
+      trackedNeedleNoWobble += (targetNeedleRot - trackedNeedleNoWobble) * 0.075;
       currentNeedleRot += (targetNeedleRot + idleWobble - currentNeedleRot) * 0.075;
+
+      // Delicate jewel-bearing tick as the needle physically tracks pointer hover or gyro (ignoring idle breathing)
+      if (currentWarp <= 0.03 && animState.rootOpacity > 0.5 && separation < 0.1) {
+        const needleStep = Math.round(trackedNeedleNoWobble / (Math.PI / 16));
+        if (needleStep !== lastNeedleTickStep) {
+          lastNeedleTickStep = needleStep;
+          if (performance.now() - lastPointerMoveAt < 500 || hasGyroData) {
+            void playCompassNeedleTick();
+          }
+        }
+      }
 
       if (needleMesh) {
         needleMesh.position.y = THREE.MathUtils.lerp(0.62, 0.62 + 1.65, separation);
