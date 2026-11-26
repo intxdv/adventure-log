@@ -83,13 +83,14 @@
 }
 
 .works-entrance-svg {
-  width: clamp(320px, 84vw, 1340px);
+  width: clamp(320px, 82vw, 1520px);
+  max-height: 62dvh;
   height: auto;
   overflow: visible;
 }
 
 .works-wordmark-text {
-  font-size: 230px;
+  font-size: 235px;
   font-weight: 800;
   letter-spacing: -0.04em;
 }

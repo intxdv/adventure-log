@@ -66,8 +66,8 @@ export const Works: React.FC = () => {
       if (stageWrapper) {
         prevMainExpRef.current = newIndex;
         const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-        const progressMap = [0.44, 0.535, 0.63, 0.725];
-        const targetRatio = progressMap[newIndex] ?? (0.44 + newIndex * 0.095);
+        const progressMap = [0.55, 0.62, 0.69, 0.76];
+        const targetRatio = progressMap[newIndex] ?? (0.55 + newIndex * 0.07);
         const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
         window.scrollTo({ top: targetScroll, behavior: 'auto' });
       }
@@ -295,14 +295,14 @@ export const Works: React.FC = () => {
       <div id="works-entrance-wordmark" className="works-entrance-wordmark" aria-hidden="true">
         <svg
           className="works-entrance-svg"
-          viewBox="0 0 1200 280"
+          viewBox="0 0 920 220"
           preserveAspectRatio="xMidYMid meet"
         >
           <defs>
             <pattern
               id="works-hatch-pattern"
-              width="12"
-              height="12"
+              width="10"
+              height="10"
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(-45)"
             >
@@ -310,30 +310,30 @@ export const Works: React.FC = () => {
                 x1="0"
                 y1="0"
                 x2="0"
-                y2="12"
+                y2="10"
                 stroke="rgba(24, 26, 24, 0.22)"
-                strokeWidth="2.4"
+                strokeWidth="2"
               />
             </pattern>
           </defs>
           <text
             id="works-wordmark-hatch"
             className="works-wordmark-text font-display"
-            x="600"
-            y="148"
+            x="460"
+            y="114"
             textAnchor="middle"
             dominantBaseline="central"
             fill="url(#works-hatch-pattern)"
             stroke="rgba(24, 26, 24, 0.16)"
-            strokeWidth="1.5"
+            strokeWidth="1.4"
           >
             WORKS
           </text>
           <text
             id="works-wordmark-solid"
             className="works-wordmark-text font-display"
-            x="600"
-            y="148"
+            x="460"
+            y="114"
             textAnchor="middle"
             dominantBaseline="central"
             fill="#181A18"
