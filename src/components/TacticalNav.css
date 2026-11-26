@@ -301,8 +301,9 @@
     display: flex;
     position: fixed;
     bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    margin-inline: auto;
     z-index: 950;
     width: calc(100% - 1.75rem);
     max-width: 420px;
@@ -499,4 +500,96 @@
   background: #9DB594;
   color: #121512;
   border-color: #9DB594;
+}
+
+/* ==========================================================================
+   Persistent SFX Mute/Unmute Telemetry Toggle
+   ========================================================================== */
+.tactical-sfx-toggle,
+.mobile-sfx-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-ink, #181A18);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.22));
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.tactical-sfx-toggle {
+  margin-top: 4px;
+  min-height: 26px;
+  padding: 0 8px;
+}
+
+.tactical-sfx-toggle:hover {
+  border-color: var(--color-olive, #4A5844);
+  background: #FFFFFF;
+}
+
+.tactical-sfx-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-olive, #4A5844);
+  transition: background-color 150ms ease;
+}
+
+.tactical-sfx-toggle.is-muted,
+.mobile-sfx-toggle.is-muted {
+  color: var(--color-ink-faint, rgba(24, 26, 24, 0.52));
+}
+
+.tactical-sfx-toggle.is-muted .tactical-sfx-dot,
+.mobile-sfx-toggle.is-muted .tactical-sfx-dot {
+  background-color: rgba(24, 26, 24, 0.3);
+}
+
+.tactical-nav-rail.theme-dark .tactical-sfx-toggle,
+.mobile-sfx-toggle.theme-dark {
+  background: rgba(20, 24, 20, 0.88);
+  border-color: rgba(236, 235, 232, 0.24);
+  color: #F3F2ED;
+}
+
+.tactical-nav-rail.theme-dark .tactical-sfx-toggle:hover {
+  border-color: #9DB594;
+}
+
+.tactical-nav-rail.theme-dark .tactical-sfx-dot,
+.mobile-sfx-toggle.theme-dark .tactical-sfx-dot {
+  background-color: #9DB594;
+}
+
+.tactical-nav-rail.theme-dark .tactical-sfx-toggle.is-muted,
+.mobile-sfx-toggle.theme-dark.is-muted {
+  color: rgba(236, 235, 232, 0.45);
+}
+
+.tactical-nav-rail.theme-dark .tactical-sfx-toggle.is-muted .tactical-sfx-dot,
+.mobile-sfx-toggle.theme-dark.is-muted .tactical-sfx-dot {
+  background-color: rgba(236, 235, 232, 0.28);
+}
+
+@media (max-width: 768px) {
+  .tactical-nav-mobile {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .mobile-sfx-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 }

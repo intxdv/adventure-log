@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { toggleSfxMuted, useSfxMuted } from '../utils/soundEngine';
 import './TacticalNav.css';
 
 export interface NavSection {
@@ -33,6 +34,7 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   const [altimeter, setAltimeter] = useState<number>(280);
   const [navFloatIdx, setNavFloatIdx] = useState<number>(0);
   const [pipCoords, setPipCoords] = useState<number[]>([22, 86, 150, 214, 278, 342]);
+  const isSfxMuted = useSfxMuted();
 
   const spineRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -217,6 +219,17 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         <div className="tactical-nav-altimeter">
           <span className="alt-label">PROGRESS</span>
           <span className="alt-val">[{scrollPct}%]</span>
+          <button
+            type="button"
+            className={`tactical-sfx-toggle cursor-target ${isSfxMuted ? 'is-muted' : ''}`}
+            onClick={() => toggleSfxMuted()}
+            aria-pressed={!isSfxMuted}
+            aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
+            title={isSfxMuted ? 'Unmute UI & Instrument SFX' : 'Mute UI & Instrument SFX'}
+          >
+            <span className="tactical-sfx-dot" aria-hidden="true" />
+            <span>SFX:{isSfxMuted ? 'OFF' : 'ON'}</span>
+          </button>
         </div>
 
         {/* Nav Items on the Vertical Ruler */}
@@ -302,7 +315,17 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
 
       {/* Mobile Floating Telemetry Navigation Dock */}
       <nav className="tactical-nav-mobile font-mono" aria-label="Mobile Section Navigation">
-        <div className={`mobile-nav-pill ${activeId === 'profile' ? 'theme-dark' : ''}`}>
+        <button
+          type="button"
+          className={`mobile-sfx-toggle ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''} ${isSfxMuted ? 'is-muted' : ''}`}
+          onClick={() => toggleSfxMuted()}
+          aria-pressed={!isSfxMuted}
+          aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
+        >
+          <span className="tactical-sfx-dot" aria-hidden="true" />
+          <span>SFX:{isSfxMuted ? 'OFF' : 'ON'}</span>
+        </button>
+        <div className={`mobile-nav-pill ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`}>
           <div className="mobile-nav-telemetry">
             <span className="mobile-alt-val">+{altimeter}M</span>
             <span className="mobile-sec-name">[{currentSection.index}] {MOBILE_LABELS[currentSection.id] || currentSection.label}</span>
