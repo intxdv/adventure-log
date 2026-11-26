@@ -83,7 +83,12 @@ export const AdminLogbook: React.FC = () => {
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === ADMIN_PIN) {
+    if (!ADMIN_PIN) {
+      setAuthError('Local curator PIN is disabled in production.');
+      return;
+    }
+    const trimmedPin = pinInput.trim();
+    if (trimmedPin !== '' && trimmedPin === ADMIN_PIN) {
       sessionStorage.setItem(SESSION_AUTH_KEY, '1');
       setIsAuthorized(true);
       setAuthError(null);
