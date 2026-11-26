@@ -92,6 +92,7 @@ export const AdminLogbook: React.FC = () => {
   });
   const [authChecking, setAuthChecking] = useState<boolean>(isFirebaseConfigured);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [headerActionsEl, setHeaderActionsEl] = useState<HTMLDivElement | null>(null);
 
   // Firebase Email/Password auth form state
   const [emailInput, setEmailInput] = useState('');
@@ -569,12 +570,13 @@ export const AdminLogbook: React.FC = () => {
               {activeModule === 'resume' ? '02 // RESUME EDITOR' : '01 // POSTBOX CURATION'}
             </span>
           </div>
+          <div ref={setHeaderActionsEl} className="admin-inset-header-right" />
         </header>
 
         <main className="admin-main">
           <div className={`admin-main-inner ${activeModule === 'resume' ? 'is-wide' : ''}`}>
             {activeModule === 'resume' ? (
-            <ResumeEditor />
+            <ResumeEditor headerActionsContainer={headerActionsEl} />
           ) : (
             <>
               <div className="admin-header-row">

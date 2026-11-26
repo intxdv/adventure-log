@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   DEFAULT_RESUME_DATA,
   cloneResumeData,
@@ -293,7 +294,13 @@ const EntrySectionEditor: React.FC<EntrySectionEditorProps> = ({
   );
 };
 
-export const ResumeEditor: React.FC = () => {
+export interface ResumeEditorProps {
+  headerActionsContainer?: HTMLElement | null;
+}
+
+export const ResumeEditor: React.FC<ResumeEditorProps> = ({
+  headerActionsContainer = null,
+}) => {
   const [draft, setDraft] = useState<ResumeData>(() => cloneResumeData(DEFAULT_RESUME_DATA));
   const [savedDraftSnapshot, setSavedDraftSnapshot] = useState<ResumeData>(() =>
     cloneResumeData(DEFAULT_RESUME_DATA)
@@ -312,7 +319,9 @@ export const ResumeEditor: React.FC = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [isHeaderMenuOpen, setIsHeaderMenuOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const headerMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -530,10 +539,144 @@ export const ResumeEditor: React.FC = () => {
   const activeMeta = SECTION_META[activeIndex] ?? SECTION_META[0];
   const progressPct = Math.round((activeIndex / Math.max(1, SECTION_META.length - 1)) * 100);
 
+  useEffect(() => {
+    if (!isHeaderMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (headerMenuRef.current && !headerMenuRef.current.contains(e.target as Node)) {
+        setIsHeaderMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsHeaderMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isHeaderMenuOpen]);
+
   const isBusy = isSavingDraft || isPublishing || isLoading;
+
+  const headerPopoverContent = (
+    <div ref={headerMenuRef} className="re-hdr-menu-wrap font-mono">
+      <button
+        type="button"
+        className={`re-hdr-menu-trigger ${isHeaderMenuOpen ? 'is-open' : ''}`}
+        aria-haspopup="menu"
+        aria-expanded={isHeaderMenuOpen}
+        aria-controls="re-header-actions-menu"
+        onClick={() => setIsHeaderMenuOpen((v) => !v)}
+      >
+        {isDraftDirty && (
+          <span className="re-hdr-dirty-dot" title="Unsaved draft changes" aria-hidden="true" />
+        )}
+        <span>ACTIONS</span>
+        <span className="re-hdr-caret" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+
+      {isHeaderMenuOpen && (
+        <div
+          id="re-header-actions-menu"
+          className="re-hdr-menu-popover"
+          role="menu"
+          aria-label="Resume quick actions"
+        >
+          <span className="re-hdr-menu-group-label">PREVIEW</span>
+          <button
+            type="button"
+            role="menuitem"
+            className="re-hdr-menu-item"
+            disabled={isLoading}
+            onClick={() => {
+              setIsHeaderMenuOpen(false);
+              setIsPdfPreviewOpen(true);
+            }}
+          >
+            <span>PREVIEW PDF</span>
+            <span className="re-hdr-menu-tag">.PDF</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="re-hdr-menu-item"
+            disabled={isLoading}
+            onClick={() => {
+              setIsHeaderMenuOpen(false);
+              setIsPreviewOpen(true);
+            }}
+          >
+            <span>PREVIEW MODAL</span>
+            <span className="re-hdr-menu-tag">UI</span>
+          </button>
+
+          <div className="re-hdr-menu-sep" role="separator" />
+          <span className="re-hdr-menu-group-label">PERSIST</span>
+          <button
+            type="button"
+            role="menuitem"
+            className="re-hdr-menu-item"
+            disabled={!isDraftDirty || isBusy}
+            onClick={() => {
+              setIsHeaderMenuOpen(false);
+              handleSaveDraft();
+            }}
+          >
+            <span>{isSavingDraft ? 'SAVING...' : 'SAVE DRAFT'}</span>
+            {isDraftDirty && <span className="re-hdr-menu-tag is-olive">MOD</span>}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="re-hdr-menu-item is-primary"
+            disabled={(!hasUnpublishedChanges && !isDraftDirty) || isBusy}
+            onClick={() => {
+              setIsHeaderMenuOpen(false);
+              handlePublish();
+            }}
+          >
+            <span>{isPublishing ? 'PUBLISHING...' : 'PUBLISH ↗'}</span>
+          </button>
+
+          <div className="re-hdr-menu-sep" role="separator" />
+          <span className="re-hdr-menu-group-label">DATA JSON</span>
+          <button
+            type="button"
+            role="menuitem"
+            className="re-hdr-menu-item"
+            disabled={isLoading}
+            onClick={() => {
+              setIsHeaderMenuOpen(false);
+              handleExportJson();
+            }}
+          >
+            <span>EXPORT JSON</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="re-hdr-menu-item"
+            disabled={isLoading}
+            onClick={() => {
+              setIsHeaderMenuOpen(false);
+              fileInputRef.current?.click();
+            }}
+          >
+            <span>IMPORT JSON</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="re-root">
+      {headerActionsContainer ? createPortal(headerPopoverContent, headerActionsContainer) : null}
       <div className="admin-header-row">
         <div>
           <span className="admin-eyebrow font-mono">DOSSIER &amp; CV MANAGEMENT</span>

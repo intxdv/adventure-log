@@ -131,13 +131,24 @@
 .admin-inset-header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.admin-inset-header-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .admin-inset-sep {
   width: 1px;
   height: 18px;
   background-color: var(--hairline-strong);
+  flex-shrink: 0;
 }
 
 .admin-inset-crumb {
@@ -145,6 +156,9 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--color-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .admin-main {
