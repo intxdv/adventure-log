@@ -123,6 +123,50 @@ function addUriAnnotation(
   }
 }
 
+function drawJustifiedLine(
+  page: PDFPage,
+  line: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  font: PDFFont,
+  fontSize: number,
+  color: ReturnType<typeof rgb>,
+  isLastLine: boolean
+) {
+  if (isLastLine) {
+    page.drawText(line, { x, y, size: fontSize, font, color });
+    return;
+  }
+
+  const words = line.split(' ').filter(Boolean);
+  if (words.length <= 1) {
+    page.drawText(line, { x, y, size: fontSize, font, color });
+    return;
+  }
+
+  const totalWordsWidth = words.reduce(
+    (sum, word) => sum + font.widthOfTextAtSize(word, fontSize),
+    0
+  );
+  const gapCount = words.length - 1;
+  const gapWidth = (maxWidth - totalWordsWidth) / gapCount;
+  const normalSpaceWidth = font.widthOfTextAtSize(' ', fontSize);
+
+  // Guard against overly stretched gaps on rare short lines
+  if (gapWidth <= 0 || gapWidth > normalSpaceWidth * 4) {
+    page.drawText(line, { x, y, size: fontSize, font, color });
+    return;
+  }
+
+  let cursorX = x;
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    page.drawText(word, { x: cursorX, y, size: fontSize, font, color });
+    cursorX += font.widthOfTextAtSize(word, fontSize) + gapWidth;
+  }
+}
+
 export async function buildResumePdfBlob(
   data: ResumeData
 ): Promise<{ blob: Blob; bytes: Uint8Array; filename: string }> {
@@ -235,22 +279,26 @@ export async function buildResumePdfBlob(
     cursorY -= 4;
   }
 
-  // 2. Summary paragraph (directly below header, matching reference style)
+  // 2. Summary paragraph (directly below header, justified like reference)
   if (data.summary.trim()) {
     const summarySize = 9.4;
     const summaryLineHeight = 12.6;
     const lines = wrapText(data.summary, fontRegular, summarySize, CONTENT_WIDTH);
-    for (const line of lines) {
+    lines.forEach((line, idx) => {
       ensureSpace(summaryLineHeight);
-      page.drawText(line, {
-        x: MARGIN_X,
-        y: cursorY - summarySize,
-        size: summarySize,
-        font: fontRegular,
-        color: INK_BLACK,
-      });
+      drawJustifiedLine(
+        page,
+        line,
+        MARGIN_X,
+        cursorY - summarySize,
+        CONTENT_WIDTH,
+        fontRegular,
+        summarySize,
+        INK_BLACK,
+        idx === lines.length - 1
+      );
       cursorY -= summaryLineHeight;
-    }
+    });
     cursorY -= 7;
   }
 
@@ -294,15 +342,19 @@ export async function buildResumePdfBlob(
         color: INK_BLACK,
       });
 
-      lines.forEach((line) => {
+      lines.forEach((line, idx) => {
         ensureSpace(lineHeight);
-        page.drawText(line, {
-          x: MARGIN_X + textIndent,
-          y: cursorY - bulletSize,
-          size: bulletSize,
-          font: fontRegular,
-          color: INK_BLACK,
-        });
+        drawJustifiedLine(
+          page,
+          line,
+          MARGIN_X + textIndent,
+          cursorY - bulletSize,
+          maxBulletWidth,
+          fontRegular,
+          bulletSize,
+          INK_BLACK,
+          idx === lines.length - 1
+        );
         cursorY -= lineHeight;
       });
     }

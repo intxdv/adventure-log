@@ -34,8 +34,8 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
     if (!el) return;
 
     const measure = () => {
-      const nextWidth = Math.max(260, el.clientWidth - 28);
-      setContainerWidth(nextWidth);
+      const nextWidth = Math.max(260, Math.floor(el.clientWidth - 28));
+      setContainerWidth((prev) => (Math.abs(prev - nextWidth) > 2 ? nextWidth : prev));
     };
     measure();
 
@@ -66,7 +66,7 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSettledZoom(zoomMultiplier);
-    }, 110);
+    }, 80);
     return () => window.clearTimeout(timer);
   }, [zoomMultiplier]);
 
@@ -78,8 +78,8 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
     const canvases = host.querySelectorAll<HTMLCanvasElement>('.re-pdf-canvas-page');
     canvases.forEach((canvas) => {
       const ratio = Number(canvas.dataset.aspectRatio || '1.4142');
-      const cssW = Math.round(baseFitWidth * zoomMultiplier);
-      const cssH = Math.round(cssW * ratio);
+      const cssW = Math.floor(baseFitWidth * zoomMultiplier);
+      const cssH = Math.floor(cssW * ratio);
       canvas.style.width = `${cssW}px`;
       canvas.style.height = `${cssH}px`;
     });
@@ -96,9 +96,10 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
       .then(async (pdfDoc) => {
         if (cancelled) return;
         const total = pdfDoc.numPages;
-        // Supersample at least 2.4x so small serif fonts remain crisp on 1x and HiDPI screens
-        const qualityMultiplier = Math.max(window.devicePixelRatio || 1, 2.4);
-        const targetCssWidth = Math.min(containerWidth, maxPageWidth) * settledZoom;
+        // Exact integer 2x (or devicePixelRatio on HiDPI) avoids fractional raster aliasing
+        const dpr = window.devicePixelRatio || 1;
+        const outputScale = dpr >= 2 ? dpr : 2;
+        const targetCssWidth = Math.floor(Math.min(containerWidth, maxPageWidth) * settledZoom);
         const renderedCanvases: HTMLCanvasElement[] = [];
 
         for (let pageNum = 1; pageNum <= total; pageNum++) {
@@ -107,15 +108,17 @@ export const PdfCanvasViewer: React.FC<PdfCanvasViewerProps> = ({
           const unscaledViewport = page.getViewport({ scale: 1 });
           const aspectRatio = unscaledViewport.height / unscaledViewport.width;
           const cssScale = targetCssWidth / unscaledViewport.width;
-          const renderViewport = page.getViewport({ scale: cssScale * qualityMultiplier });
+          const cssW = Math.floor(unscaledViewport.width * cssScale);
+          const cssH = Math.floor(unscaledViewport.height * cssScale);
+          const renderViewport = page.getViewport({ scale: cssScale * outputScale });
 
           const canvas = document.createElement('canvas');
           canvas.className = 're-pdf-canvas-page';
           canvas.dataset.aspectRatio = String(aspectRatio);
-          canvas.width = Math.floor(renderViewport.width);
-          canvas.height = Math.floor(renderViewport.height);
-          canvas.style.width = `${Math.round(unscaledViewport.width * cssScale)}px`;
-          canvas.style.height = `${Math.round(unscaledViewport.height * cssScale)}px`;
+          canvas.width = Math.round(cssW * outputScale);
+          canvas.height = Math.round(cssH * outputScale);
+          canvas.style.width = `${cssW}px`;
+          canvas.style.height = `${cssH}px`;
 
           const ctx = canvas.getContext('2d');
           if (!ctx) continue;
