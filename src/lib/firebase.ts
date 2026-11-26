@@ -15,12 +15,15 @@ import {
 } from 'firebase/firestore';
 import {
   getAuth,
-  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
   signOut,
   onAuthStateChanged,
   type Auth,
   type User,
 } from 'firebase/auth';
+
+export const ALLOWED_ADMIN_EMAIL = 'selvagant@gmail.com';
 import { DEFAULT_RESUME_DATA, cloneResumeData, normalizeResumeData } from '../data/resume';
 import type { LogbookMemo, ResumeData } from '../types';
 
@@ -249,21 +252,45 @@ export async function deleteMemo(id: string): Promise<{ ok: boolean; error?: str
   return { ok: true };
 }
 
-export async function signInAdmin(
-  email: string,
-  password: string
-): Promise<{ ok: boolean; error?: string }> {
+export async function signInAdminWithGoogle(): Promise<{ ok: boolean; error?: string }> {
   if (!auth) {
     return { ok: false, error: 'Firebase Auth is not configured.' };
   }
 
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({
+    prompt: 'select_account',
+    login_hint: ALLOWED_ADMIN_EMAIL,
+  });
+
   try {
-    await signInWithEmailAndPassword(auth, email.trim(), password);
+    const credential = await signInWithPopup(auth, provider);
+    const signedEmail = credential.user.email?.toLowerCase() ?? '';
+    if (signedEmail !== ALLOWED_ADMIN_EMAIL) {
+      await signOut(auth);
+      return {
+        ok: false,
+        error: `Access denied for ${credential.user.email || 'this account'}. Only ${ALLOWED_ADMIN_EMAIL} is authorized.`,
+      };
+    }
     return { ok: true };
   } catch (err) {
+    const code =
+      err && typeof err === 'object' && 'code' in err
+        ? String((err as { code: string }).code)
+        : '';
+    if (code === 'auth/popup-closed-by-user') {
+      return { ok: false, error: 'Sign-in popup was closed before completing authentication.' };
+    }
+    if (code === 'auth/popup-blocked') {
+      return {
+        ok: false,
+        error: 'Popup was blocked by your browser. Allow popups for this site and try again.',
+      };
+    }
     return {
       ok: false,
-      error: err instanceof Error ? err.message : 'Failed to sign in.',
+      error: err instanceof Error ? err.message : 'Google sign-in failed.',
     };
   }
 }
@@ -278,7 +305,14 @@ export function onAdminAuthChanged(cb: (user: User | null) => void): () => void 
     cb(null);
     return () => {};
   }
-  return onAuthStateChanged(auth, cb);
+  return onAuthStateChanged(auth, (user) => {
+    if (user && user.email?.toLowerCase() !== ALLOWED_ADMIN_EMAIL) {
+      void signOut(auth);
+      cb(null);
+      return;
+    }
+    cb(user);
+  });
 }
 
 export function formatRelativeTime(isoDate: string): string {

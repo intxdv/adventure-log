@@ -76,7 +76,7 @@
 .admin-sb-avatar-img {
   width: 32px;
   height: 32px;
-  border-radius: 2px;
+  border-radius: 50%;
   object-fit: cover;
   object-position: center top;
   border: 1px solid var(--hairline-strong);
@@ -358,6 +358,17 @@
   outline-offset: 2px;
 }
 
+.admin-auth-hint {
+  padding: 10px 12px;
+  background-color: var(--color-canvas);
+  border: 1px dashed var(--hairline-strong);
+  border-radius: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-olive);
+}
+
 .admin-auth-error {
   margin: 0;
   padding: 10px 12px;
@@ -380,6 +391,13 @@
   letter-spacing: 0.1em;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out-quad);
+}
+
+.admin-google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .admin-login-btn:hover:not(:disabled) {

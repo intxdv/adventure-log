@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ALLOWED_ADMIN_EMAIL,
   deleteMemo,
   fetchAllMemos,
   formatRelativeTime,
   isFirebaseConfigured,
   onAdminAuthChanged,
-  signInAdmin,
+  signInAdminWithGoogle,
   signOutAdmin,
   toggleMemoPinned,
   updateMemoApproval,
 } from '../lib/firebase';
-import { useCursorMode } from '../lib/cursorMode';
 import type { LogbookMemo } from '../types';
 import {
   Sidebar,
@@ -80,7 +80,6 @@ const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || (imp
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
 
 export const AdminLogbook: React.FC = () => {
-  const [cursorMode, updateCursorMode] = useCursorMode();
   const [activeModule, setActiveModule] = useState<AdminModule>(() => {
     if (typeof window === 'undefined') return 'logbook';
     const tab = new URLSearchParams(window.location.search).get('tab');
@@ -93,10 +92,6 @@ export const AdminLogbook: React.FC = () => {
   const [authChecking, setAuthChecking] = useState<boolean>(isFirebaseConfigured);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const [headerActionsEl, setHeaderActionsEl] = useState<HTMLDivElement | null>(null);
-
-  // Firebase Email/Password auth form state
-  const [emailInput, setEmailInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
 
   // Local sandbox PIN auth form state
   const [pinInput, setPinInput] = useState('');
@@ -161,20 +156,12 @@ export const AdminLogbook: React.FC = () => {
     }
   };
 
-  const handleFirebaseSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput.trim() || !passwordInput) {
-      setAuthError('Email and password are required.');
-      return;
-    }
-
+  const handleGoogleSignIn = async () => {
     setIsSigningIn(true);
     setAuthError(null);
-    const res = await signInAdmin(emailInput, passwordInput);
+    const res = await signInAdminWithGoogle();
     if (!res.ok) {
       setAuthError(res.error || 'Authentication failed.');
-    } else {
-      setPasswordInput('');
     }
     setIsSigningIn(false);
   };
@@ -297,48 +284,21 @@ export const AdminLogbook: React.FC = () => {
           ) : (
             <section className="admin-login-card" aria-labelledby="admin-login-heading">
               <span className="admin-eyebrow font-mono">
-                {isFirebaseConfigured ? '00 / FIREBASE AUTH GATE' : '00 / SANDBOX PIN GATE'}
+                {isFirebaseConfigured ? '00 / GOOGLE AUTH GATE' : '00 / SANDBOX PIN GATE'}
               </span>
               <h1 id="admin-login-heading" className="admin-title font-display">
                 Postbox <em className="font-serif">Curation.</em>
               </h1>
               <p className="admin-subtitle font-body">
                 {isFirebaseConfigured
-                  ? 'Sign in with your curator credentials to review dispatches and edit your resume.'
+                  ? 'Sign in with your authorized Google account to review dispatches and edit your resume.'
                   : 'Enter your local curator PIN to access the admin console.'}
               </p>
 
               {isFirebaseConfigured ? (
-                <form onSubmit={handleFirebaseSignIn} className="admin-login-form">
-                  <div className="admin-field">
-                    <label htmlFor="admin-email-input" className="admin-field-label font-mono">
-                      CURATOR EMAIL
-                    </label>
-                    <input
-                      id="admin-email-input"
-                      type="email"
-                      autoComplete="email"
-                      value={emailInput}
-                      onChange={(e) => setEmailInput(e.target.value)}
-                      placeholder="curator@adventure-log.dev"
-                      className="admin-input font-mono"
-                      autoFocus
-                    />
-                  </div>
-
-                  <div className="admin-field">
-                    <label htmlFor="admin-password-input" className="admin-field-label font-mono">
-                      PASSWORD
-                    </label>
-                    <input
-                      id="admin-password-input"
-                      type="password"
-                      autoComplete="current-password"
-                      value={passwordInput}
-                      onChange={(e) => setPasswordInput(e.target.value)}
-                      placeholder="Enter password"
-                      className="admin-input font-mono"
-                    />
+                <div className="admin-login-form">
+                  <div className="admin-auth-hint font-mono">
+                    AUTHORIZED: {ALLOWED_ADMIN_EMAIL}
                   </div>
 
                   {authError && (
@@ -348,13 +308,37 @@ export const AdminLogbook: React.FC = () => {
                   )}
 
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={handleGoogleSignIn}
                     disabled={isSigningIn}
-                    className="admin-login-btn font-mono"
+                    className="admin-login-btn admin-google-btn font-mono"
                   >
-                    {isSigningIn ? 'AUTHENTICATING...' : 'SIGN IN TO CONSOLE ↗'}
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="#EA4335"
+                        d="M12 10.2v3.9h5.4c-.2 1.3-.9 2.4-2 3.1l3.2 2.5c1.9-1.7 3-4.3 3-7.3 0-.7-.1-1.4-.2-2.2H12z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 22c2.7 0 5-1 6.6-2.6l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.9-1.8-5.7-4.2l-3.3 2.5C4.7 19.6 8.1 22 12 22z"
+                      />
+                      <path
+                        fill="#4A90E2"
+                        d="M6.3 13.6c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9L3 7.3C2.4 8.6 2 10.1 2 11.7s.4 3.1 1 4.4l3.3-2.5z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M12 5.6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.5 14.7 1.5 12 1.5 8.1 1.5 4.7 3.9 3 7.3l3.3 2.5C7.1 7.4 9.4 5.6 12 5.6z"
+                      />
+                    </svg>
+                    <span>{isSigningIn ? 'SIGNING IN...' : 'SIGN IN WITH GOOGLE ↗'}</span>
                   </button>
-                </form>
+                </div>
               ) : (
                 <form onSubmit={handlePinSubmit} className="admin-login-form">
                   <div className="admin-field">
@@ -498,39 +482,6 @@ export const AdminLogbook: React.FC = () => {
           )}
 
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                onClick={() =>
-                  updateCursorMode(cursorMode === 'tactical' ? 'default' : 'tactical')
-                }
-                tooltip={
-                  cursorMode === 'tactical'
-                    ? 'Cursor: Tactical (Switch to Default)'
-                    : 'Cursor: Default (Switch to Tactical)'
-                }
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <circle cx="12" cy="12" r="2" />
-                  <line x1="12" y1="2" x2="12" y2="5" />
-                  <line x1="12" y1="19" x2="12" y2="22" />
-                  <line x1="2" y1="12" x2="5" y2="12" />
-                  <line x1="19" y1="12" x2="22" y2="12" />
-                </svg>
-                <span className="sb-btn-label">
-                  CURSOR: {cursorMode === 'tactical' ? 'TACTICAL' : 'DEFAULT'}
-                </span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={handleSignOut}
