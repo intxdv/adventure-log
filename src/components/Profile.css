@@ -978,5 +978,156 @@
   }
 }
 
+/* ==========================================================================
+   Live ATS Resume Print Sheet (Hidden on screen, active on @media print)
+   ========================================================================== */
+
+.ats-print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body > *:not(#ats-resume-print-sheet) {
+    display: none !important;
+  }
+
+  #ats-resume-print-sheet {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10pt !important;
+    line-height: 1.42 !important;
+  }
+
+  .ats-header {
+    border-bottom: 1.5px solid #111111;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .ats-name {
+    margin: 0 0 2px;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 18pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+    color: #000000 !important;
+  }
+
+  .ats-headline {
+    margin: 0 0 4px;
+    font-size: 10.5pt !important;
+    font-weight: 600 !important;
+    color: #222222 !important;
+  }
+
+  .ats-contact {
+    margin: 0;
+    font-size: 9pt !important;
+    color: #333333 !important;
+  }
+
+  .ats-section {
+    margin-bottom: 12px;
+  }
+
+  .ats-section-title {
+    margin: 0 0 6px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #888888;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    color: #000000 !important;
+  }
+
+  .ats-summary {
+    margin: 0;
+    font-size: 9.8pt !important;
+    color: #111111 !important;
+    line-height: 1.45 !important;
+  }
+
+  .ats-entry {
+    margin-bottom: 9px;
+    break-inside: avoid;
+  }
+
+  .ats-entry:last-child {
+    margin-bottom: 0;
+  }
+
+  .ats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .ats-entry-title {
+    font-size: 10.2pt !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+  }
+
+  .ats-entry-subtitle {
+    font-size: 9.5pt !important;
+    font-style: italic;
+    color: #222222 !important;
+  }
+
+  .ats-entry-meta {
+    font-size: 9pt !important;
+    color: #333333 !important;
+    white-space: nowrap;
+  }
+
+  .ats-bullets {
+    margin: 3px 0 0 16px !important;
+    padding: 0 !important;
+    list-style: disc !important;
+  }
+
+  .ats-bullets li {
+    margin-bottom: 2px;
+    font-size: 9.5pt !important;
+    color: #111111 !important;
+    line-height: 1.4 !important;
+  }
+
+  .ats-skills-list {
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+  }
+
+  .ats-skills-list li {
+    margin-bottom: 3px;
+    font-size: 9.5pt !important;
+    color: #111111 !important;
+    line-height: 1.4 !important;
+  }
+}
+
 
 
