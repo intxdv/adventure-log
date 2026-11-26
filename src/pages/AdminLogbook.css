@@ -219,6 +219,60 @@
   cursor: not-allowed;
 }
 
+/* Workspace Module Switcher */
+.admin-module-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline-base);
+}
+
+.admin-module-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 2px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out-quad),
+    border-color var(--duration-fast) var(--ease-out-quad),
+    color var(--duration-fast) var(--ease-out-quad);
+}
+
+.admin-module-btn:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.admin-module-btn.active {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.admin-module-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 2px;
+  background-color: var(--color-olive);
+  color: var(--color-canvas);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
 /* Workspace Header */
 .admin-header-row {
   display: flex;

@@ -11,14 +11,21 @@ import {
   updateMemoApproval,
 } from '../lib/firebase';
 import type { LogbookMemo } from '../types';
+import { ResumeEditor } from '../components/admin/ResumeEditor';
 import './AdminLogbook.css';
 
 type FilterTab = 'pending' | 'approved' | 'all';
+type AdminModule = 'logbook' | 'resume';
 
 const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || (import.meta.env.DEV ? '123157' : '');
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
 
 export const AdminLogbook: React.FC = () => {
+  const [activeModule, setActiveModule] = useState<AdminModule>(() => {
+    if (typeof window === 'undefined') return 'logbook';
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    return tab === 'resume' ? 'resume' : 'logbook';
+  });
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
     if (isFirebaseConfigured) return false;
     return sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
@@ -119,6 +126,19 @@ export const AdminLogbook: React.FC = () => {
     } else {
       sessionStorage.removeItem(SESSION_AUTH_KEY);
       setIsAuthorized(false);
+    }
+  };
+
+  const handleModuleChange = (module: AdminModule) => {
+    setActiveModule(module);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (module === 'resume') {
+        url.searchParams.set('tab', 'resume');
+      } else {
+        url.searchParams.delete('tab');
+      }
+      window.history.replaceState({}, '', url.toString());
     }
   };
 
@@ -324,7 +344,33 @@ export const AdminLogbook: React.FC = () => {
           </section>
         ) : (
           <main className="admin-workspace">
-            <div className="admin-header-row">
+            <nav className="admin-module-switcher font-mono" aria-label="Admin modules">
+              <button
+                type="button"
+                className={`admin-module-btn ${activeModule === 'logbook' ? 'active' : ''}`}
+                aria-current={activeModule === 'logbook' ? 'page' : undefined}
+                onClick={() => handleModuleChange('logbook')}
+              >
+                <span>01 // POSTBOX CURATION</span>
+                {pendingCount > 0 && (
+                  <span className="admin-module-badge">{pendingCount}</span>
+                )}
+              </button>
+              <button
+                type="button"
+                className={`admin-module-btn ${activeModule === 'resume' ? 'active' : ''}`}
+                aria-current={activeModule === 'resume' ? 'page' : undefined}
+                onClick={() => handleModuleChange('resume')}
+              >
+                <span>02 // RESUME EDITOR</span>
+              </button>
+            </nav>
+
+            {activeModule === 'resume' ? (
+              <ResumeEditor />
+            ) : (
+              <>
+                <div className="admin-header-row">
               <div>
                 <span className="admin-eyebrow font-mono">DISPATCH MODERATION</span>
                 <h1 className="admin-title font-display">
@@ -533,6 +579,8 @@ export const AdminLogbook: React.FC = () => {
                   );
                 })}
               </div>
+            )}
+              </>
             )}
           </main>
         )}

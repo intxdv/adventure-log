@@ -1,0 +1,1017 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  DEFAULT_RESUME_DATA,
+  cloneResumeData,
+  createEmptyResumeEntry,
+  createEmptySkillGroup,
+  createEmptySpecItem,
+  normalizeResumeData,
+} from '../../data/resume';
+import { fetchResume, saveResume, type ResumeDataSource } from '../../lib/firebase';
+import type { ResumeData, ResumeEntry, ResumeSkillGroup, ResumeSpecItem } from '../../types';
+import { AtsResumePrint } from '../AtsResumePrint';
+import { ResumeModal } from '../ResumeModal';
+import './ResumeEditor.css';
+
+type EditorSection =
+  | 'header'
+  | 'summary'
+  | 'education'
+  | 'experience'
+  | 'projects'
+  | 'skills'
+  | 'links';
+
+type EntryListKey = 'education' | 'experience' | 'projects';
+
+function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
+  const target = index + direction;
+  if (target < 0 || target >= items.length) return items;
+  const next = [...items];
+  const [moved] = next.splice(index, 1);
+  next.splice(target, 0, moved);
+  return next;
+}
+
+function serializeComparable(data: ResumeData): string {
+  const { updatedAt: _ignored, ...rest } = data;
+  return JSON.stringify(rest);
+}
+
+interface EntrySectionEditorProps {
+  sectionTitle: string;
+  sectionCode: string;
+  addLabel: string;
+  titleLabel: string;
+  locationLabel: string;
+  subtitleLabel: string;
+  periodLabel: string;
+  entries: ResumeEntry[];
+  prefix: string;
+  onChange: (next: ResumeEntry[]) => void;
+}
+
+const EntrySectionEditor: React.FC<EntrySectionEditorProps> = ({
+  sectionTitle,
+  sectionCode,
+  addLabel,
+  titleLabel,
+  locationLabel,
+  subtitleLabel,
+  periodLabel,
+  entries,
+  prefix,
+  onChange,
+}) => {
+  const updateEntry = (index: number, patch: Partial<ResumeEntry>) => {
+    onChange(entries.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  };
+
+  const updateBullet = (entryIndex: number, bulletIndex: number, value: string) => {
+    const target = entries[entryIndex];
+    if (!target) return;
+    const nextBullets = target.bullets.map((b, i) => (i === bulletIndex ? value : b));
+    updateEntry(entryIndex, { bullets: nextBullets });
+  };
+
+  const addBullet = (entryIndex: number) => {
+    const target = entries[entryIndex];
+    if (!target) return;
+    updateEntry(entryIndex, { bullets: [...target.bullets, ''] });
+  };
+
+  const removeBullet = (entryIndex: number, bulletIndex: number) => {
+    const target = entries[entryIndex];
+    if (!target) return;
+    updateEntry(entryIndex, {
+      bullets: target.bullets.filter((_, i) => i !== bulletIndex),
+    });
+  };
+
+  const moveBullet = (entryIndex: number, bulletIndex: number, direction: -1 | 1) => {
+    const target = entries[entryIndex];
+    if (!target) return;
+    updateEntry(entryIndex, {
+      bullets: moveItem(target.bullets, bulletIndex, direction),
+    });
+  };
+
+  return (
+    <section className="re-panel" aria-label={sectionTitle}>
+      <div className="re-panel-head">
+        <div>
+          <span className="re-section-code font-mono">{sectionCode}</span>
+          <h2 className="re-panel-title font-display">{sectionTitle}</h2>
+        </div>
+        <button
+          type="button"
+          className="re-btn re-btn-outline font-mono"
+          onClick={() => onChange([...entries, createEmptyResumeEntry(prefix)])}
+        >
+          + {addLabel}
+        </button>
+      </div>
+
+      {entries.length === 0 ? (
+        <div className="re-empty font-mono">
+          NO ENTRIES YET. CLICK &ldquo;+ {addLabel}&rdquo; TO ADD ONE.
+        </div>
+      ) : (
+        <div className="re-cards-stack">
+          {entries.map((entry, idx) => (
+            <article key={entry.id} className="re-entry-card">
+              <div className="re-entry-head font-mono">
+                <span className="re-entry-index">
+                  #{String(idx + 1).padStart(2, '0')} {entry.title.trim() ? `— ${entry.title}` : ''}
+                </span>
+                <div className="re-entry-controls">
+                  <button
+                    type="button"
+                    className="re-icon-btn"
+                    disabled={idx === 0}
+                    onClick={() => onChange(moveItem(entries, idx, -1))}
+                    title="Move entry up"
+                    aria-label={`Move ${entry.title || 'entry'} up`}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="re-icon-btn"
+                    disabled={idx === entries.length - 1}
+                    onClick={() => onChange(moveItem(entries, idx, 1))}
+                    title="Move entry down"
+                    aria-label={`Move ${entry.title || 'entry'} down`}
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    className="re-icon-btn is-danger"
+                    onClick={() => onChange(entries.filter((_, i) => i !== idx))}
+                    title="Remove entry"
+                    aria-label={`Remove ${entry.title || 'entry'}`}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <div className="re-grid-2">
+                <div className="re-field">
+                  <label className="re-label font-mono">{titleLabel}</label>
+                  <input
+                    type="text"
+                    className="re-input"
+                    value={entry.title}
+                    onChange={(e) => updateEntry(idx, { title: e.target.value })}
+                    placeholder="Organization or project name"
+                  />
+                </div>
+                <div className="re-field">
+                  <label className="re-label font-mono">{locationLabel}</label>
+                  <input
+                    type="text"
+                    className="re-input"
+                    value={entry.location}
+                    onChange={(e) => updateEntry(idx, { location: e.target.value })}
+                    placeholder="Semarang, Indonesia / Remote"
+                  />
+                </div>
+                <div className="re-field">
+                  <label className="re-label font-mono">{subtitleLabel}</label>
+                  <input
+                    type="text"
+                    className="re-input"
+                    value={entry.subtitle}
+                    onChange={(e) => updateEntry(idx, { subtitle: e.target.value })}
+                    placeholder="Role, degree, or platform"
+                  />
+                </div>
+                <div className="re-field">
+                  <label className="re-label font-mono">{periodLabel}</label>
+                  <input
+                    type="text"
+                    className="re-input"
+                    value={entry.period}
+                    onChange={(e) => updateEntry(idx, { period: e.target.value })}
+                    placeholder="Jan – May 2026"
+                  />
+                </div>
+              </div>
+
+              <div className="re-bullets-block">
+                <div className="re-bullets-head">
+                  <span className="re-label font-mono">HIGHLIGHTS / BULLET POINTS</span>
+                  <button
+                    type="button"
+                    className="re-btn re-btn-ghost font-mono"
+                    onClick={() => addBullet(idx)}
+                  >
+                    + ADD BULLET
+                  </button>
+                </div>
+
+                {entry.bullets.length === 0 ? (
+                  <p className="re-hint font-mono">No bullets added for this entry.</p>
+                ) : (
+                  <div className="re-bullets-list">
+                    {entry.bullets.map((bullet, bIdx) => (
+                      <div key={bIdx} className="re-bullet-row">
+                        <span className="re-bullet-num font-mono">{bIdx + 1}.</span>
+                        <textarea
+                          rows={2}
+                          className="re-textarea is-compact"
+                          value={bullet}
+                          onChange={(e) => updateBullet(idx, bIdx, e.target.value)}
+                          placeholder="Describe impact, architecture, or measurable result..."
+                        />
+                        <div className="re-bullet-actions font-mono">
+                          <button
+                            type="button"
+                            className="re-icon-btn"
+                            disabled={bIdx === 0}
+                            onClick={() => moveBullet(idx, bIdx, -1)}
+                            title="Move bullet up"
+                            aria-label="Move bullet up"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            className="re-icon-btn"
+                            disabled={bIdx === entry.bullets.length - 1}
+                            onClick={() => moveBullet(idx, bIdx, 1)}
+                            title="Move bullet down"
+                            aria-label="Move bullet down"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            className="re-icon-btn is-danger"
+                            onClick={() => removeBullet(idx, bIdx)}
+                            title="Delete bullet"
+                            aria-label="Delete bullet"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};
+
+export const ResumeEditor: React.FC = () => {
+  const [draft, setDraft] = useState<ResumeData>(() => cloneResumeData(DEFAULT_RESUME_DATA));
+  const [savedSnapshot, setSavedSnapshot] = useState<ResumeData>(() =>
+    cloneResumeData(DEFAULT_RESUME_DATA)
+  );
+  const [source, setSource] = useState<ResumeDataSource>('default');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [activeSection, setActiveSection] = useState<EditorSection>('header');
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchResume().then((result) => {
+      if (cancelled) return;
+      setDraft(cloneResumeData(result.data));
+      setSavedSnapshot(cloneResumeData(result.data));
+      setSource(result.source);
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const isDirty = useMemo(
+    () => serializeComparable(draft) !== serializeComparable(savedSnapshot),
+    [draft, savedSnapshot]
+  );
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
+  const handlePublish = async () => {
+    if (!draft.headline.trim()) {
+      setStatusMessage({ type: 'error', text: 'Headline cannot be empty.' });
+      setActiveSection('header');
+      return;
+    }
+
+    setIsSaving(true);
+    setStatusMessage(null);
+    const res = await saveResume(draft);
+    if (res.ok && res.data) {
+      setDraft(cloneResumeData(res.data));
+      setSavedSnapshot(cloneResumeData(res.data));
+      const refreshed = await fetchResume();
+      setSource(refreshed.source);
+      setStatusMessage({
+        type: 'success',
+        text: 'Resume published. Live modal and ATS print sheet are now updated.',
+      });
+    } else {
+      setStatusMessage({
+        type: 'error',
+        text: res.error || 'Failed to save resume changes.',
+      });
+    }
+    setIsSaving(false);
+  };
+
+  const handleResetToDefault = () => {
+    setDraft(cloneResumeData(DEFAULT_RESUME_DATA));
+    setConfirmReset(false);
+    setStatusMessage({
+      type: 'success',
+      text: 'Loaded baseline default content into draft. Click PUBLISH CHANGES to apply live.',
+    });
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `adventure-log-resume-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const normalized = normalizeResumeData(parsed);
+      setDraft(normalized);
+      setStatusMessage({
+        type: 'success',
+        text: `Imported "${file.name}" into draft. Review and click PUBLISH CHANGES to go live.`,
+      });
+    } catch {
+      setStatusMessage({
+        type: 'error',
+        text: 'Invalid JSON file. Please upload a valid exported resume JSON.',
+      });
+    }
+  };
+
+  const updateSpecItem = (index: number, patch: Partial<ResumeSpecItem>) => {
+    setDraft((prev) => ({
+      ...prev,
+      specStrip: prev.specStrip.map((item, i) => (i === index ? { ...item, ...patch } : item)),
+    }));
+  };
+
+  const updateEntrySection = (key: EntryListKey, next: ResumeEntry[]) => {
+    setDraft((prev) => ({ ...prev, [key]: next }));
+  };
+
+  const updateSkillGroup = (index: number, patch: Partial<ResumeSkillGroup>) => {
+    setDraft((prev) => ({
+      ...prev,
+      skills: prev.skills.map((group, i) => (i === index ? { ...group, ...patch } : group)),
+    }));
+  };
+
+  const sectionTabs: { id: EditorSection; label: string; count?: number }[] = [
+    { id: 'header', label: '00 // HEADER', count: draft.specStrip.length },
+    { id: 'summary', label: '01 // SUMMARY' },
+    { id: 'education', label: '02 // EDUCATION', count: draft.education.length },
+    { id: 'experience', label: '03 // EXPERIENCE', count: draft.experience.length },
+    { id: 'projects', label: '04 // PROJECTS', count: draft.projects.length },
+    { id: 'skills', label: '05 // SKILLS', count: draft.skills.length },
+    { id: 'links', label: '06 // LINKS & PDF' },
+  ];
+
+  const sourceLabel =
+    source === 'firestore'
+      ? '● FIRESTORE LIVE'
+      : source === 'local'
+        ? '● LOCAL SANDBOX STORAGE'
+        : '● DEFAULT BASELINE';
+
+  return (
+    <div className="re-root">
+      <AtsResumePrint data={draft} />
+
+      <div className="admin-header-row">
+        <div>
+          <span className="admin-eyebrow font-mono">DOSSIER &amp; CV MANAGEMENT</span>
+          <h1 className="admin-title font-display">
+            Resume <em className="font-serif">Editor.</em>
+          </h1>
+          <p className="admin-subtitle font-body">
+            Edit sections displayed in the public Resume modal and Live ATS PDF sheet. Changes take
+            effect immediately after publishing.
+          </p>
+        </div>
+
+        <div className="re-top-status font-mono">
+          <span className={`re-source-pill is-${source}`}>{sourceLabel}</span>
+          <span className={`re-dirty-pill ${isDirty ? 'is-dirty' : 'is-clean'}`}>
+            {isDirty ? 'UNSAVED CHANGES' : 'SYNCED'}
+          </span>
+        </div>
+      </div>
+
+      {/* Action Toolbar */}
+      <div className="re-toolbar font-mono">
+        <div className="re-toolbar-group">
+          <button
+            type="button"
+            className="re-btn re-btn-primary"
+            disabled={isSaving || isLoading}
+            onClick={handlePublish}
+          >
+            {isSaving ? 'PUBLISHING...' : isDirty ? 'PUBLISH CHANGES ↗' : 'PUBLISH / SYNC'}
+          </button>
+          <button
+            type="button"
+            className="re-btn re-btn-outline"
+            disabled={isLoading}
+            onClick={() => setIsPreviewOpen(true)}
+          >
+            PREVIEW MODAL
+          </button>
+          <button
+            type="button"
+            className="re-btn re-btn-outline"
+            disabled={isLoading}
+            onClick={() => window.print()}
+          >
+            PRINT ATS PDF
+          </button>
+        </div>
+
+        <div className="re-toolbar-group">
+          <button
+            type="button"
+            className="re-btn re-btn-ghost"
+            disabled={isLoading}
+            onClick={handleExportJson}
+          >
+            EXPORT JSON
+          </button>
+          <button
+            type="button"
+            className="re-btn re-btn-ghost"
+            disabled={isLoading}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            IMPORT JSON
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportJson}
+            className="sr-only"
+            aria-label="Import resume JSON file"
+          />
+
+          {confirmReset ? (
+            <div className="re-confirm-group">
+              <button
+                type="button"
+                className="re-btn re-btn-danger"
+                onClick={handleResetToDefault}
+              >
+                CONFIRM RESET
+              </button>
+              <button
+                type="button"
+                className="re-btn re-btn-ghost"
+                onClick={() => setConfirmReset(false)}
+              >
+                CANCEL
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="re-btn re-btn-ghost is-danger-text"
+              disabled={isLoading}
+              onClick={() => setConfirmReset(true)}
+            >
+              RESET DEFAULT
+            </button>
+          )}
+        </div>
+      </div>
+
+      {statusMessage && (
+        <div
+          className={`re-status-banner font-mono ${
+            statusMessage.type === 'error' ? 'is-error' : 'is-success'
+          }`}
+          role="status"
+          aria-live="polite"
+        >
+          {statusMessage.text}
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="admin-empty font-mono">LOADING RESUME DOSSIER...</div>
+      ) : (
+        <>
+          {/* Section Navigation */}
+          <nav className="re-section-nav font-mono" aria-label="Resume sections">
+            {sectionTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={activeSection === tab.id ? 'page' : undefined}
+                className={`re-nav-btn ${activeSection === tab.id ? 'active' : ''}`}
+                onClick={() => setActiveSection(tab.id)}
+              >
+                <span>{tab.label}</span>
+                {typeof tab.count === 'number' && (
+                  <span className="re-nav-count">({tab.count})</span>
+                )}
+              </button>
+            ))}
+          </nav>
+
+          {/* Active Editor Panel */}
+          {activeSection === 'header' && (
+            <section className="re-panel" aria-label="Header and Spec Strip">
+              <div className="re-panel-head">
+                <div>
+                  <span className="re-section-code font-mono">00 // IDENTITY HEADER</span>
+                  <h2 className="re-panel-title font-display">Headline &amp; Spec Strip</h2>
+                </div>
+                <button
+                  type="button"
+                  className="re-btn re-btn-outline font-mono"
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      specStrip: [...prev.specStrip, createEmptySpecItem()],
+                    }))
+                  }
+                >
+                  + ADD SPEC ITEM
+                </button>
+              </div>
+
+              <div className="re-field re-field-spaced">
+                <label htmlFor="re-headline-input" className="re-label font-mono">
+                  MAIN RESUME HEADLINE
+                </label>
+                <input
+                  id="re-headline-input"
+                  type="text"
+                  className="re-input re-input-lg"
+                  value={draft.headline}
+                  onChange={(e) => setDraft((prev) => ({ ...prev, headline: e.target.value }))}
+                  placeholder="Software Developer & Builder."
+                />
+              </div>
+
+              <div className="re-cards-stack">
+                {draft.specStrip.map((spec, idx) => (
+                  <div key={spec.id} className="re-spec-row">
+                    <div className="re-grid-2 re-spec-inputs">
+                      <div className="re-field">
+                        <label className="re-label font-mono">LABEL</label>
+                        <input
+                          type="text"
+                          className="re-input font-mono"
+                          value={spec.label}
+                          onChange={(e) => updateSpecItem(idx, { label: e.target.value })}
+                          placeholder="IDENTITY"
+                        />
+                      </div>
+                      <div className="re-field">
+                        <label className="re-label font-mono">VALUE</label>
+                        <input
+                          type="text"
+                          className="re-input"
+                          value={spec.value}
+                          onChange={(e) => updateSpecItem(idx, { value: e.target.value })}
+                          placeholder="Syafiq Abiyyu Taqi (Taki)"
+                        />
+                      </div>
+                    </div>
+                    <div className="re-entry-controls font-mono">
+                      <button
+                        type="button"
+                        className="re-icon-btn"
+                        disabled={idx === 0}
+                        onClick={() =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            specStrip: moveItem(prev.specStrip, idx, -1),
+                          }))
+                        }
+                        title="Move up"
+                        aria-label="Move spec item up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="re-icon-btn"
+                        disabled={idx === draft.specStrip.length - 1}
+                        onClick={() =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            specStrip: moveItem(prev.specStrip, idx, 1),
+                          }))
+                        }
+                        title="Move down"
+                        aria-label="Move spec item down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        className="re-icon-btn is-danger"
+                        onClick={() =>
+                          setDraft((prev) => ({
+                            ...prev,
+                            specStrip: prev.specStrip.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        title="Remove spec item"
+                        aria-label="Remove spec item"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {activeSection === 'summary' && (
+            <section className="re-panel" aria-label="Professional Summary">
+              <div className="re-panel-head">
+                <div>
+                  <span className="re-section-code font-mono">01 // OVERVIEW</span>
+                  <h2 className="re-panel-title font-display">Professional Summary</h2>
+                </div>
+                <span className="re-char-count font-mono">{draft.summary.length} CHARS</span>
+              </div>
+
+              <div className="re-field">
+                <label htmlFor="re-summary-input" className="re-label font-mono">
+                  SUMMARY PARAGRAPH
+                </label>
+                <textarea
+                  id="re-summary-input"
+                  rows={6}
+                  className="re-textarea"
+                  value={draft.summary}
+                  onChange={(e) => setDraft((prev) => ({ ...prev, summary: e.target.value }))}
+                  placeholder="Write a concise summary of your background, focus areas, and engineering craft..."
+                />
+              </div>
+            </section>
+          )}
+
+          {activeSection === 'education' && (
+            <EntrySectionEditor
+              sectionCode="02 // ACADEMIC RECORD"
+              sectionTitle="Education"
+              addLabel="ADD EDUCATION"
+              titleLabel="INSTITUTION"
+              locationLabel="LOCATION"
+              subtitleLabel="DEGREE / PROGRAM & GPA"
+              periodLabel="PERIOD"
+              entries={draft.education}
+              prefix="edu"
+              onChange={(next) => updateEntrySection('education', next)}
+            />
+          )}
+
+          {activeSection === 'experience' && (
+            <EntrySectionEditor
+              sectionCode="03 // WORK & LEADERSHIP"
+              sectionTitle="Experience"
+              addLabel="ADD EXPERIENCE"
+              titleLabel="ORGANIZATION / COMPANY"
+              locationLabel="LOCATION"
+              subtitleLabel="ROLE / POSITION"
+              periodLabel="PERIOD"
+              entries={draft.experience}
+              prefix="exp"
+              onChange={(next) => updateEntrySection('experience', next)}
+            />
+          )}
+
+          {activeSection === 'projects' && (
+            <EntrySectionEditor
+              sectionCode="04 // SELECTED WORK"
+              sectionTitle="Selected Projects"
+              addLabel="ADD PROJECT"
+              titleLabel="PROJECT TITLE"
+              locationLabel="PLATFORM / CONTEXT"
+              subtitleLabel="SUBTITLE / TYPE"
+              periodLabel="PERIOD"
+              entries={draft.projects}
+              prefix="proj"
+              onChange={(next) => updateEntrySection('projects', next)}
+            />
+          )}
+
+          {activeSection === 'skills' && (
+            <section className="re-panel" aria-label="Technical Skills">
+              <div className="re-panel-head">
+                <div>
+                  <span className="re-section-code font-mono">05 // CAPABILITIES</span>
+                  <h2 className="re-panel-title font-display">Technical Skills &amp; Languages</h2>
+                </div>
+                <button
+                  type="button"
+                  className="re-btn re-btn-outline font-mono"
+                  onClick={() =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      skills: [...prev.skills, createEmptySkillGroup()],
+                    }))
+                  }
+                >
+                  + ADD SKILL GROUP
+                </button>
+              </div>
+
+              <div className="re-cards-stack">
+                {draft.skills.map((group, idx) => (
+                  <div key={group.id} className="re-entry-card">
+                    <div className="re-entry-head font-mono">
+                      <span className="re-entry-index">
+                        #{String(idx + 1).padStart(2, '0')}{' '}
+                        {group.category.trim() ? `— ${group.category}` : ''}
+                      </span>
+                      <div className="re-entry-controls">
+                        <button
+                          type="button"
+                          className="re-icon-btn"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              skills: moveItem(prev.skills, idx, -1),
+                            }))
+                          }
+                          title="Move up"
+                          aria-label="Move skill group up"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className="re-icon-btn"
+                          disabled={idx === draft.skills.length - 1}
+                          onClick={() =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              skills: moveItem(prev.skills, idx, 1),
+                            }))
+                          }
+                          title="Move down"
+                          aria-label="Move skill group down"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          className="re-icon-btn is-danger"
+                          onClick={() =>
+                            setDraft((prev) => ({
+                              ...prev,
+                              skills: prev.skills.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          title="Remove skill group"
+                          aria-label="Remove skill group"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="re-grid-skills">
+                      <div className="re-field">
+                        <label className="re-label font-mono">CATEGORY LABEL</label>
+                        <input
+                          type="text"
+                          className="re-input font-mono"
+                          value={group.category}
+                          onChange={(e) => updateSkillGroup(idx, { category: e.target.value })}
+                          placeholder="LANGUAGES"
+                        />
+                      </div>
+                      <div className="re-field">
+                        <label className="re-label font-mono">SKILLS / TOOLS (COMMA SEPARATED)</label>
+                        <textarea
+                          rows={2}
+                          className="re-textarea is-compact"
+                          value={group.items}
+                          onChange={(e) => updateSkillGroup(idx, { items: e.target.value })}
+                          placeholder="TypeScript, Dart, Python, React 19..."
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {activeSection === 'links' && (
+            <section className="re-panel" aria-label="Links and PDF Export Settings">
+              <div className="re-panel-head">
+                <div>
+                  <span className="re-section-code font-mono">06 // ACTIONS &amp; EXPORT</span>
+                  <h2 className="re-panel-title font-display">Footer Links &amp; PDF Behavior</h2>
+                </div>
+              </div>
+
+              <div className="re-pdf-mode-box">
+                <span className="re-label font-mono">DOWNLOAD PDF BUTTON BEHAVIOR</span>
+                <div className="re-mode-options">
+                  <label className={`re-mode-card ${draft.links.pdfMode === 'ats-print' ? 'is-selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="pdfMode"
+                      value="ats-print"
+                      checked={draft.links.pdfMode === 'ats-print'}
+                      onChange={() =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          links: { ...prev.links, pdfMode: 'ats-print' },
+                        }))
+                      }
+                    />
+                    <div>
+                      <strong className="font-mono">LIVE ATS PRINT / SAVE-TO-PDF (RECOMMENDED)</strong>
+                      <p>
+                        Generates a clean single-column ATS resume directly from your latest edited
+                        data via browser Print/Save as PDF.
+                      </p>
+                    </div>
+                  </label>
+
+                  <label className={`re-mode-card ${draft.links.pdfMode === 'custom-url' ? 'is-selected' : ''}`}>
+                    <input
+                      type="radio"
+                      name="pdfMode"
+                      value="custom-url"
+                      checked={draft.links.pdfMode === 'custom-url'}
+                      onChange={() =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          links: { ...prev.links, pdfMode: 'custom-url' },
+                        }))
+                      }
+                    />
+                    <div>
+                      <strong className="font-mono">CUSTOM PDF URL / STATIC FILE</strong>
+                      <p>
+                        Points DOWNLOAD PDF to a static path (like{' '}
+                        <code>/resume-syafiq-abiyyu-taqi.pdf</code>) or an external hosted PDF URL.
+                      </p>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div className="re-grid-2">
+                <div className="re-field">
+                  <label htmlFor="re-pdf-url" className="re-label font-mono">
+                    CUSTOM PDF URL / PATH
+                  </label>
+                  <input
+                    id="re-pdf-url"
+                    type="text"
+                    className="re-input font-mono"
+                    value={draft.links.customPdfUrl}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        links: { ...prev.links, customPdfUrl: e.target.value },
+                      }))
+                    }
+                    placeholder="/resume-syafiq-abiyyu-taqi.pdf"
+                  />
+                </div>
+                <div className="re-field">
+                  <label htmlFor="re-pdf-filename" className="re-label font-mono">
+                    DOWNLOAD FILENAME
+                  </label>
+                  <input
+                    id="re-pdf-filename"
+                    type="text"
+                    className="re-input font-mono"
+                    value={draft.links.pdfFileName}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        links: { ...prev.links, pdfFileName: e.target.value },
+                      }))
+                    }
+                    placeholder="Resume_Syafiq_Abiyyu_Taqi.pdf"
+                  />
+                </div>
+                <div className="re-field">
+                  <label htmlFor="re-email" className="re-label font-mono">
+                    CONTACT EMAIL
+                  </label>
+                  <input
+                    id="re-email"
+                    type="email"
+                    className="re-input font-mono"
+                    value={draft.links.email}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        links: { ...prev.links, email: e.target.value },
+                      }))
+                    }
+                    placeholder="selvagant@gmail.com"
+                  />
+                </div>
+                <div className="re-field">
+                  <label htmlFor="re-github" className="re-label font-mono">
+                    GITHUB URL
+                  </label>
+                  <input
+                    id="re-github"
+                    type="url"
+                    className="re-input font-mono"
+                    value={draft.links.githubUrl}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        links: { ...prev.links, githubUrl: e.target.value },
+                      }))
+                    }
+                    placeholder="https://github.com/intxdv"
+                  />
+                </div>
+                <div className="re-field re-col-span-2">
+                  <label htmlFor="re-linkedin" className="re-label font-mono">
+                    LINKEDIN URL
+                  </label>
+                  <input
+                    id="re-linkedin"
+                    type="url"
+                    className="re-input font-mono"
+                    value={draft.links.linkedinUrl}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        links: { ...prev.links, linkedinUrl: e.target.value },
+                      }))
+                    }
+                    placeholder="https://linkedin.com/in/syafiq-abiyyu-taqi"
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      <ResumeModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        previewData={draft}
+      />
+    </div>
+  );
+};
