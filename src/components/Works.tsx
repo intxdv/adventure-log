@@ -291,44 +291,16 @@ export const Works: React.FC = () => {
       {/* 0. Expanding White/Neutral Canvas (Base for Section 3) */}
       <div id="expeditions-white-canvas" className="expeditions-white-canvas" aria-hidden="true" />
 
-      {/* 0b. Step 1 -> 3 Entrance Wordmark: Solid Fade-In -> Diagonal CAD Hatch Background */}
+      {/* 0a. Precision Drafting Cutting-Mat Square Grid Background */}
+      <div id="works-cutting-mat" className="works-cutting-mat" aria-hidden="true" />
+
+      {/* 0b. Step 1 -> 2 Entrance Wordmark Reveal */}
       <div id="works-entrance-wordmark" className="works-entrance-wordmark" aria-hidden="true">
         <svg
           className="works-entrance-svg"
           viewBox="0 0 920 220"
           preserveAspectRatio="xMidYMid meet"
         >
-          <defs>
-            <pattern
-              id="works-hatch-pattern"
-              width="10"
-              height="10"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(-45)"
-            >
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="10"
-                stroke="rgba(24, 26, 24, 0.22)"
-                strokeWidth="2"
-              />
-            </pattern>
-          </defs>
-          <text
-            id="works-wordmark-hatch"
-            className="works-wordmark-text font-display"
-            x="460"
-            y="114"
-            textAnchor="middle"
-            dominantBaseline="central"
-            fill="url(#works-hatch-pattern)"
-            stroke="rgba(24, 26, 24, 0.16)"
-            strokeWidth="1.4"
-          >
-            WORKS
-          </text>
           <text
             id="works-wordmark-solid"
             className="works-wordmark-text font-display"

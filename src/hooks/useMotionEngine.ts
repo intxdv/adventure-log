@@ -170,9 +170,8 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('.about-container', { opacity: 0 }, 0);
         portalTimeline.set('#works', { visibility: 'hidden', pointerEvents: 'none', display: 'none', yPercent: 100 }, 0);
         portalTimeline.set('#expeditions-swiss-container', { opacity: 1, pointerEvents: 'none' }, 0);
-        portalTimeline.set('#works-entrance-wordmark', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 14, scale: prefersReducedMotion ? 1 : 0.98 }, 0);
-        portalTimeline.set('#works-wordmark-solid', { autoAlpha: 1 }, 0);
-        portalTimeline.set('#works-wordmark-hatch', { autoAlpha: 0 }, 0);
+        portalTimeline.set('#works-cutting-mat', { autoAlpha: 0 }, 0);
+        portalTimeline.set('#works-entrance-wordmark', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, scale: prefersReducedMotion ? 1 : 0.96 }, 0);
         portalTimeline.set('.swiss-crosshair', { autoAlpha: 0 }, 0);
         portalTimeline.set('.swiss-col-dial', { autoAlpha: 0, x: prefersReducedMotion ? 0 : -68 }, 0);
         portalTimeline.set('.cad-leader-overlay', { autoAlpha: 0 }, 0);
@@ -334,42 +333,34 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           },
           2.86
         );
-        portalTimeline.fromTo(
-          '.swiss-crosshair',
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.36, ease: 'power2.out' },
-          2.96
-        );
 
-        // Step 3 (t = 3.60 -> 4.08): Fill solid perlahan berubah menjadi garis miring diagonal & bertahan sebagai background
-        portalTimeline.fromTo(
-          '#works-wordmark-hatch',
-          { autoAlpha: 0 },
-          {
-            autoAlpha: 1,
-            duration: 0.42,
-            ease: 'power2.out',
-          },
-          3.56
-        );
+        // Step 3 (t = 3.60 -> 4.08): WORKS meredup keluar digantikan latar grid kotak-kotak cutting mat & crosshair
         portalTimeline.to(
-          '#works-wordmark-solid',
+          '#works-entrance-wordmark',
           {
             autoAlpha: 0,
-            duration: 0.44,
+            y: prefersReducedMotion ? 0 : -10,
+            scale: prefersReducedMotion ? 1 : 1.03,
+            duration: 0.42,
             ease: 'power2.inOut',
           },
           3.60
         );
-        portalTimeline.to(
-          '#works-entrance-wordmark',
+        portalTimeline.fromTo(
+          '#works-cutting-mat',
+          { autoAlpha: 0 },
           {
-            autoAlpha: 0.68,
-            scale: prefersReducedMotion ? 1 : 1.03,
+            autoAlpha: 1,
             duration: 0.46,
             ease: 'power2.out',
           },
-          3.62
+          3.64
+        );
+        portalTimeline.fromTo(
+          '.swiss-crosshair',
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.36, ease: 'power2.out' },
+          3.68
         );
 
         // Step 4 (t = 4.02 -> 4.56): Dial masuk dari kiri, judul dari atas, info project dari bawah
