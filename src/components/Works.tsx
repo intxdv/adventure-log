@@ -54,8 +54,8 @@ export const Works: React.FC = () => {
       const stageWrapper = document.getElementById('hero-stage-wrapper');
       if (stageWrapper) {
         const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-        // Symmetric step distribution matching useMotionEngine thresholds (midpoints of each bracket)
-        const progressMap = [0.44, 0.545, 0.635, 0.725];
+        // Exact equal-step distribution matching useMotionEngine dial sweep [0.44 .. 0.725]
+        const progressMap = [0.44, 0.535, 0.63, 0.725];
         const targetRatio = progressMap[newIndex] ?? (0.44 + newIndex * 0.095);
         const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
         window.scrollTo({ top: targetScroll, behavior: 'auto' });

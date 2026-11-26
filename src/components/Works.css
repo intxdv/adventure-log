@@ -90,8 +90,8 @@
 .swiss-grid {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(360px, 31vw, 480px) minmax(480px, 1.72fr) minmax(260px, 0.78fr);
-  gap: clamp(16px, 2vw, 32px);
+  grid-template-columns: clamp(350px, 29vw, 460px) minmax(460px, 1.62fr) minmax(290px, 0.86fr);
+  gap: clamp(16px, 2vw, 30px);
   align-items: stretch;
   flex: 1;
   min-height: 0;
@@ -300,8 +300,8 @@
 }
 
 .swiss-rail-thumb {
-  width: 58px;
-  height: 38px;
+  width: 48px;
+  height: 32px;
   object-fit: cover;
   border-radius: 2px;
   flex-shrink: 0;
@@ -621,8 +621,7 @@
 .swiss-depth-carousel-wrapper {
   width: 100%;
   max-width: none;
-  flex: 1;
-  min-height: clamp(280px, 44vh, 520px);
+  flex: 0 0 auto;
   position: relative;
   display: flex;
   align-items: center;
