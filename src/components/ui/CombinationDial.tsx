@@ -42,6 +42,8 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     const prevIndexRef = useRef<number>(activeIndex);
     const isFirstRenderRef = useRef(true);
     const lastNotchRef = useRef<number>(0);
+    const lastWarpToothRef = useRef<number>(-1);
+    const vaultLockFiredRef = useRef<boolean>(false);
     const lastDegRef = useRef<number>(activeIndex * ITEM_STEP_DEG);
     const engagedStationRef = useRef<number>(activeIndex);
     const lastAudioAtRef = useRef<number>(0);
@@ -80,10 +82,12 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       };
 
       window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+      window.addEventListener('click', unlockAudio, { capture: true, passive: true });
       window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
       window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
       return () => {
         window.removeEventListener('pointerdown', unlockAudio, { capture: true });
+        window.removeEventListener('click', unlockAudio, { capture: true });
         window.removeEventListener('touchstart', unlockAudio, { capture: true });
         window.removeEventListener('keydown', unlockAudio, { capture: true });
       };
@@ -104,10 +108,11 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
     }, []);
 
     const playDetentClick = useCallback(
-      async (kind: 'notch' | 'station' = 'station') => {
+      async (kind: 'notch' | 'station' | 'ratchet' | 'vault-lock' = 'station', intensity = 0) => {
         try {
           const nowMs = performance.now();
-          if (kind === 'notch' && nowMs - lastAudioAtRef.current < 32) return;
+          if (kind === 'notch' && nowMs - lastAudioAtRef.current < 28) return;
+          if (kind === 'ratchet' && nowMs - lastAudioAtRef.current < 18) return;
 
           const ctx = getOrCreateAudioCtx();
           if (!ctx) return;
@@ -120,6 +125,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           lastAudioAtRef.current = nowMs;
           const now = ctx.currentTime;
           const jitter = 0.94 + Math.random() * 0.12;
+          const clampedIntensity = Math.min(1, Math.max(0, intensity));
           const noiseBuf = getNoiseBuffer(ctx);
 
           // Layer 1: Dry acoustic pawl-on-brass impulse burst (filtered noise, zero synth blip)
@@ -127,12 +133,31 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           mainNoise.buffer = noiseBuf;
           const mainFilter = ctx.createBiquadFilter();
           mainFilter.type = 'bandpass';
-          mainFilter.frequency.setValueAtTime((kind === 'station' ? 1850 : 3600) * jitter, now);
-          mainFilter.Q.setValueAtTime(kind === 'station' ? 2.2 : 2.8, now);
+
+          const freq =
+            kind === 'station'
+              ? 1850
+              : kind === 'vault-lock'
+                ? 1250
+                : kind === 'ratchet'
+                  ? 2100 + clampedIntensity * 1400
+                  : 2900;
+          const qVal = kind === 'station' ? 2.2 : kind === 'vault-lock' ? 1.9 : 2.4;
+          const mainPeak =
+            kind === 'station'
+              ? 0.55
+              : kind === 'vault-lock'
+                ? 0.58
+                : kind === 'ratchet'
+                  ? 0.24 + clampedIntensity * 0.2
+                  : 0.26;
+          const mainEnd =
+            kind === 'station' ? 0.022 : kind === 'vault-lock' ? 0.028 : 0.014;
+
+          mainFilter.frequency.setValueAtTime(freq * jitter, now);
+          mainFilter.Q.setValueAtTime(qVal, now);
 
           const mainGain = ctx.createGain();
-          const mainPeak = kind === 'station' ? 0.55 : 0.18;
-          const mainEnd = kind === 'station' ? 0.022 : 0.012;
           mainGain.gain.setValueAtTime(0.001, now);
           mainGain.gain.linearRampToValueAtTime(mainPeak, now + 0.0012);
           mainGain.gain.exponentialRampToValueAtTime(0.0008, now + mainEnd);
@@ -143,40 +168,51 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
           mainNoise.start(now);
           mainNoise.stop(now + mainEnd + 0.004);
 
-          if (kind === 'station') {
+          if (kind === 'station' || kind === 'vault-lock') {
             // Layer 2: High steel chamfer micro-snap (4.2kHz)
             const snapNoise = ctx.createBufferSource();
             snapNoise.buffer = noiseBuf;
             const snapFilter = ctx.createBiquadFilter();
             snapFilter.type = 'bandpass';
-            snapFilter.frequency.setValueAtTime(4200 * jitter, now);
+            snapFilter.frequency.setValueAtTime((kind === 'vault-lock' ? 3200 : 4200) * jitter, now);
             snapFilter.Q.setValueAtTime(3.2, now);
 
             const snapGain = ctx.createGain();
             snapGain.gain.setValueAtTime(0.001, now);
-            snapGain.gain.linearRampToValueAtTime(0.34, now + 0.0008);
-            snapGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.011);
+            snapGain.gain.linearRampToValueAtTime(kind === 'vault-lock' ? 0.36 : 0.34, now + 0.0008);
+            snapGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.012);
 
             snapNoise.connect(snapFilter);
             snapFilter.connect(snapGain);
             snapGain.connect(ctx.destination);
             snapNoise.start(now);
-            snapNoise.stop(now + 0.014);
+            snapNoise.stop(now + 0.015);
+          }
 
-            // Layer 3: Deadened machined housing modal resonance (fixed frequency, zero laser sweep)
+          if (kind === 'station' || kind === 'vault-lock' || kind === 'ratchet') {
+            // Layer 3: Fixed-frequency machined housing/tooth resonance (pitch scales physically with spin speed)
             const bodyOsc = ctx.createOscillator();
             bodyOsc.type = 'sine';
-            bodyOsc.frequency.setValueAtTime(310 * jitter, now);
+            const bodyFreq =
+              kind === 'vault-lock'
+                ? 145
+                : kind === 'ratchet'
+                  ? 420 + clampedIntensity * 260
+                  : 310;
+            const bodyPeak = kind === 'vault-lock' ? 0.24 : kind === 'ratchet' ? 0.075 : 0.18;
+            const bodyEnd = kind === 'vault-lock' ? 0.042 : kind === 'ratchet' ? 0.011 : 0.022;
+
+            bodyOsc.frequency.setValueAtTime(bodyFreq * jitter, now);
 
             const bodyGain = ctx.createGain();
             bodyGain.gain.setValueAtTime(0.001, now);
-            bodyGain.gain.linearRampToValueAtTime(0.18, now + 0.0015);
-            bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
+            bodyGain.gain.linearRampToValueAtTime(bodyPeak, now + 0.0014);
+            bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + bodyEnd);
 
             bodyOsc.connect(bodyGain);
             bodyGain.connect(ctx.destination);
             bodyOsc.start(now);
-            bodyOsc.stop(now + 0.025);
+            bodyOsc.stop(now + bodyEnd + 0.003);
           }
         } catch {
           // Ignore audio errors on restricted autoplay contexts
@@ -320,15 +356,26 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
               : `${String(Math.round(worksClamped * 100)).padStart(2, '0')}%`;
         }
 
-        // During Dial Spin-Warp into the center vault, play accelerating mechanical ratchet ticks without re-triggering station locks
+        // During Dial Spin-Warp into the center vault, play accelerating mechanical ratchet chatter + deep vault latch lock
         if (warpClamped > 0.01) {
-          const warpNotch = Math.round(deg / 18);
-          if (warpNotch !== lastNotchRef.current) {
-            lastNotchRef.current = warpNotch;
-            void playDetentClick('notch');
+          if (warpClamped >= 0.94) {
+            if (!vaultLockFiredRef.current) {
+              vaultLockFiredRef.current = true;
+              void playDetentClick('vault-lock', 1);
+            }
+            return;
+          }
+          vaultLockFiredRef.current = false;
+
+          const warpTooth = Math.floor(warpSpinDeg / 14);
+          if (warpTooth !== lastWarpToothRef.current) {
+            lastWarpToothRef.current = warpTooth;
+            void playDetentClick('ratchet', warpClamped);
           }
           return;
         }
+        lastWarpToothRef.current = -1;
+        vaultLockFiredRef.current = false;
 
         // Fire heavy station detent right on unit marks (01=0°, 02=32°, 03=64°, 04=96°), never at 16°/48°/80° half marks
         if (engagedStationRef.current !== -1) {
