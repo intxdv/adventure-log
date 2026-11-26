@@ -78,8 +78,8 @@ export const Works: React.FC = () => {
     const stageWrapper = document.getElementById('hero-stage-wrapper');
     if (stageWrapper) {
       const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-      const progressMap = [0.443, 0.507, 0.571, 0.635];
-      const targetRatio = progressMap[newIndex] ?? (0.443 + newIndex * 0.064);
+      const progressMap = [0.487, 0.546, 0.605, 0.664];
+      const targetRatio = progressMap[newIndex] ?? (0.487 + newIndex * 0.059);
       const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
       window.scrollTo({ top: targetScroll, behavior: 'smooth' });
     }
