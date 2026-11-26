@@ -361,12 +361,14 @@ export const playUiTick = async (kind: 'ledger' | 'shutter' = 'shutter'): Promis
     const jitter = 0.95 + Math.random() * 0.1;
 
     if (kind === 'ledger') {
-      scheduleNoiseBurst(ctx, now, 3400 * jitter, 2.7, 0.12, 0.01);
+      scheduleNoiseBurst(ctx, now, 2250 * jitter, 2.2, 0.42, 0.015);
+      scheduleModalBody(ctx, now, 480 * jitter, 0.09, 0.012);
       return;
     }
 
-    scheduleNoiseBurst(ctx, now, 2150 * jitter, 2.2, 0.24, 0.016);
-    scheduleModalBody(ctx, now, 255 * jitter, 0.06, 0.018);
+    scheduleNoiseBurst(ctx, now, 1850 * jitter, 2.0, 0.52, 0.02);
+    scheduleNoiseBurst(ctx, now, 3900 * jitter, 3.0, 0.26, 0.011);
+    scheduleModalBody(ctx, now, 265 * jitter, 0.16, 0.022);
   } catch {
     // Ignore audio context issues
   }
