@@ -141,6 +141,8 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('#expeditions-swiss-container', { opacity: 1, pointerEvents: 'none' }, 0);
         portalTimeline.set('#works-cutting-mat', { autoAlpha: 0 }, 0);
         portalTimeline.set('#works-entrance-wordmark', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, scale: prefersReducedMotion ? 1 : 0.96 }, 0);
+        portalTimeline.set('#works-wordmark-solid', { autoAlpha: 1 }, 0);
+        portalTimeline.set('#works-wordmark-hatch', { autoAlpha: 0 }, 0);
         portalTimeline.set('.swiss-crosshair', { autoAlpha: 0 }, 0);
         portalTimeline.set('.swiss-col-dial', { autoAlpha: 0, x: prefersReducedMotion ? 0 : -68 }, 0);
         portalTimeline.set('.cad-leader-overlay', { autoAlpha: 0 }, 0);
@@ -289,7 +291,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('.hero-compass-3d-wrapper', { visibility: 'hidden', pointerEvents: 'none' }, 2.10);
         portalTimeline.set('#expeditions-swiss-container', { pointerEvents: 'auto' }, 2.70);
 
-        // Step 1 -> 2 (t = 2.70 -> 3.32): Reveal tulisan WORKS solid besar fade in perlahan & bertahan sejenak
+        // Step 1 -> 2 (t = 2.70 -> 3.24): Reveal tulisan WORKS solid besar fade in perlahan & bertahan sejenak
         portalTimeline.fromTo(
           '#works-entrance-wordmark',
           { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, scale: prefersReducedMotion ? 1 : 0.96 },
@@ -303,46 +305,67 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           2.70
         );
 
-        // Step 3 (t = 3.32 -> 3.76): WORKS meredup keluar digantikan latar grid kotak-kotak cutting mat & crosshair
+        // Step 3a (t = 3.22 -> 3.54): Saat hendak menghilang, fill solid berubah menjadi garis miring diagonal terlebih dahulu
+        portalTimeline.fromTo(
+          '#works-wordmark-hatch',
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.26,
+            ease: 'power2.out',
+          },
+          3.22
+        );
+        portalTimeline.to(
+          '#works-wordmark-solid',
+          {
+            autoAlpha: 0,
+            duration: 0.28,
+            ease: 'power2.inOut',
+          },
+          3.24
+        );
+
+        // Step 3b (t = 3.54 -> 3.86): WORKS bergaris miring memudar keluar digantikan latar kotak-kotak cutting mat & crosshair
         portalTimeline.to(
           '#works-entrance-wordmark',
           {
             autoAlpha: 0,
-            y: prefersReducedMotion ? 0 : -10,
+            y: prefersReducedMotion ? 0 : -8,
             scale: prefersReducedMotion ? 1 : 1.03,
-            duration: 0.38,
+            duration: 0.30,
             ease: 'power2.inOut',
           },
-          3.32
+          3.56
         );
         portalTimeline.fromTo(
           '#works-cutting-mat',
           { autoAlpha: 0 },
           {
             autoAlpha: 1,
-            duration: 0.42,
+            duration: 0.36,
             ease: 'power2.out',
           },
-          3.36
+          3.52
         );
         portalTimeline.fromTo(
           '.swiss-crosshair',
           { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.34, ease: 'power2.out' },
-          3.40
+          { autoAlpha: 1, duration: 0.30, ease: 'power2.out' },
+          3.56
         );
 
-        // Step 4 (t = 3.68 -> 4.14): Dial masuk dari kiri, judul dari atas, info project dari bawah
+        // Step 4 (t = 3.74 -> 4.20): Dial masuk dari kiri, judul dari atas, info project dari bawah
         portalTimeline.fromTo(
           '.swiss-col-dial',
           { autoAlpha: 0, x: prefersReducedMotion ? 0 : -72 },
           {
             autoAlpha: 1,
             x: 0,
-            duration: 0.42,
+            duration: 0.40,
             ease: 'power3.out',
           },
-          3.68
+          3.74
         );
         portalTimeline.fromTo(
           '.swiss-stage-top-meta',
@@ -350,10 +373,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.38,
+            duration: 0.36,
             ease: 'power3.out',
           },
-          3.71
+          3.77
         );
         portalTimeline.fromTo(
           '.swiss-stage-bottom-meta',
@@ -361,10 +384,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.38,
+            duration: 0.36,
             ease: 'power3.out',
           },
-          3.74
+          3.80
         );
         portalTimeline.fromTo(
           '.cad-leader-overlay',
@@ -374,10 +397,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             duration: 0.22,
             ease: 'power2.out',
           },
-          3.98
+          4.02
         );
 
-        // Step 5 (t = 3.94 -> 4.34): Poster project naik dari bawah & menetap pada progress 0.50
+        // Step 5 (t = 3.96 -> 4.35): Poster project naik dari bawah & menetap pada progress 0.50
         portalTimeline.fromTo(
           '.works-poster-stack-shell',
           { autoAlpha: 0, y: prefersReducedMotion ? 0 : 96, scale: prefersReducedMotion ? 1 : 0.94 },
@@ -385,10 +408,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            duration: 0.40,
+            duration: 0.38,
             ease: 'power3.out',
           },
-          3.94
+          3.96
         );
 
         // Unified Scroll-Coupled Poster Stack & CAD Dial Scrub (t = 4.35 -> 6.78, progress 0.50 -> 0.78)
