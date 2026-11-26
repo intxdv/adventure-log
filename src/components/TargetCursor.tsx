@@ -251,10 +251,20 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
     window.addEventListener('mousedown', mouseDownHandler);
     window.addEventListener('mouseup', mouseUpHandler);
 
+    const TEXT_FIELD_SELECTOR =
+      "input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']):not([type='range']):not([type='color']), textarea, [contenteditable='true']";
+
     // Handler Hover Masuk ke Elemen Target (.cursor-target)
     const enterHandler = (e: MouseEvent) => {
       const directTarget = e.target as Element | null;
       if (!directTarget) return;
+
+      // Sembunyikan dot taktikal saat berada di atas field ketik agar kursor I-beam bersih
+      if (directTarget.closest(TEXT_FIELD_SELECTOR)) {
+        gsap.to(cursor, { opacity: 0, duration: 0.12, overwrite: 'auto' });
+        return;
+      }
+      gsap.to(cursor, { opacity: 1, duration: 0.15, overwrite: 'auto' });
 
       // Khusus untuk elemen yang dikecualikan (Notch Dock), jangan picu efek target sama sekali
       if (excludeSelector && directTarget.closest(excludeSelector)) return;

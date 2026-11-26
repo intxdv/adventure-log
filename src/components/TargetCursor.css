@@ -10,6 +10,13 @@ html.target-cursor-active *::after {
   cursor: none !important;
 }
 
+/* Kembalikan kursor I-beam native saat berada di atas field ketik */
+html.target-cursor-active input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']):not([type='range']):not([type='color']),
+html.target-cursor-active textarea,
+html.target-cursor-active [contenteditable='true'] {
+  cursor: text !important;
+}
+
 .target-cursor-wrapper {
   position: fixed;
   top: 0;
