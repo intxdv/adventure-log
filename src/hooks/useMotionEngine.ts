@@ -142,12 +142,6 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
                     new CustomEvent('adventure:expedition-change', { detail: { index: targetExp } })
                   );
                 }
-
-                // Continuous dial scrub progress mapped to project midpoints [0.44 .. 0.725]
-                const worksProgress = Math.min(1, Math.max(0, (self.progress - 0.44) / (0.725 - 0.44)));
-                window.dispatchEvent(
-                  new CustomEvent('adventure:works-progress', { detail: { progress: worksProgress } })
-                );
               } else {
                 currentExpIndex = -1;
               }

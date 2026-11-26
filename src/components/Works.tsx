@@ -19,6 +19,8 @@ const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
 
 export const Works: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const activeIndexRef = useRef<number>(0);
+  const prevMainExpRef = useRef<number>(0);
   const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
   const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
   const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
@@ -41,6 +43,7 @@ export const Works: React.FC = () => {
   // Smooth project navigation synchronizing ScrollStack + Dial + ScrollTrigger
   const goToProject = useCallback((newIndex: number, syncScroll = false, syncStack = true) => {
     if (newIndex < 0 || newIndex >= FEATURED_EXPEDITIONS.length) return;
+    activeIndexRef.current = newIndex;
     setActiveIndex(newIndex);
 
     if (syncStack) {
@@ -61,6 +64,7 @@ export const Works: React.FC = () => {
 
       const stageWrapper = document.getElementById('hero-stage-wrapper');
       if (stageWrapper) {
+        prevMainExpRef.current = newIndex;
         const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
         const progressMap = [0.44, 0.535, 0.63, 0.725];
         const targetRatio = progressMap[newIndex] ?? (0.44 + newIndex * 0.095);
@@ -76,7 +80,12 @@ export const Works: React.FC = () => {
       if (isProgrammaticScrollRef.current) return;
       const customEvent = e as CustomEvent<{ index: number }>;
       if (customEvent.detail && typeof customEvent.detail.index === 'number') {
-        goToProject(customEvent.detail.index, false, true);
+        const nextExp = customEvent.detail.index;
+        const prevMainExp = prevMainExpRef.current;
+        prevMainExpRef.current = nextExp;
+        if (nextExp > prevMainExp && activeIndexRef.current > nextExp) return;
+        if (nextExp < prevMainExp && activeIndexRef.current < nextExp) return;
+        goToProject(nextExp, false, true);
       }
     };
 
@@ -335,7 +344,7 @@ export const Works: React.FC = () => {
                 className="works-scroll-stack"
                 itemDistance={48}
                 itemStackDistance={14}
-                stackPosition="2%"
+                stackPosition="center"
                 itemScale={0.04}
                 baseScale={0.86}
                 dimAmount={0.18}
@@ -350,6 +359,7 @@ export const Works: React.FC = () => {
                 }}
                 onActiveIndexChange={(idx) => {
                   if (isStackSyncingRef.current) return;
+                  activeIndexRef.current = idx;
                   setActiveIndex(idx);
                 }}
               >
