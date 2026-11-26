@@ -437,10 +437,6 @@
     display: none;
   }
 
-  .re-panel {
-    scroll-margin-top: 76px;
-  }
-
   .re-pdf-zoom-controls {
     gap: 6px;
   }
@@ -1084,15 +1080,21 @@
   color: var(--color-olive);
 }
 
-/* Tablet & Small Laptop Intermediate State */
-@media (max-width: 960px) {
-  .re-grid-skills {
-    grid-template-columns: 1fr;
+/* Tablet & Small Laptop Intermediate State (< 1280px shares sticky ACTIONS menu) */
+@media (max-width: 1279px) {
+  .re-panel {
+    scroll-margin-top: 76px;
   }
 
   .re-header-tools,
   .re-bottom-save-bar {
     display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .re-grid-skills {
+    grid-template-columns: 1fr;
   }
 }
 

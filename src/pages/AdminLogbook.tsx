@@ -562,7 +562,11 @@ export const AdminLogbook: React.FC = () => {
       </Sidebar>
 
       <SidebarInset>
-        <header className="admin-inset-header admin-mobile-only-header font-mono">
+        <header
+          className={`admin-inset-header ${
+            activeModule === 'resume' ? 'is-resume-mode' : 'admin-mobile-only-header'
+          } font-mono`}
+        >
           <div className="admin-inset-header-left">
             <SidebarTrigger />
             <span className="admin-inset-sep" aria-hidden="true" />
