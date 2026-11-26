@@ -544,11 +544,13 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
     const handlePointerDown = (e: PointerEvent) => {
       if (headerMenuRef.current && !headerMenuRef.current.contains(e.target as Node)) {
         setIsHeaderMenuOpen(false);
+        setConfirmReset(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsHeaderMenuOpen(false);
+        setConfirmReset(false);
       }
     };
     document.addEventListener('pointerdown', handlePointerDown);
@@ -569,7 +571,12 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
         aria-haspopup="menu"
         aria-expanded={isHeaderMenuOpen}
         aria-controls="re-header-actions-menu"
-        onClick={() => setIsHeaderMenuOpen((v) => !v)}
+        onClick={() => {
+          setIsHeaderMenuOpen((v) => {
+            if (v) setConfirmReset(false);
+            return !v;
+          });
+        }}
       >
         {isDraftDirty && (
           <span className="re-hdr-dirty-dot" title="Unsaved draft changes" aria-hidden="true" />
@@ -642,6 +649,39 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
           >
             <span>{isPublishing ? 'PUBLISHING...' : 'PUBLISH ↗'}</span>
           </button>
+          {confirmReset ? (
+            <div className="re-hdr-reset-confirm">
+              <button
+                type="button"
+                role="menuitem"
+                className="re-hdr-menu-item is-danger-fill"
+                onClick={() => {
+                  handleResetUnsaved();
+                  setIsHeaderMenuOpen(false);
+                }}
+              >
+                <span>CONFIRM RESET</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="re-hdr-menu-item"
+                onClick={() => setConfirmReset(false)}
+              >
+                <span>CANCEL</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              className="re-hdr-menu-item is-danger"
+              disabled={!isDraftDirty || isBusy}
+              onClick={() => setConfirmReset(true)}
+            >
+              <span>RESET UNSAVED</span>
+            </button>
+          )}
 
           <div className="re-hdr-menu-sep" role="separator" />
           <span className="re-hdr-menu-group-label">DATA JSON</span>
