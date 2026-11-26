@@ -576,35 +576,6 @@ export const ResumeEditor: React.FC = () => {
             className="sr-only"
             aria-label="Import resume JSON file"
           />
-
-          {confirmReset ? (
-            <div className="re-confirm-group">
-              <button
-                type="button"
-                className="re-btn re-btn-danger"
-                onClick={handleResetUnsaved}
-              >
-                CONFIRM RESET
-              </button>
-              <button
-                type="button"
-                className="re-btn re-btn-ghost"
-                onClick={() => setConfirmReset(false)}
-              >
-                CANCEL
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="re-btn re-btn-ghost is-danger-text"
-              disabled={!isDraftDirty || isBusy}
-              onClick={() => setConfirmReset(true)}
-              title="Discard unsaved edits and revert to last saved draft"
-            >
-              RESET
-            </button>
-          )}
         </div>
       </div>
 
@@ -1062,6 +1033,34 @@ export const ResumeEditor: React.FC = () => {
                   : '✓ LIVE PUBLISHED'}
             </span>
             <div className="re-toolbar-group">
+              {confirmReset ? (
+                <div className="re-confirm-group">
+                  <button
+                    type="button"
+                    className="re-btn re-btn-danger"
+                    onClick={handleResetUnsaved}
+                  >
+                    CONFIRM RESET
+                  </button>
+                  <button
+                    type="button"
+                    className="re-btn re-btn-ghost"
+                    onClick={() => setConfirmReset(false)}
+                  >
+                    CANCEL
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="re-btn re-btn-ghost is-danger-text"
+                  disabled={!isDraftDirty || isBusy}
+                  onClick={() => setConfirmReset(true)}
+                  title="Discard unsaved edits and revert to last saved draft"
+                >
+                  RESET
+                </button>
+              )}
               <button
                 type="button"
                 className="re-btn re-btn-outline"

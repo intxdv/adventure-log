@@ -24,13 +24,21 @@
   color: var(--color-ink);
 }
 
+.admin-shell.is-sidebar-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-shell.is-sidebar-hidden .admin-sidebar {
+  display: none;
+}
+
 .admin-sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 24px 18px;
+  padding: 20px 18px;
   background-color: var(--color-canvas-subtle);
   border-right: 1px solid var(--hairline-strong);
   z-index: 40;
@@ -40,7 +48,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--hairline-base);
 }
 
@@ -49,6 +57,60 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+
+.admin-sidebar-logo {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
+.admin-hide-sidebar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--hairline-base);
+  border-radius: 2px;
+  background-color: var(--color-canvas);
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-hide-sidebar-btn:hover {
+  border-color: var(--hairline-strong);
+  color: var(--color-ink);
+}
+
+.admin-show-sidebar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  margin-bottom: 18px;
+  background-color: var(--color-canvas-subtle);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.admin-show-sidebar-btn:hover {
+  border-color: var(--color-olive);
+  color: var(--color-olive);
+}
+
+.admin-show-sidebar-icon {
+  height: 12px;
+  width: auto;
+  display: block;
 }
 
 .admin-mobile-menu-btn {
@@ -71,7 +133,13 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
-  padding-top: 20px;
+  padding-top: 16px;
+}
+
+.admin-sidebar-upper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .admin-sidebar-nav {
@@ -733,8 +801,18 @@
    ========================================================================== */
 
 @media (max-width: 960px) {
-  .admin-shell {
+  .admin-shell,
+  .admin-shell.is-sidebar-hidden {
     grid-template-columns: 1fr;
+  }
+
+  .admin-shell.is-sidebar-hidden .admin-sidebar {
+    display: flex;
+  }
+
+  .admin-hide-sidebar-btn,
+  .admin-show-sidebar-btn {
+    display: none;
   }
 
   .admin-sidebar {

@@ -27,6 +27,7 @@ export const AdminLogbook: React.FC = () => {
     return tab === 'resume' ? 'resume' : 'logbook';
   });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSidebarHidden, setIsSidebarHidden] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
     if (isFirebaseConfigured) return false;
     return sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
@@ -332,12 +333,27 @@ export const AdminLogbook: React.FC = () => {
   }
 
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell ${isSidebarHidden ? 'is-sidebar-hidden' : ''}`}>
       {/* Left Sidebar Navigation */}
       <aside className="admin-sidebar font-mono" aria-label="Admin sidebar navigation">
         <div className="admin-sidebar-top">
           <div className="admin-sidebar-brand">
-            <span className="tag-badge">[ ADMIN // CONSOLE ]</span>
+            <img
+              src="/logo/Logo SVG/Logo-text-deep-ink.svg"
+              alt="Selvagant"
+              className="admin-sidebar-logo"
+              width={134}
+              height={20}
+            />
+            <button
+              type="button"
+              className="admin-hide-sidebar-btn"
+              onClick={() => setIsSidebarHidden(true)}
+              aria-label="Hide sidebar"
+              title="Hide sidebar"
+            >
+              «
+            </button>
             <button
               type="button"
               className="admin-mobile-menu-btn"
@@ -348,38 +364,41 @@ export const AdminLogbook: React.FC = () => {
               {isMobileMenuOpen ? 'CLOSE' : 'MENU'}
             </button>
           </div>
-          {adminEmail && <span className="admin-user-pill">{adminEmail}</span>}
         </div>
 
         <div
           id="admin-sidebar-drawer"
           className={`admin-sidebar-drawer ${isMobileMenuOpen ? 'is-open' : ''}`}
         >
-          <nav className="admin-sidebar-nav" aria-label="Admin modules">
-            <span className="admin-sidebar-section-label">WORKSPACE</span>
-            <button
-              type="button"
-              className={`admin-module-btn ${activeModule === 'logbook' ? 'active' : ''}`}
-              aria-current={activeModule === 'logbook' ? 'page' : undefined}
-              onClick={() => handleModuleChange('logbook')}
-            >
-              <span>01 // POSTBOX CURATION</span>
-              {pendingCount > 0 && <span className="admin-module-badge">{pendingCount}</span>}
-            </button>
-            <button
-              type="button"
-              className={`admin-module-btn ${activeModule === 'resume' ? 'active' : ''}`}
-              aria-current={activeModule === 'resume' ? 'page' : undefined}
-              onClick={() => handleModuleChange('resume')}
-            >
-              <span>02 // RESUME EDITOR</span>
-            </button>
-          </nav>
-
-          <div className="admin-sidebar-footer">
+          <div className="admin-sidebar-upper">
             <a href="/" className="admin-back-link">
               ← BACK TO LOG
             </a>
+
+            <nav className="admin-sidebar-nav" aria-label="Admin modules">
+              <span className="admin-sidebar-section-label">WORKSPACE</span>
+              <button
+                type="button"
+                className={`admin-module-btn ${activeModule === 'logbook' ? 'active' : ''}`}
+                aria-current={activeModule === 'logbook' ? 'page' : undefined}
+                onClick={() => handleModuleChange('logbook')}
+              >
+                <span>01 // POSTBOX CURATION</span>
+                {pendingCount > 0 && <span className="admin-module-badge">{pendingCount}</span>}
+              </button>
+              <button
+                type="button"
+                className={`admin-module-btn ${activeModule === 'resume' ? 'active' : ''}`}
+                aria-current={activeModule === 'resume' ? 'page' : undefined}
+                onClick={() => handleModuleChange('resume')}
+              >
+                <span>02 // RESUME EDITOR</span>
+              </button>
+            </nav>
+          </div>
+
+          <div className="admin-sidebar-footer">
+            {adminEmail && <span className="admin-user-pill">{adminEmail}</span>}
             <button type="button" onClick={handleSignOut} className="admin-signout-btn">
               {isFirebaseConfigured ? 'SIGN OUT' : 'LOCK CONSOLE'}
             </button>
@@ -390,6 +409,24 @@ export const AdminLogbook: React.FC = () => {
       {/* Main Content */}
       <main className="admin-main">
         <div className="admin-main-inner">
+          {isSidebarHidden && (
+            <button
+              type="button"
+              className="admin-show-sidebar-btn font-mono"
+              onClick={() => setIsSidebarHidden(false)}
+              aria-label="Show sidebar"
+            >
+              <img
+                src="/logo/Logo SVG/Logo-deep-ink.svg"
+                alt=""
+                aria-hidden="true"
+                className="admin-show-sidebar-icon"
+                width={20}
+                height={12}
+              />
+              <span>» SHOW SIDEBAR</span>
+            </button>
+          )}
           {activeModule === 'resume' ? (
             <ResumeEditor />
           ) : (
