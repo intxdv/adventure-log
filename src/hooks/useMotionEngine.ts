@@ -135,6 +135,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         window.addEventListener('adventure:compass-sync-request', compassSyncHandler);
 
         // 1a. Reset display and ensure bio container is 100% hidden initially
+        portalTimeline.set('.hero-left-col, .hero-top-bar', { opacity: 1 }, 0);
         portalTimeline.set('#profile', { display: 'flex', opacity: 0 }, 0);
         portalTimeline.set('.about-container', { opacity: 0 }, 0);
         portalTimeline.set('#works', { visibility: 'hidden', pointerEvents: 'none', display: 'none', yPercent: 100 }, 0);
@@ -153,17 +154,16 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('#works-dial-vault-void', { clipPath: 'circle(0vmax at 50% 50%)', autoAlpha: 0 }, 0);
         portalTimeline.set('#works-dial-vault', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, pointerEvents: 'none' }, 0);
 
-        // Konten kiri Hero (judul & bio) meredup lembut di awal scroll
+        // Konten kiri Hero (judul & bio) meredup lembut setelah keluar zona baca atas
         portalTimeline.fromTo(
           '.hero-left-col, .hero-top-bar',
           { opacity: 1 },
           {
             opacity: 0,
-            duration: 0.28,
+            duration: 0.32,
             ease: 'power1.out',
-            immediateRender: false,
           },
-          0.04
+          0.14
         );
 
         // Background hitam pekat Section 01 (#about) memudar masuk

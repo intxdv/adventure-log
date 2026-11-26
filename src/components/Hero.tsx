@@ -155,10 +155,10 @@ export const Hero: React.FC<HeroProps> = ({ isAppLoaded = true }) => {
     });
   }, []);
 
-  // Monitor scroll untuk Top Bar visibility
+  // Monitor scroll untuk Top Bar pointer isolation saat keluar dari puncak
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      setIsScrolled(window.scrollY > 120);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);

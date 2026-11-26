@@ -125,9 +125,7 @@
 }
 
 .hero-top-bar.is-scrolled {
-  opacity: 0;
   pointer-events: none;
-  transform: translateY(-8px);
 }
 
 .hero-top-logo {
