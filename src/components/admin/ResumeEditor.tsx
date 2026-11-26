@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_RESUME_DATA,
   cloneResumeData,
@@ -316,7 +316,7 @@ export const ResumeEditor: React.FC = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
 
-  const handlePublish = async () => {
+  const handleSave = useCallback(async () => {
     if (!draft.headline.trim()) {
       setStatusMessage({ type: 'error', text: 'Headline cannot be empty.' });
       setActiveSection('header');
@@ -333,7 +333,7 @@ export const ResumeEditor: React.FC = () => {
       setSource(refreshed.source);
       setStatusMessage({
         type: 'success',
-        text: 'Resume published. Live modal and ATS print sheet are now updated.',
+        text: 'Resume saved. Live modal and ATS print sheet are now updated.',
       });
     } else {
       setStatusMessage({
@@ -342,14 +342,27 @@ export const ResumeEditor: React.FC = () => {
       });
     }
     setIsSaving(false);
-  };
+  }, [draft]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (!isSaving && !isLoading) {
+          handleSave();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleSave, isSaving, isLoading]);
 
   const handleResetToDefault = () => {
     setDraft(cloneResumeData(DEFAULT_RESUME_DATA));
     setConfirmReset(false);
     setStatusMessage({
       type: 'success',
-      text: 'Loaded baseline default content into draft. Click PUBLISH CHANGES to apply live.',
+      text: 'Loaded baseline default content into draft. Click SAVE CHANGES to apply live.',
     });
   };
 
@@ -375,7 +388,7 @@ export const ResumeEditor: React.FC = () => {
       setDraft(normalized);
       setStatusMessage({
         type: 'success',
-        text: `Imported "${file.name}" into draft. Review and click PUBLISH CHANGES to go live.`,
+        text: `Imported "${file.name}" into draft. Review and click SAVE CHANGES to apply live.`,
       });
     } catch {
       setStatusMessage({
@@ -431,15 +444,15 @@ export const ResumeEditor: React.FC = () => {
             Resume <em className="font-serif">Editor.</em>
           </h1>
           <p className="admin-subtitle font-body">
-            Edit sections displayed in the public Resume modal and Live ATS PDF sheet. Changes take
-            effect immediately after publishing.
+            Edit sections displayed in the public Resume modal and Live ATS PDF sheet. Click Save
+            to update live content.
           </p>
         </div>
 
         <div className="re-top-status font-mono">
           <span className={`re-source-pill is-${source}`}>{sourceLabel}</span>
           <span className={`re-dirty-pill ${isDirty ? 'is-dirty' : 'is-clean'}`}>
-            {isDirty ? 'UNSAVED CHANGES' : 'SYNCED'}
+            {isDirty ? 'UNSAVED CHANGES' : 'SAVED'}
           </span>
         </div>
       </div>
@@ -451,9 +464,10 @@ export const ResumeEditor: React.FC = () => {
             type="button"
             className="re-btn re-btn-primary"
             disabled={isSaving || isLoading}
-            onClick={handlePublish}
+            onClick={handleSave}
+            title="Save resume changes (Ctrl+S)"
           >
-            {isSaving ? 'PUBLISHING...' : isDirty ? 'PUBLISH CHANGES ↗' : 'PUBLISH / SYNC'}
+            {isSaving ? 'SAVING...' : isDirty ? 'SAVE CHANGES' : 'SAVE'}
           </button>
           <button
             type="button"
@@ -1004,6 +1018,31 @@ export const ResumeEditor: React.FC = () => {
               </div>
             </section>
           )}
+
+          {/* Bottom Sticky Save Bar */}
+          <div className="re-bottom-save-bar font-mono">
+            <span className={`re-dirty-pill ${isDirty ? 'is-dirty' : 'is-clean'}`}>
+              {isDirty ? '● UNSAVED CHANGES' : '✓ ALL CHANGES SAVED'}
+            </span>
+            <div className="re-toolbar-group">
+              <button
+                type="button"
+                className="re-btn re-btn-outline"
+                onClick={() => setIsPreviewOpen(true)}
+              >
+                PREVIEW MODAL
+              </button>
+              <button
+                type="button"
+                className="re-btn re-btn-primary"
+                disabled={isSaving}
+                onClick={handleSave}
+                title="Save resume changes (Ctrl+S)"
+              >
+                {isSaving ? 'SAVING...' : isDirty ? 'SAVE CHANGES' : 'SAVE'}
+              </button>
+            </div>
+          </div>
         </>
       )}
 

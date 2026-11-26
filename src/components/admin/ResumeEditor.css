@@ -507,6 +507,23 @@
   color: var(--color-ink-muted);
 }
 
+/* Bottom Sticky Save Bar */
+.re-bottom-save-bar {
+  position: sticky;
+  bottom: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--color-canvas);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 2px;
+  box-shadow: 0 12px 28px -10px rgba(24, 26, 24, 0.16);
+}
+
 /* Mobile Responsive */
 @media (max-width: 720px) {
   .re-grid-2,
