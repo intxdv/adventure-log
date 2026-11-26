@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { initialWorks } from '../data/works';
 import type { Expedition } from '../types';
 import EditorialStage from './ui/EditorialStage';
-import CombinationDial from './ui/CombinationDial';
+import CombinationDial, { type CombinationDialHandle } from './ui/CombinationDial';
 import './Works.css';
 
 // 4 Top Featured Works matching Robert Aperios editorial showcase
@@ -25,6 +25,8 @@ const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
 
 export const Works: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [xrayMode, setXrayMode] = useState<boolean>(false);
+  const [sfxEnabled, setSfxEnabled] = useState<boolean>(false);
   const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
   const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
   const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
@@ -33,6 +35,12 @@ export const Works: React.FC = () => {
   const programmaticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const isFirstDetailsRenderRef = useRef(true);
+  const dialRef = useRef<CombinationDialHandle | null>(null);
+  const stageMainRef = useRef<HTMLDivElement | null>(null);
+  const blueprintFrameRef = useRef<HTMLDivElement | null>(null);
+  const leaderPathRef = useRef<SVGPathElement | null>(null);
+  const leaderRingRef = useRef<SVGCircleElement | null>(null);
+  const leaderDotRef = useRef<SVGCircleElement | null>(null);
 
   // Smooth project navigation with optional ScrollTrigger stage synchronization
   const goToProject = useCallback((newIndex: number, syncScroll = false) => {
@@ -108,6 +116,67 @@ export const Works: React.FC = () => {
     return () => mm.revert();
   }, [activeIndex]);
 
+  // Dynamic Connected CAD Leader Line (Pawl Pivot -> Blueprint Frame Border)
+  const updateLeaderLine = useCallback(() => {
+    const stageEl = stageMainRef.current;
+    const frameEl = blueprintFrameRef.current;
+    const pathEl = leaderPathRef.current;
+    const ringEl = leaderRingRef.current;
+    const dotEl = leaderDotRef.current;
+    if (!stageEl || !frameEl || !pathEl || !ringEl || !dotEl) return;
+
+    if (window.innerWidth <= 900) {
+      pathEl.setAttribute('d', '');
+      return;
+    }
+
+    const anchorRect = dialRef.current?.getPawlAnchorRect();
+    if (!anchorRect) {
+      pathEl.setAttribute('d', '');
+      return;
+    }
+
+    const stageRect = stageEl.getBoundingClientRect();
+    const frameRect = frameEl.getBoundingClientRect();
+
+    const x1 = anchorRect.left + anchorRect.width / 2 - stageRect.left;
+    const y1 = anchorRect.top + anchorRect.height / 2 - stageRect.top;
+    const x2 = frameRect.left - stageRect.left;
+    const clampedTargetY = Math.max(
+      frameRect.top + 34,
+      Math.min(frameRect.bottom - 34, anchorRect.top + anchorRect.height / 2)
+    );
+    const y2 = clampedTargetY - stageRect.top;
+
+    if (x2 <= x1 + 8) {
+      pathEl.setAttribute('d', '');
+      return;
+    }
+
+    const midX = x1 + (x2 - x1) * 0.5;
+    const d =
+      Math.abs(y1 - y2) < 2
+        ? `M ${x1.toFixed(1)},${y1.toFixed(1)} L ${x2.toFixed(1)},${y2.toFixed(1)}`
+        : `M ${x1.toFixed(1)},${y1.toFixed(1)} L ${midX.toFixed(1)},${y1.toFixed(1)} L ${midX.toFixed(1)},${y2.toFixed(1)} L ${x2.toFixed(1)},${y2.toFixed(1)}`;
+
+    pathEl.setAttribute('d', d);
+    ringEl.setAttribute('cx', x2.toFixed(1));
+    ringEl.setAttribute('cy', y2.toFixed(1));
+    dotEl.setAttribute('cx', x2.toFixed(1));
+    dotEl.setAttribute('cy', y2.toFixed(1));
+  }, []);
+
+  useEffect(() => {
+    const rafId = requestAnimationFrame(updateLeaderLine);
+    const timerId = setTimeout(updateLeaderLine, 600);
+    window.addEventListener('resize', updateLeaderLine);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+      window.removeEventListener('resize', updateLeaderLine);
+    };
+  }, [activeIndex, xrayMode, updateLeaderLine]);
+
   // Modal keyboard accessibility (Escape key) & body scroll lock
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -167,33 +236,68 @@ export const Works: React.FC = () => {
         <span className="swiss-crosshair ch-bc" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-br" aria-hidden="true">+</span>
 
-        {/* Top Header Datum Bar */}
+        {/* Top CAD Technical HUD Bar */}
         <header className="swiss-header-row">
           <div className="swiss-header-left font-mono">
+            <span className="cad-status-dot" aria-hidden="true" />
             <span className="designer-name">SELVAGANT</span>
             <span className="header-sep">//</span>
-            <span className="role-tag">ENGINEERING LOGS</span>
+            <span className="role-tag">SELECTED WORKS</span>
           </div>
           <h2 className="swiss-main-title font-display">WORK</h2>
           <div className="swiss-header-right font-mono">
-            <span>SELECTED WORKS</span>
-            <span className="header-sep">//</span>
-            <span className="count-tag">04 FEATURED</span>
+            <button
+              type="button"
+              className={`cad-hud-btn${xrayMode ? ' is-active' : ''}`}
+              aria-pressed={xrayMode}
+              onClick={() => setXrayMode((v) => !v)}
+            >
+              {xrayMode ? '[ X-RAY ]' : '[ SOLID ]'}
+            </button>
+            <button
+              type="button"
+              className={`cad-hud-btn${sfxEnabled ? ' is-active' : ''}`}
+              aria-pressed={sfxEnabled}
+              onClick={() => setSfxEnabled((v) => !v)}
+            >
+              {sfxEnabled ? '[ SFX: ON ]' : '[ SFX: OFF ]'}
+            </button>
+            <span className="cad-hud-angle">
+              ANGLE <strong>{(activeIndex * 32).toFixed(1).padStart(5, '0')}°</strong>
+            </span>
           </div>
         </header>
 
-        {/* 2. Three-Zone Swiss Combination Dial Layout */}
-        <div className="swiss-grid">
-          {/* ZONE 1: Half-Bleed Combination Dial Lock */}
+        {/* 2. Three-Zone CAD Rotary Dial Showcase */}
+        <div ref={stageMainRef} className="swiss-grid">
+          {/* Dynamic Connected CAD Leader Line Overlay */}
+          <svg id="leader-overlay" className="cad-leader-overlay" aria-hidden="true">
+            <path
+              ref={leaderPathRef}
+              d=""
+              fill="none"
+              stroke="#1A1A1A"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+              opacity="0.72"
+            />
+            <circle ref={leaderRingRef} cx="-20" cy="-20" r="4.5" fill="#F4F3EF" stroke="#1A1A1A" strokeWidth="1.15" />
+            <circle ref={leaderDotRef} cx="-20" cy="-20" r="2.1" fill="#4A5844" />
+          </svg>
+
+          {/* ZONE 1: Half-Bleed 4-Layer CAD Rotary Dial */}
           <div className="swiss-col-dial">
             <CombinationDial
+              ref={dialRef}
               items={DIAL_ITEMS}
               activeIndex={activeIndex}
+              xrayMode={xrayMode}
+              sfxEnabled={sfxEnabled}
               onSelect={(idx) => goToProject(idx, true)}
             />
           </div>
 
-          {/* ZONE 2: Active Expedition Showcase + 2D Editorial Stage */}
+          {/* ZONE 2: Center Spotlight Panel + CAD Blueprint Frame */}
           <div className="swiss-col-stage">
             <div ref={detailsRef} className="swiss-project-dynamic-details">
               <div className="swiss-stage-top-meta">
@@ -236,7 +340,15 @@ export const Works: React.FC = () => {
                 </div>
               </div>
 
-              <div className="swiss-depth-carousel-wrapper">
+              <div ref={blueprintFrameRef} className="swiss-depth-carousel-wrapper cad-blueprint-frame">
+                <span className="cad-crop-mark crop-tl" aria-hidden="true">+</span>
+                <span className="cad-crop-mark crop-tr" aria-hidden="true">+</span>
+                <span className="cad-crop-mark crop-bl" aria-hidden="true">+</span>
+                <span className="cad-crop-mark crop-br" aria-hidden="true">+</span>
+                <div className="cad-fig-label font-mono">
+                  FIG.0{activeIndex + 1} // {currentExpedition.id.toUpperCase()}
+                </div>
+                <div className="cad-scale-label font-mono">SCALE 1:24</div>
                 <EditorialStage
                   items={CAROUSEL_ITEMS}
                   activeIndex={activeIndex}
@@ -312,11 +424,11 @@ export const Works: React.FC = () => {
             </div>
           </div>
 
-          {/* ZONE 3: 4-Item Hairline Expedition Selector Rail */}
+          {/* ZONE 3: Right Work Cards Rail */}
           <aside className="swiss-col-rail" aria-label="Featured expeditions index">
             <div className="swiss-rail-header font-mono">
-              <span>[ EXPEDITION INDEX ]</span>
-              <span>0{activeIndex + 1} / 0{FEATURED_EXPEDITIONS.length}</span>
+              <span>ARCHIVE INDEX</span>
+              <span>[ 0{FEATURED_EXPEDITIONS.length} ITEMS ]</span>
             </div>
             <div className="swiss-rail-list" role="listbox" aria-label="Select featured expedition">
               {FEATURED_EXPEDITIONS.map((exp, idx) => {
@@ -341,7 +453,10 @@ export const Works: React.FC = () => {
                       aria-hidden="true"
                     />
                     <div className="swiss-rail-meta font-mono">
-                      <span className="swiss-rail-idx">0{idx + 1} // {exp.year}</span>
+                      <span className="swiss-rail-idx">
+                        <span>0{idx + 1} // {exp.year}</span>
+                        <span className="cad-card-dot" aria-hidden="true" />
+                      </span>
                       <span className="swiss-rail-title font-display">{exp.title}</span>
                       <span className="swiss-rail-cat">{exp.categoryLabel}</span>
                     </div>
@@ -349,6 +464,7 @@ export const Works: React.FC = () => {
                 );
               })}
             </div>
+            <div className="cad-scroll-hint font-mono">DRAG DIAL OR CLICK CARD ↕</div>
           </aside>
         </div>
       </div>

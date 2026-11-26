@@ -92,8 +92,69 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: clamp(0.4rem, 1vh, 0.8rem);
-  padding-right: clamp(0rem, 4vw, 3.75rem);
+  padding-right: clamp(0rem, 4.5vw, 4.25rem);
   margin-top: 0;
+}
+
+.cad-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-olive, #4A5844);
+  box-shadow: 0 0 0 4px rgba(74, 88, 68, 0.15);
+  flex-shrink: 0;
+}
+
+.cad-hud-btn {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  min-height: 36px;
+  border-radius: 3px;
+  border: 1px solid rgba(18, 21, 18, 0.25);
+  background: rgba(250, 249, 246, 0.9);
+  color: rgba(18, 21, 18, 0.65);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.cad-hud-btn.is-active {
+  background: #121512;
+  color: #ECEBE8;
+  border-color: #121512;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cad-hud-btn:not(.is-active):hover {
+    border-color: #121512;
+    color: #121512;
+    background: #FFFFFF;
+  }
+}
+
+.cad-hud-btn:active {
+  transform: scale(0.96);
+}
+
+.cad-hud-angle {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: rgba(18, 21, 18, 0.6);
+  padding-left: 8px;
+  border-left: 1px solid rgba(18, 21, 18, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+
+.cad-hud-angle strong {
+  color: #121512;
 }
 
 .swiss-header-left,
@@ -132,17 +193,100 @@
   text-transform: uppercase;
 }
 
-/* 2. Three-Zone Swiss Combination Dial Layout Grid */
+/* 2. Three-Zone CAD Rotary Dial Layout Grid */
 .swiss-grid {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(210px, 0.72fr) minmax(420px, 1.58fr) minmax(230px, 0.8fr);
+  grid-template-columns: minmax(220px, 0.72fr) minmax(420px, 1.58fr) minmax(240px, 0.82fr);
   border-top: 1px solid rgba(18, 21, 18, 0.2);
   border-bottom: 1px solid rgba(18, 21, 18, 0.2);
   flex: 1;
   min-height: 0;
   margin: clamp(0.5rem, 1.2vh, 1rem) 0;
+  padding-right: clamp(0rem, 3.5vw, 3.2rem);
   width: 100%;
   box-sizing: border-box;
+}
+
+.cad-leader-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 22;
+}
+
+/* CAD Blueprint Frame around EditorialStage */
+.cad-blueprint-frame {
+  position: relative;
+  background-color: #FAF9F6;
+  background-image:
+    linear-gradient(to right, rgba(26, 26, 26, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(26, 26, 26, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid rgba(26, 26, 26, 0.22);
+  border-radius: 4px;
+  padding: 26px 18px 22px;
+}
+
+.cad-crop-mark {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(26, 26, 26, 0.48);
+  user-select: none;
+  pointer-events: none;
+}
+
+.cad-crop-mark.crop-tl { top: 6px; left: 9px; }
+.cad-crop-mark.crop-tr { top: 6px; right: 9px; }
+.cad-crop-mark.crop-bl { bottom: 6px; left: 9px; }
+.cad-crop-mark.crop-br { bottom: 6px; right: 9px; }
+
+.cad-fig-label {
+  position: absolute;
+  top: 7px;
+  left: 26px;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: rgba(26, 26, 26, 0.58);
+  pointer-events: none;
+}
+
+.cad-scale-label {
+  position: absolute;
+  bottom: 7px;
+  right: 26px;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: rgba(26, 26, 26, 0.58);
+  pointer-events: none;
+}
+
+.cad-card-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(26, 26, 26, 0.35);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.swiss-rail-item.is-active .cad-card-dot {
+  background: var(--color-olive, #4A5844);
+  border-color: var(--color-olive, #4A5844);
+}
+
+.cad-scroll-hint {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  color: rgba(18, 21, 18, 0.55);
+  padding-top: 6px;
+  border-top: 1px dashed rgba(18, 21, 18, 0.16);
+  user-select: none;
 }
 
 /* Zone 1: Combination Dial Column */
@@ -223,22 +367,24 @@
   min-height: 58px;
   padding: 8px 10px;
   text-align: left;
-  background: transparent;
+  background: rgba(250, 249, 246, 0.76);
   border: 1px solid rgba(18, 21, 18, 0.14);
   border-left: 3px solid transparent;
-  border-radius: 2px;
+  border-radius: 4px;
   cursor: pointer;
   pointer-events: auto;
   transition:
     background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
     border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .swiss-rail-item.is-active {
   background: #FFFFFF;
-  border-color: rgba(18, 21, 18, 0.28);
+  border-color: #1A1A1A;
   border-left-color: var(--color-olive, #4A5844);
+  transform: translateX(-10px);
+  box-shadow: 4px 4px 0 rgba(26, 26, 26, 0.06);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -270,6 +416,10 @@
 }
 
 .swiss-rail-idx {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   font-size: 0.56rem;
   letter-spacing: 0.06em;
   color: var(--color-olive, #4A5844);
@@ -1268,10 +1418,16 @@
 }
 
 @media (max-width: 900px) {
+  .cad-leader-overlay,
+  .cad-hud-angle {
+    display: none;
+  }
+
   .swiss-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
     overflow-y: auto;
+    padding-right: 0;
   }
 
   .swiss-col-dial {
