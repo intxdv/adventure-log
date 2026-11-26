@@ -19,17 +19,39 @@
 .admin-sb-brand-row {
   display: flex;
   align-items: center;
-  min-height: 32px;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
 }
 
 .admin-sb-logo-full {
-  height: 20px;
+  height: 19px;
   width: auto;
   display: block;
 }
 
+.admin-sb-emblem-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out-quad),
+    border-color var(--duration-fast) var(--ease-out-quad);
+}
+
+.admin-sb-emblem-btn:hover {
+  background-color: var(--color-canvas);
+  border-color: var(--hairline-base);
+}
+
 .admin-sb-logo-icon {
-  height: 16px;
+  height: 15px;
   width: auto;
   display: block;
 }
@@ -44,18 +66,22 @@
   background-color: var(--color-canvas);
 }
 
-.admin-sb-avatar {
-  display: inline-flex;
-  align-items: center;
+.sb-sidebar[data-collapsible='icon'] .admin-sb-user {
+  padding: 4px;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.admin-sb-avatar-img {
+  width: 32px;
+  height: 32px;
   border-radius: 2px;
-  background-color: var(--color-ink);
-  color: var(--color-canvas);
-  font-size: 0.74rem;
-  font-weight: 700;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid var(--hairline-strong);
   flex-shrink: 0;
+  display: block;
 }
 
 .admin-sb-user-meta {
@@ -87,7 +113,7 @@
   position: sticky;
   top: 0;
   z-index: 35;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: space-between;
   height: 60px;
@@ -95,6 +121,12 @@
   background-color: rgba(247, 246, 242, 0.94);
   border-bottom: 1px solid var(--hairline-base);
   backdrop-filter: blur(8px);
+}
+
+@media (max-width: 960px) {
+  .admin-inset-header.admin-mobile-only-header {
+    display: flex;
+  }
 }
 
 .admin-inset-header-left {

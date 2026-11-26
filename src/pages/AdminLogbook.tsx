@@ -36,28 +36,39 @@ type FilterTab = 'pending' | 'approved' | 'all';
 type AdminModule = 'logbook' | 'resume';
 
 const SidebarBrandHeader: React.FC = () => {
-  const { state, isMobile } = useSidebar();
+  const { state, isMobile, toggleSidebar } = useSidebar();
   const isIconMode = !isMobile && state === 'collapsed';
 
   return (
     <SidebarHeader>
       <div className="admin-sb-brand-row">
         {isIconMode ? (
-          <img
-            src="/logo/Logo SVG/Logo-deep-ink.svg"
-            alt="Selvagant"
-            className="admin-sb-logo-icon"
-            width={24}
-            height={14}
-          />
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="admin-sb-emblem-btn"
+            aria-label="Expand sidebar"
+            title="Expand sidebar (Ctrl+B)"
+          >
+            <img
+              src="/logo/Logo SVG/Logo-deep-ink.svg"
+              alt="Selvagant"
+              className="admin-sb-logo-icon"
+              width={24}
+              height={14}
+            />
+          </button>
         ) : (
-          <img
-            src="/logo/Logo SVG/Logo-text-deep-ink.svg"
-            alt="Selvagant"
-            className="admin-sb-logo-full"
-            width={134}
-            height={20}
-          />
+          <>
+            <img
+              src="/logo/Logo SVG/Logo-text-deep-ink.svg"
+              alt="Selvagant"
+              className="admin-sb-logo-full"
+              width={134}
+              height={20}
+            />
+            <SidebarTrigger />
+          </>
         )}
       </div>
     </SidebarHeader>
@@ -468,9 +479,15 @@ export const AdminLogbook: React.FC = () => {
         {/* Footer: User Info & Sign Out */}
         <SidebarFooter>
           {adminEmail && (
-            <div className="admin-sb-user sb-hide-on-collapse font-mono" title={adminEmail}>
-              <span className="admin-sb-avatar">T</span>
-              <div className="admin-sb-user-meta">
+            <div className="admin-sb-user font-mono" title={`Taki · ${adminEmail}`}>
+              <img
+                src="/images/taki-portrait.webp"
+                alt="Taki"
+                className="admin-sb-avatar-img"
+                width={32}
+                height={32}
+              />
+              <div className="admin-sb-user-meta sb-hide-on-collapse">
                 <strong>Taki</strong>
                 <span>{adminEmail}</span>
               </div>
@@ -509,7 +526,7 @@ export const AdminLogbook: React.FC = () => {
       </Sidebar>
 
       <SidebarInset>
-        <header className="admin-inset-header font-mono">
+        <header className="admin-inset-header admin-mobile-only-header font-mono">
           <div className="admin-inset-header-left">
             <SidebarTrigger />
             <span className="admin-inset-sep" aria-hidden="true" />
