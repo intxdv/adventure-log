@@ -95,7 +95,7 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
 
             setIsDarkTheme(
               (stageProgress >= 0.06 && stageProgress < 0.21) ||
-                (stageProgress >= 0.69 && stageProgress < 0.90)
+                (stageProgress >= 0.72 && stageProgress < 0.90)
             );
           } else {
             setIsDarkTheme(false);

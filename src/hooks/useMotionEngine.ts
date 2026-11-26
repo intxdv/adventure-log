@@ -144,7 +144,8 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('#works-wordmark-solid', { autoAlpha: 1 }, 0);
         portalTimeline.set('#works-wordmark-hatch', { autoAlpha: 0 }, 0);
         portalTimeline.set('.swiss-crosshair', { autoAlpha: 0 }, 0);
-        portalTimeline.set('.swiss-col-dial', { autoAlpha: 0, x: prefersReducedMotion ? 0 : -68 }, 0);
+        portalTimeline.set('.swiss-col-dial', { autoAlpha: 0, x: prefersReducedMotion ? 0 : -68, y: 0 }, 0);
+        portalTimeline.set('#dial-hit-area', { scale: 1, transformOrigin: '50% 50%' }, 0);
         portalTimeline.set('.cad-leader-overlay', { autoAlpha: 0 }, 0);
         portalTimeline.set('.swiss-stage-top-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : -28 }, 0);
         portalTimeline.set('.swiss-stage-bottom-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 30 }, 0);
@@ -448,25 +449,42 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           7.15
         );
 
-        // Dial glides to horizontal center of viewport and zooms slightly toward viewer
+        // Dial glides cleanly to dead center of viewport BEFORE dark center void appears (t = 7.15 -> 7.60)
         portalTimeline.to(
           '.swiss-col-dial',
           {
             x: () => (window.innerWidth <= 900 || prefersReducedMotion ? 0 : window.innerWidth * 0.5),
-            scale: prefersReducedMotion ? 1 : 1.08,
-            duration: 0.52,
+            y: () => {
+              const container = document.getElementById('expeditions-swiss-container');
+              if (!container || window.innerWidth <= 900 || prefersReducedMotion) return 0;
+              const cs = getComputedStyle(container);
+              const pt = parseFloat(cs.paddingTop) || 0;
+              const pb = parseFloat(cs.paddingBottom) || 0;
+              return -((pt - pb) * 0.5);
+            },
+            duration: 0.45,
             ease: 'power2.inOut',
           },
-          7.16
+          7.15
+        );
+        portalTimeline.to(
+          '#dial-hit-area',
+          {
+            scale: prefersReducedMotion ? 1 : 1.08,
+            transformOrigin: '50% 50%',
+            duration: 0.50,
+            ease: 'power2.inOut',
+          },
+          7.15
         );
 
-        // Accelerating Dial Spin-Warp (t = 7.18 -> 8.18): 96deg -> 1176deg (3 full accelerating turns + tick flurry)
+        // Accelerating Dial Spin-Warp (t = 7.25 -> 8.28): 96deg -> 1176deg (spins faster as void opens)
         const dialWarpProxy = { progress: 0 };
         portalTimeline.to(
           dialWarpProxy,
           {
             progress: 1,
-            duration: 1.00,
+            duration: 1.03,
             ease: 'power2.in',
             onUpdate: () => {
               window.dispatchEvent(
@@ -474,20 +492,20 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
               );
             },
           },
-          7.18
+          7.25
         );
 
-        // Center black dot aperture blooms outward to engulf the viewport into #0E100E (t = 7.34 -> 8.18)
-        portalTimeline.set('#works-dial-vault-void', { autoAlpha: 1 }, 7.32);
+        // Center black dot blooms ONLY AFTER dial finishes centering (t = 7.62 -> 8.28)
+        portalTimeline.set('#works-dial-vault-void', { autoAlpha: 1 }, 7.61);
         portalTimeline.fromTo(
           '#works-dial-vault-void',
-          { clipPath: 'circle(4px at 50% 50%)' },
+          { clipPath: 'circle(3px at 50% 50%)' },
           {
             clipPath: 'circle(125vmax at 50% 50%)',
-            duration: 0.84,
+            duration: 0.66,
             ease: 'power2.in',
           },
-          7.34
+          7.62
         );
 
         // Dissolve centered dial behind the expanding void
@@ -495,23 +513,23 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           '.swiss-col-dial',
           {
             autoAlpha: 0,
-            duration: 0.32,
+            duration: 0.30,
             ease: 'power2.in',
           },
-          7.86
+          7.98
         );
 
-        // Enable Vault interactivity & reveal Swiss Ledger Index + Live Preview inside the darkroom (t = 8.24 -> 8.64)
-        portalTimeline.set('#works-dial-vault', { pointerEvents: 'auto' }, 8.22);
+        // Enable Vault interactivity & reveal Swiss Ledger Index + Live Preview inside the darkroom (t = 8.32 -> 8.70)
+        portalTimeline.set('#works-dial-vault', { pointerEvents: 'auto' }, 8.30);
         portalTimeline.to(
           '#works-dial-vault',
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.40,
+            duration: 0.38,
             ease: 'power2.out',
           },
-          8.24
+          8.32
         );
         portalTimeline.fromTo(
           '.dial-vault-row',
@@ -523,7 +541,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             duration: 0.24,
             ease: 'power2.out',
           },
-          8.32
+          8.40
         );
 
         // Calm browsing room inside Dial Vault before Section 4 (#skills) slides up at 0.884 (t = 10.07 -> 11.40)
