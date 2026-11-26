@@ -10,6 +10,7 @@ import {
   toggleMemoPinned,
   updateMemoApproval,
 } from '../lib/firebase';
+import { useCursorMode } from '../lib/cursorMode';
 import type { LogbookMemo } from '../types';
 import {
   Sidebar,
@@ -79,6 +80,7 @@ const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || (imp
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
 
 export const AdminLogbook: React.FC = () => {
+  const [cursorMode, updateCursorMode] = useCursorMode();
   const [activeModule, setActiveModule] = useState<AdminModule>(() => {
     if (typeof window === 'undefined') return 'logbook';
     const tab = new URLSearchParams(window.location.search).get('tab');
@@ -495,6 +497,39 @@ export const AdminLogbook: React.FC = () => {
           )}
 
           <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={() =>
+                  updateCursorMode(cursorMode === 'tactical' ? 'default' : 'tactical')
+                }
+                tooltip={
+                  cursorMode === 'tactical'
+                    ? 'Cursor: Tactical (Switch to Default)'
+                    : 'Cursor: Default (Switch to Tactical)'
+                }
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="2" />
+                  <line x1="12" y1="2" x2="12" y2="5" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                  <line x1="2" y1="12" x2="5" y2="12" />
+                  <line x1="19" y1="12" x2="22" y2="12" />
+                </svg>
+                <span className="sb-btn-label">
+                  CURSOR: {cursorMode === 'tactical' ? 'TACTICAL' : 'DEFAULT'}
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+
             <SidebarMenuItem>
               <SidebarMenuButton
                 onClick={handleSignOut}

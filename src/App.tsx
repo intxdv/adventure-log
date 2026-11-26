@@ -10,6 +10,7 @@ import { Works } from './components/Works';
 import { Skills } from './components/Skills';
 import { Logbook } from './components/Logbook';
 import { Footer } from './components/Footer';
+import { useCursorMode } from './lib/cursorMode';
 import TargetCursor from './TargetCursor';
 
 // Lazy-load Three.js 3D Compass to keep main entry chunk lightweight
@@ -27,14 +28,6 @@ const PortfolioExperience: React.FC = () => {
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh', backgroundColor: 'var(--color-canvas)' }}>
-      {/* Tactical Dynamic Target Cursor */}
-      <TargetCursor 
-        spinDuration={2}
-        hideDefaultCursor={true}
-        parallaxOn={true}
-        targetSelector=".cursor-target, [data-hover-reveal], [aria-haspopup], [aria-expanded], a, button"
-        excludeSelector="#top-notch-header, #top-notch-header *, .notch-header-container, .notch-header-container *, .notch-dock-body, .notch-dock-body *, .notch-brand-anchor, .notch-brand-anchor *, .ag-panel, .ag-panel *, .accordion-gallery, .accordion-gallery *, .arsenal-gallery-wrapper, .arsenal-gallery-wrapper *, .no-cursor-target, .no-cursor-target *"
-      />
       {/* Tactile Paper Noise Overlay */}
       <div className="paper-grain-overlay" aria-hidden="true" />
 
@@ -66,17 +59,37 @@ const PortfolioExperience: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const [cursorMode] = useCursorMode();
   const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/wanderer');
+
+  const cursorLayer =
+    cursorMode === 'tactical' ? (
+      <TargetCursor
+        spinDuration={2}
+        hideDefaultCursor={true}
+        parallaxOn={true}
+        targetSelector=".cursor-target, [data-hover-reveal], [aria-haspopup], [aria-expanded], a, button"
+        excludeSelector="#top-notch-header, #top-notch-header *, .notch-header-container, .notch-header-container *, .notch-dock-body, .notch-dock-body *, .notch-brand-anchor, .notch-brand-anchor *, .ag-panel, .ag-panel *, .accordion-gallery, .accordion-gallery *, .arsenal-gallery-wrapper, .arsenal-gallery-wrapper *, .sb-rail, .no-cursor-target, .no-cursor-target *"
+      />
+    ) : null;
 
   if (isAdminRoute) {
     return (
-      <Suspense fallback={null}>
-        <AdminLogbook />
-      </Suspense>
+      <>
+        {cursorLayer}
+        <Suspense fallback={null}>
+          <AdminLogbook />
+        </Suspense>
+      </>
     );
   }
 
-  return <PortfolioExperience />;
+  return (
+    <>
+      {cursorLayer}
+      <PortfolioExperience />
+    </>
+  );
 };
 
 export default App;
