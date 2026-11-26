@@ -5,9 +5,9 @@
 
 .cad-dial {
   position: relative;
-  width: clamp(580px, 84vh, 840px);
-  height: clamp(580px, 84vh, 840px);
-  margin-left: calc(clamp(580px, 84vh, 840px) * -0.5);
+  width: var(--dial-size, clamp(620px, 91vh, 980px));
+  height: var(--dial-size, clamp(620px, 91vh, 980px));
+  margin-left: calc(var(--dial-size, clamp(620px, 91vh, 980px)) * -0.5);
   flex-shrink: 0;
   user-select: none;
   -webkit-user-select: none;
@@ -45,9 +45,9 @@
 
 @media (max-width: 1200px) {
   .cad-dial {
-    width: clamp(340px, 46vh, 440px);
-    height: clamp(340px, 46vh, 440px);
-    margin-left: calc(clamp(340px, 46vh, 440px) * -0.46);
+    width: var(--dial-size, clamp(420px, 66vh, 620px));
+    height: var(--dial-size, clamp(420px, 66vh, 620px));
+    margin-left: calc(var(--dial-size, clamp(420px, 66vh, 620px)) * -0.48);
   }
 }
 

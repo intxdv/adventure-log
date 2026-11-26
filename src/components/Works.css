@@ -50,11 +50,13 @@
 
 /* 1. Main Swiss Container */
 .expeditions-swiss-container {
+  --dial-size: clamp(620px, 91vh, 980px);
+  --dial-col-gap: clamp(44px, 4.2vw, 76px);
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1680px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
   padding-top: clamp(1.5rem, 3.2vh, 2.5rem);
   padding-bottom: clamp(0.6rem, 1.4vh, 1.1rem);
   padding-left: 0;
@@ -90,8 +92,8 @@
 .swiss-grid {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(360px, 32vw, 500px) 1fr;
-  gap: clamp(18px, 2.4vw, 36px);
+  grid-template-columns: calc(var(--dial-size) * 0.5 + var(--dial-col-gap)) minmax(0, 1fr);
+  gap: 0;
   align-items: stretch;
   flex: 1;
   min-height: 0;
@@ -629,6 +631,8 @@
   padding: 0.25rem 0;
   position: relative;
   background: transparent;
+  width: 100%;
+  max-width: min(100%, calc((100dvh - 210px) * 1.48));
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -1122,10 +1126,10 @@
 }
 
 /* Responsive Media Queries */
-@media (max-width: 1080px) {
-  .swiss-grid {
-    grid-template-columns: clamp(270px, 34vw, 350px) 1fr;
-    gap: 18px;
+@media (max-width: 1200px) {
+  .expeditions-swiss-container {
+    --dial-size: clamp(420px, 66vh, 620px);
+    --dial-col-gap: clamp(32px, 3.6vw, 52px);
   }
 }
 
@@ -1232,6 +1236,7 @@
   }
 
   .swiss-col-stage {
+    max-width: none;
     padding: 0.25rem 0.25rem 64px 0.25rem;
     align-items: stretch;
   }
