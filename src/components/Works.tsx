@@ -3,19 +3,13 @@ import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { initialWorks } from '../data/works';
 import type { Expedition } from '../types';
-import EditorialStage from './ui/EditorialStage';
+import ScrollStack, { ScrollStackItem, type ScrollStackHandle } from './ui/ScrollStack';
 import CombinationDial, { type CombinationDialHandle } from './ui/CombinationDial';
 import './Works.css';
 
 // 4 Top Featured Works matching Robert Aperios editorial showcase
 const FEATURED_EXPEDITIONS = initialWorks.filter((exp) => exp.featured).slice(0, 4);
 const TOTAL_WORKS_COUNT = String(initialWorks.length).padStart(2, '0');
-
-const CAROUSEL_ITEMS = FEATURED_EXPEDITIONS.map((exp) => ({
-  image: exp.image || '',
-  alt: `${exp.title} exhibition display`,
-  title: exp.title,
-}));
 
 const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
   id: exp.id,
@@ -31,19 +25,33 @@ export const Works: React.FC = () => {
 
   const isProgrammaticScrollRef = useRef(false);
   const programmaticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isStackSyncingRef = useRef(false);
+  const stackSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const detailsRef = useRef<HTMLDivElement | null>(null);
+  const footerMetaRef = useRef<HTMLDivElement | null>(null);
   const isFirstDetailsRenderRef = useRef(true);
   const dialRef = useRef<CombinationDialHandle | null>(null);
+  const stackRef = useRef<ScrollStackHandle | null>(null);
   const stageMainRef = useRef<HTMLDivElement | null>(null);
   const blueprintFrameRef = useRef<HTMLDivElement | null>(null);
   const leaderPathRef = useRef<SVGPathElement | null>(null);
   const leaderRingRef = useRef<SVGCircleElement | null>(null);
   const leaderDotRef = useRef<SVGCircleElement | null>(null);
 
-  // Smooth project navigation with optional ScrollTrigger stage synchronization
-  const goToProject = useCallback((newIndex: number, syncScroll = false) => {
+  // Smooth project navigation synchronizing ScrollStack + Dial + ScrollTrigger
+  const goToProject = useCallback((newIndex: number, syncScroll = false, syncStack = true) => {
     if (newIndex < 0 || newIndex >= FEATURED_EXPEDITIONS.length) return;
     setActiveIndex(newIndex);
+
+    if (syncStack) {
+      isStackSyncingRef.current = true;
+      if (stackSyncTimerRef.current) clearTimeout(stackSyncTimerRef.current);
+      stackSyncTimerRef.current = setTimeout(() => {
+        isStackSyncingRef.current = false;
+      }, 650);
+      stackRef.current?.scrollToIndex(newIndex);
+    }
+
     if (syncScroll) {
       isProgrammaticScrollRef.current = true;
       if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
@@ -54,7 +62,6 @@ export const Works: React.FC = () => {
       const stageWrapper = document.getElementById('hero-stage-wrapper');
       if (stageWrapper) {
         const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
-        // Exact equal-step distribution matching useMotionEngine dial sweep [0.44 .. 0.725]
         const progressMap = [0.44, 0.535, 0.63, 0.725];
         const targetRatio = progressMap[newIndex] ?? (0.44 + newIndex * 0.095);
         const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
@@ -69,7 +76,7 @@ export const Works: React.FC = () => {
       if (isProgrammaticScrollRef.current) return;
       const customEvent = e as CustomEvent<{ index: number }>;
       if (customEvent.detail && typeof customEvent.detail.index === 'number') {
-        goToProject(customEvent.detail.index, false);
+        goToProject(customEvent.detail.index, false, true);
       }
     };
 
@@ -77,6 +84,7 @@ export const Works: React.FC = () => {
     return () => {
       window.removeEventListener('adventure:expedition-change', handleExpeditionChange);
       if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
+      if (stackSyncTimerRef.current) clearTimeout(stackSyncTimerRef.current);
     };
   }, [goToProject]);
 
@@ -86,8 +94,8 @@ export const Works: React.FC = () => {
       isFirstDetailsRenderRef.current = false;
       return;
     }
-    const el = detailsRef.current;
-    if (!el) return;
+    const targets = [detailsRef.current, footerMetaRef.current].filter(Boolean) as HTMLElement[];
+    if (!targets.length) return;
 
     const mm = gsap.matchMedia();
     mm.add(
@@ -98,8 +106,8 @@ export const Works: React.FC = () => {
       (context) => {
         const isReduced = Boolean(context.conditions?.reduced);
         gsap.fromTo(
-          el,
-          { autoAlpha: 0.25, y: isReduced ? 0 : 6 },
+          targets,
+          { autoAlpha: 0.3, y: isReduced ? 0 : 6 },
           {
             autoAlpha: 1,
             y: 0,
@@ -270,7 +278,7 @@ export const Works: React.FC = () => {
         <span className="swiss-crosshair ch-bc" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-br" aria-hidden="true">+</span>
 
-        {/* Three-Zone CAD Rotary Dial Showcase */}
+        {/* Two-Zone Sketch Layout: Giant CAD Dial (Left) | Project Title + ScrollStack Posters + Details (Right) */}
         <div ref={stageMainRef} className="swiss-grid">
           {/* Dynamic Connected CAD Leader Line Overlay */}
           <svg id="leader-overlay" className="cad-leader-overlay" aria-hidden="true">
@@ -287,152 +295,147 @@ export const Works: React.FC = () => {
             <circle ref={leaderDotRef} cx="-20" cy="-20" r="2.1" fill="#4A5844" />
           </svg>
 
-          {/* ZONE 1: Half-Bleed 4-Layer CAD Rotary Dial */}
+          {/* ZONE 1: Giant Half-Bleed CAD Rotary Dial */}
           <div className="swiss-col-dial">
             <CombinationDial
               ref={dialRef}
               items={DIAL_ITEMS}
               activeIndex={activeIndex}
-              onSelect={(idx) => goToProject(idx, true)}
+              onSelect={(idx) => goToProject(idx, true, true)}
             />
           </div>
 
-          {/* ZONE 2: Clean Center Spotlight Panel + CAD Blueprint Frame */}
+          {/* ZONE 2: Right Stage (Top: Project Name | Middle: ScrollStack Posters | Bottom: Keterangan & Actions) */}
           <div className="swiss-col-stage">
-            <div ref={detailsRef} className="swiss-project-dynamic-details">
-              <div className="swiss-stage-top-meta">
-                <div className="swiss-left-project-info font-mono">
-                  <div className="swiss-project-status">
-                    <span className="status-dot" aria-hidden="true">●</span>
-                    <span>{currentExpedition.indexNumber} // {currentExpedition.year} // {currentExpedition.status.toUpperCase()}</span>
-                  </div>
-                  <h3 className="swiss-project-title font-display">
-                    {currentExpedition.title}
-                  </h3>
-                  <div className="swiss-project-cat">
-                    {currentExpedition.categoryLabel.toUpperCase()} — {currentExpedition.role.toUpperCase()}
-                  </div>
+            {/* TOP: Project Name & Metadata */}
+            <header ref={detailsRef} className="swiss-stage-top-meta">
+              <div className="swiss-left-project-info font-mono">
+                <div className="swiss-project-status">
+                  <span className="status-dot" aria-hidden="true">●</span>
+                  <span>{currentExpedition.indexNumber} // {currentExpedition.year} // {currentExpedition.status.toUpperCase()}</span>
                 </div>
+                <h2 className="swiss-project-title font-display">
+                  {currentExpedition.title}
+                </h2>
+                <div className="swiss-project-cat">
+                  {currentExpedition.categoryLabel.toUpperCase()} — {currentExpedition.role.toUpperCase()}
+                </div>
+              </div>
 
-                <div className="swiss-left-bottom">
-                  <button
-                    type="button"
-                    className="swiss-dossier-btn font-mono"
-                    onClick={() => {
-                      setOpenedFromArchive(false);
-                      setActiveDossier(currentExpedition);
-                    }}
-                    title={`Open technical dossier for ${currentExpedition.title}`}
+              <div className="swiss-stage-heading-badge font-mono">
+                <span className="swiss-rail-kicker">SELECTED WORKS</span>
+                <span className="swiss-stage-counter">0{activeIndex + 1} / 0{FEATURED_EXPEDITIONS.length}</span>
+              </div>
+            </header>
+
+            {/* MIDDLE: ScrollStack Posters */}
+            <div ref={blueprintFrameRef} className="works-poster-stack-shell">
+              <ScrollStack
+                ref={stackRef}
+                className="works-scroll-stack"
+                itemDistance={56}
+                itemStackDistance={16}
+                stackPosition="4%"
+                itemScale={0.04}
+                baseScale={0.86}
+                dimAmount={0.18}
+                blurAmount={0}
+                holdDistance={90}
+                smoothScroll={true}
+                snap={true}
+                onProgressChange={(p) => {
+                  window.dispatchEvent(
+                    new CustomEvent('adventure:works-progress', { detail: { progress: p } })
+                  );
+                }}
+                onActiveIndexChange={(idx) => {
+                  if (isStackSyncingRef.current) return;
+                  setActiveIndex(idx);
+                }}
+              >
+                {FEATURED_EXPEDITIONS.map((exp, idx) => (
+                  <ScrollStackItem
+                    key={exp.id}
+                    itemClassName="works-poster-card"
+                    onClick={() => goToProject(idx, true, true)}
                   >
-                    <span>VIEW DOSSIER</span>
-                    <span className="btn-arrow" aria-hidden="true">↗</span>
-                  </button>
+                    <div className="works-poster-chrome font-mono">
+                      <span>FIG.0{idx + 1} // {exp.id.toUpperCase()}</span>
+                      <span>{exp.year} · {exp.title.toUpperCase()}</span>
+                    </div>
+                    <div className="works-poster-media">
+                      <img
+                        src={exp.image}
+                        alt={`${exp.title} showcase poster`}
+                        width={1440}
+                        height={810}
+                        loading={idx <= 1 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="works-poster-chrome works-poster-chrome--bottom font-mono">
+                      <span>SCALE 1:24</span>
+                      <span>SCROLL OR CLICK POSTER ↕</span>
+                    </div>
+                  </ScrollStackItem>
+                ))}
+              </ScrollStack>
+            </div>
 
-                  {currentExpedition.repoUrl && (
-                    <a
-                      href={currentExpedition.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="swiss-source-link font-mono"
-                      title={`View ${currentExpedition.title} source on GitHub`}
-                    >
-                      <span>SOURCE ↗</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div ref={blueprintFrameRef} className="swiss-depth-carousel-wrapper cad-blueprint-frame">
-                <span className="cad-crop-mark crop-tl" aria-hidden="true">+</span>
-                <span className="cad-crop-mark crop-tr" aria-hidden="true">+</span>
-                <span className="cad-crop-mark crop-bl" aria-hidden="true">+</span>
-                <span className="cad-crop-mark crop-br" aria-hidden="true">+</span>
-                <div className="cad-fig-label font-mono">
-                  FIG.0{activeIndex + 1} // {currentExpedition.id.toUpperCase()}
-                </div>
-                <div className="cad-scale-label font-mono">SCALE 1:24</div>
-                <EditorialStage
-                  items={CAROUSEL_ITEMS}
-                  activeIndex={activeIndex}
-                  onChange={(idx) => goToProject(idx, true)}
-                  showControls={false}
-                />
-              </div>
-
-              <div className="swiss-stage-summary-row font-mono">
+            {/* BOTTOM: Keterangan Lain & Actions */}
+            <footer ref={footerMetaRef} className="swiss-stage-bottom-meta">
+              <div className="swiss-stage-summary-col font-mono">
                 <p className="swiss-editorial-summary">
                   {currentExpedition.dossier?.englishSummary || currentExpedition.summary}
                 </p>
                 <div className="swiss-stack-pills">
-                  {currentExpedition.stack.slice(0, 4).map((tech) => (
+                  {currentExpedition.stack.slice(0, 5).map((tech) => (
                     <span key={tech} className="swiss-tech-pill">
                       {tech}
                     </span>
                   ))}
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* ZONE 3: Right WORKS Heading + 4-Item Archive Index */}
-          <aside className="swiss-col-rail" aria-label="Selected works index">
-            <div className="swiss-rail-heading-block">
-              <span className="swiss-rail-kicker font-mono">SELVAGANT // 04 FEATURED</span>
-              <h2 className="swiss-rail-display-title font-display">WORKS</h2>
-            </div>
+              <div className="swiss-left-bottom">
+                <button
+                  type="button"
+                  className="swiss-dossier-btn font-mono"
+                  onClick={() => {
+                    setOpenedFromArchive(false);
+                    setActiveDossier(currentExpedition);
+                  }}
+                  title={`Open technical dossier for ${currentExpedition.title}`}
+                >
+                  <span>VIEW DOSSIER</span>
+                  <span className="btn-arrow" aria-hidden="true">↗</span>
+                </button>
 
-            <div className="swiss-rail-header font-mono">
-              <span>ARCHIVE INDEX</span>
-              <span>[ 0{FEATURED_EXPEDITIONS.length} ITEMS ]</span>
-            </div>
-
-            <div className="swiss-rail-list" aria-label="Select featured expedition">
-              {FEATURED_EXPEDITIONS.map((exp, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={exp.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    className={`swiss-rail-item${isActive ? ' is-active' : ''}`}
-                    onClick={() => goToProject(idx, true)}
+                {currentExpedition.repoUrl && (
+                  <a
+                    href={currentExpedition.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="swiss-source-link font-mono"
+                    title={`View ${currentExpedition.title} source on GitHub`}
                   >
-                    <img
-                      src={exp.image}
-                      alt=""
-                      className="swiss-rail-thumb"
-                      width={96}
-                      height={54}
-                      loading="lazy"
-                      decoding="async"
-                      aria-hidden="true"
-                    />
-                    <div className="swiss-rail-meta font-mono">
-                      <span className="swiss-rail-idx">
-                        <span>0{idx + 1} // {exp.year}</span>
-                        <span className="cad-card-dot" aria-hidden="true" />
-                      </span>
-                      <span className="swiss-rail-title font-display">{exp.title}</span>
-                      <span className="swiss-rail-cat">{exp.categoryLabel}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                    <span>SOURCE ↗</span>
+                  </a>
+                )}
 
-            <div className="swiss-rail-footer">
-              <button
-                type="button"
-                className="swiss-all-projects-btn font-mono"
-                onClick={() => setIsRepoModalOpen(true)}
-                title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
-              >
-                <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
-                <span className="btn-arrow" aria-hidden="true">↗</span>
-              </button>
-              <span className="cad-scroll-hint font-mono">DRAG DIAL OR CLICK ↕</span>
-            </div>
-          </aside>
+                <button
+                  type="button"
+                  className="swiss-all-projects-btn font-mono"
+                  onClick={() => setIsRepoModalOpen(true)}
+                  title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
+                >
+                  <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
+                  <span className="btn-arrow" aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </footer>
+          </div>
         </div>
       </div>
 

@@ -1,0 +1,55 @@
+.scroll-stack {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-stack--contained {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: auto;
+}
+
+.scroll-stack--contained::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-stack__inner {
+  position: relative;
+  padding-inline: 0;
+}
+
+.scroll-stack__slot {
+  position: sticky;
+}
+
+.scroll-stack-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 6px;
+  background: var(--color-canvas-subtle, #EFECE4);
+  color: var(--color-ink, #181A18);
+  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.22));
+  box-shadow: 0 14px 32px -16px rgba(18, 21, 18, 0.26);
+  transform-origin: 50% 0;
+  will-change: transform;
+  overflow: hidden;
+}
+
+.scroll-stack-card__shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #121512;
+  opacity: var(--scroll-stack-dim, 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-stack-card {
+    will-change: auto;
+  }
+}

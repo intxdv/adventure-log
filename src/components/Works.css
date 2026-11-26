@@ -58,7 +58,7 @@
   padding-top: clamp(2.4rem, 5vh, 3.6rem);
   padding-bottom: clamp(0.75rem, 1.8vh, 1.35rem);
   padding-left: 0;
-  padding-right: clamp(1.2rem, 4.5vw, 4.5rem);
+  padding-right: clamp(2rem, 6.2vw, 5.8rem);
   display: flex;
   flex-direction: column;
   justify-content: stretch;
@@ -86,12 +86,12 @@
 .ch-bc { bottom: 16px; left: 50%; transform: translateX(-50%); }
 .ch-br { bottom: 16px; right: 24px; }
 
-/* 2. Three-Zone CAD Rotary Dial Layout Grid (Monumental Dial + Dense Artwork) */
+/* 2. Two-Zone CAD Rotary Dial + ScrollStack Poster Grid */
 .swiss-grid {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(350px, 29vw, 460px) minmax(460px, 1.62fr) minmax(290px, 0.86fr);
-  gap: clamp(16px, 2vw, 30px);
+  grid-template-columns: clamp(360px, 32vw, 500px) 1fr;
+  gap: clamp(18px, 2.4vw, 36px);
   align-items: stretch;
   flex: 1;
   min-height: 0;
@@ -108,70 +108,6 @@
   z-index: 22;
 }
 
-/* CAD Blueprint Frame around EditorialStage (Full-Bleed Artwork) */
-.cad-blueprint-frame {
-  position: relative;
-  background-color: var(--color-canvas-subtle, #EFECE4);
-  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.2));
-  border-radius: 4px;
-  padding: 24px 0 22px;
-}
-
-.cad-crop-mark {
-  position: absolute;
-  font-size: 11px;
-  line-height: 1;
-  color: rgba(24, 26, 24, 0.55);
-  user-select: none;
-  pointer-events: none;
-}
-
-.cad-crop-mark.crop-tl { top: 6px; left: 8px; }
-.cad-crop-mark.crop-tr { top: 6px; right: 8px; }
-.cad-crop-mark.crop-bl { bottom: 5px; left: 8px; }
-.cad-crop-mark.crop-br { bottom: 5px; right: 8px; }
-
-.cad-fig-label {
-  position: absolute;
-  top: 6px;
-  left: 24px;
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  color: rgba(24, 26, 24, 0.74);
-  pointer-events: none;
-}
-
-.cad-scale-label {
-  position: absolute;
-  bottom: 5px;
-  right: 24px;
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  color: rgba(24, 26, 24, 0.74);
-  pointer-events: none;
-}
-
-.cad-card-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1px solid rgba(24, 26, 24, 0.4);
-  background: transparent;
-  flex-shrink: 0;
-}
-
-.swiss-rail-item.is-active .cad-card-dot {
-  background: var(--color-olive, #4A5844);
-  border-color: var(--color-olive, #4A5844);
-}
-
-.cad-scroll-hint {
-  font-size: 0.58rem;
-  letter-spacing: 0.14em;
-  color: rgba(24, 26, 24, 0.72);
-  user-select: none;
-}
-
 /* Zone 1: Combination Dial Column */
 .swiss-col-dial {
   display: flex;
@@ -182,29 +118,113 @@
   position: relative;
 }
 
-/* Zone 2 Top Meta & Summary Row */
+/* Zone 2 Top Header (`nama project`) */
 .swiss-stage-top-meta {
   width: 100%;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
-.swiss-stage-summary-row {
+.swiss-stage-heading-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.swiss-stage-counter {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-ink, #181A18);
+  letter-spacing: 0.08em;
+}
+
+/* Zone 2 Middle (`POSTER` ScrollStack) */
+.works-poster-stack-shell {
+  flex: 1 1 0;
+  min-height: 0;
   width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.works-scroll-stack {
+  height: 100%;
+  width: 100%;
+}
+
+.works-poster-card {
+  padding: 0;
+  cursor: pointer;
+  background-color: var(--color-canvas-subtle, #EFECE4);
+  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.22));
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.works-poster-card.is-active {
+  border-color: var(--color-olive, #4A5844);
+}
+
+.works-poster-chrome {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  padding: 6px 14px;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(24, 26, 24, 0.74);
+  border-bottom: 1px solid var(--hairline-base, rgba(24, 26, 24, 0.12));
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.works-poster-chrome--bottom {
+  border-bottom: none;
+  border-top: 1px solid var(--hairline-base, rgba(24, 26, 24, 0.12));
+}
+
+.works-poster-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 44vh;
+  overflow: hidden;
+  background: #141714;
+}
+
+.works-poster-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Zone 2 Bottom Footer (`keterangan lain2`) */
+.swiss-stage-bottom-meta {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   flex-wrap: wrap;
   padding-top: 4px;
 }
 
-.swiss-stage-summary-row .swiss-editorial-summary {
-  max-width: 56ch;
-  flex: 1 1 260px;
+.swiss-stage-summary-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.swiss-stage-summary-col .swiss-editorial-summary {
+  max-width: 60ch;
   font-size: 0.74rem;
   line-height: 1.5;
   color: rgba(24, 26, 24, 0.85);
@@ -599,33 +619,17 @@
 .swiss-col-stage {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   align-items: stretch;
   gap: 10px;
-  padding: 0.5rem 0;
+  padding: 0.25rem 0;
   position: relative;
   background: transparent;
   min-width: 0;
-  box-sizing: border-box;
-  contain: layout style paint;
-}
-
-.swiss-project-dynamic-details {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  min-height: 0;
   height: 100%;
-  justify-content: center;
-}
-
-.swiss-depth-carousel-wrapper {
-  width: 100%;
-  max-width: none;
-  flex: 0 0 auto;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  box-sizing: border-box;
+  contain: layout style;
 }
 
 .swiss-source-link {
@@ -1116,12 +1120,8 @@
 /* Responsive Media Queries */
 @media (max-width: 1080px) {
   .swiss-grid {
-    grid-template-columns: clamp(260px, 34vw, 330px) 1fr;
+    grid-template-columns: clamp(270px, 34vw, 350px) 1fr;
     gap: 18px;
-  }
-
-  .swiss-col-rail {
-    display: none;
   }
 }
 
@@ -1132,49 +1132,53 @@
 
   .swiss-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
+    grid-template-rows: auto 1fr;
     align-content: start;
     gap: 12px;
-    overflow-y: auto;
-    align-items: start;
-  }
-
-  .swiss-depth-carousel-wrapper.cad-blueprint-frame {
-    min-height: 0;
-    padding: 24px 12px 22px;
-  }
-
-  .swiss-col-rail {
-    display: flex;
-    padding-bottom: 72px;
-  }
-
-  .swiss-rail-heading-block,
-  .swiss-rail-header,
-  .swiss-rail-list,
-  .cad-scroll-hint {
-    display: none;
-  }
-
-  .swiss-rail-footer {
-    border-top: none;
-    padding-top: 0;
+    overflow: hidden;
+    align-items: stretch;
   }
 
   .swiss-col-dial {
-    border-right: none;
-    border-bottom: 1px dashed rgba(18, 21, 18, 0.18);
-    padding: 0.45rem 0.75rem;
+    padding: 0.35rem 0.25rem;
+    justify-content: center;
   }
 
   .swiss-stage-top-meta {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .swiss-stage-heading-badge {
+    align-items: flex-end;
+  }
+
+  .works-poster-stack-shell {
+    min-height: clamp(230px, 36dvh, 330px);
+  }
+
+  .works-poster-media {
+    max-height: 28dvh;
+  }
+
+  .swiss-stage-bottom-meta {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
+    padding-top: 2px;
   }
 
-  .swiss-stage-summary-row {
-    display: none;
+  .swiss-stage-summary-col {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .swiss-stage-summary-col .swiss-editorial-summary {
+    -webkit-line-clamp: 2;
+    font-size: 0.68rem;
   }
 
   .expeditions-swiss-container {
@@ -1192,13 +1196,9 @@
     font-size: clamp(2.2rem, 8vw, 3.4rem);
   }
 
-  .swiss-project-dynamic-details {
-    min-width: 0;
-    width: 100%;
-  }
-
   .swiss-left-project-info {
     margin: 0;
+    min-width: 0;
   }
 
   .swiss-project-title {
@@ -1218,22 +1218,13 @@
     font-size: 0.56rem;
   }
 
-  .swiss-left-bottom {
-    margin-top: 0;
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
-  }
-
   .swiss-dossier-btn,
   .swiss-all-projects-btn {
+    min-height: 44px;
     flex: 1 1 0;
     width: auto;
     justify-content: center;
-    padding: 8px 8px;
+    padding: 8px 10px;
     font-size: clamp(0.62rem, 2.5vw, 0.72rem);
     letter-spacing: 0.05em;
     white-space: nowrap;
@@ -1241,44 +1232,25 @@
   }
 
   .swiss-col-stage {
-    padding: 0.75rem 0.75rem 80px 0.75rem;
-    align-items: center;
-  }
-
-  .swiss-depth-carousel-wrapper {
-    min-height: clamp(220px, 32vh, 300px);
-  }
-
-  .swiss-stage-bottom-bar {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 8px;
-    padding-top: 4px;
+    padding: 0.25rem 0.25rem 64px 0.25rem;
+    align-items: stretch;
   }
 
   .swiss-stage-actions {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     width: 100%;
-    gap: 6px;
-  }
-
-  .swiss-step-nav {
-    justify-content: center;
-    width: 100%;
+    gap: 8px;
   }
 
   .swiss-source-link {
-    margin: 0 auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
     font-size: 0.65rem;
-  }
-
-  .swiss-archive-highlight-btn {
-    margin: 0 auto;
   }
 
   /* Compact & Airy Archive Modal on Mobile */
