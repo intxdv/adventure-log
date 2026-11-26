@@ -53,15 +53,15 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1540px;
+  max-width: 1580px;
   margin: 0 auto;
-  padding-top: var(--space-4xl);
-  padding-bottom: clamp(0.8rem, 1.8vh, 1.6rem);
-  padding-left: clamp(1.2rem, 3.5vw, 3.5rem);
-  padding-right: clamp(1.2rem, 3.5vw, 3.5rem);
+  padding-top: clamp(3.5rem, 8vh, 5.2rem);
+  padding-bottom: clamp(0.8rem, 1.8vh, 1.4rem);
+  padding-left: clamp(1rem, 2.5vw, 2.5rem);
+  padding-right: clamp(1.2rem, 4.5vw, 4.5rem);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   height: 100%;
   box-sizing: border-box;
   opacity: 0;
@@ -86,122 +86,15 @@
 .ch-bc { bottom: 16px; left: 50%; transform: translateX(-50%); }
 .ch-br { bottom: 16px; right: 24px; }
 
-/* Top Header Datum Bar */
-.swiss-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: clamp(0.4rem, 1vh, 0.8rem);
-  padding-right: clamp(0rem, 4.5vw, 4.25rem);
-  margin-top: 0;
-}
-
-.cad-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-olive, #4A5844);
-  box-shadow: 0 0 0 4px rgba(74, 88, 68, 0.15);
-  flex-shrink: 0;
-}
-
-.cad-hud-btn {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 6px 10px;
-  min-height: 36px;
-  border-radius: 3px;
-  border: 1px solid rgba(18, 21, 18, 0.25);
-  background: rgba(250, 249, 246, 0.9);
-  color: rgba(18, 21, 18, 0.65);
-  cursor: pointer;
-  pointer-events: auto;
-  transition:
-    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.cad-hud-btn.is-active {
-  background: #121512;
-  color: #ECEBE8;
-  border-color: #121512;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cad-hud-btn:not(.is-active):hover {
-    border-color: #121512;
-    color: #121512;
-    background: #FFFFFF;
-  }
-}
-
-.cad-hud-btn:active {
-  transform: scale(0.96);
-}
-
-.cad-hud-angle {
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  color: rgba(18, 21, 18, 0.6);
-  padding-left: 8px;
-  border-left: 1px solid rgba(18, 21, 18, 0.14);
-  font-variant-numeric: tabular-nums;
-}
-
-.cad-hud-angle strong {
-  color: #121512;
-}
-
-.swiss-header-left,
-.swiss-header-right {
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  color: rgba(18, 21, 18, 0.65);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-sep {
-  color: rgba(18, 21, 18, 0.3);
-}
-
-.designer-name {
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.count-tag {
-  color: var(--color-olive);
-  font-weight: 600;
-}
-
-/* Massive Brutalist WORK Header */
-.swiss-main-title {
-  font-size: clamp(2.8rem, 6.2vw, 5.2rem);
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-  color: #121512;
-  margin: 0;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-/* 2. Three-Zone CAD Rotary Dial Layout Grid */
+/* 2. Three-Zone CAD Rotary Dial Layout Grid (Zero Overlap, Clean Negative Space) */
 .swiss-grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(250px, 0.8fr) minmax(420px, 1.5fr) minmax(270px, 0.9fr);
+  grid-template-columns: clamp(310px, 26vw, 380px) minmax(440px, 1.48fr) minmax(270px, 0.86fr);
+  gap: clamp(18px, 2.4vw, 38px);
+  align-items: center;
   flex: 1;
   min-height: 0;
-  margin: clamp(0.4rem, 1vh, 0.8rem) 0;
-  padding-right: clamp(0rem, 4.2vw, 4rem);
   width: 100%;
   box-sizing: border-box;
 }
@@ -218,12 +111,8 @@
 /* CAD Blueprint Frame around EditorialStage */
 .cad-blueprint-frame {
   position: relative;
-  background-color: #FAF9F6;
-  background-image:
-    linear-gradient(to right, rgba(26, 26, 26, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(26, 26, 26, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
-  border: 1px solid rgba(26, 26, 26, 0.22);
+  background-color: var(--color-canvas-subtle, #EFECE4);
+  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.2));
   border-radius: 4px;
   padding: 26px 18px 22px;
 }
@@ -232,7 +121,7 @@
   position: absolute;
   font-size: 12px;
   line-height: 1;
-  color: rgba(26, 26, 26, 0.48);
+  color: rgba(24, 26, 24, 0.55);
   user-select: none;
   pointer-events: none;
 }
@@ -246,9 +135,9 @@
   position: absolute;
   top: 7px;
   left: 26px;
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   letter-spacing: 0.14em;
-  color: rgba(26, 26, 26, 0.58);
+  color: rgba(24, 26, 24, 0.72);
   pointer-events: none;
 }
 
@@ -256,9 +145,9 @@
   position: absolute;
   bottom: 7px;
   right: 26px;
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   letter-spacing: 0.14em;
-  color: rgba(26, 26, 26, 0.58);
+  color: rgba(24, 26, 24, 0.72);
   pointer-events: none;
 }
 
@@ -266,7 +155,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  border: 1px solid rgba(26, 26, 26, 0.35);
+  border: 1px solid rgba(24, 26, 24, 0.4);
   background: transparent;
   flex-shrink: 0;
 }
@@ -277,13 +166,9 @@
 }
 
 .cad-scroll-hint {
-  margin-top: 4px;
-  text-align: center;
-  font-size: 0.56rem;
-  letter-spacing: 0.16em;
-  color: rgba(18, 21, 18, 0.55);
-  padding-top: 6px;
-  border-top: 1px dashed rgba(18, 21, 18, 0.16);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  color: rgba(24, 26, 24, 0.72);
   user-select: none;
 }
 
@@ -318,44 +203,59 @@
 }
 
 .swiss-stage-summary-row .swiss-editorial-summary {
-  max-width: 58ch;
-  flex: 1 1 280px;
+  max-width: 56ch;
+  flex: 1 1 260px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: rgba(24, 26, 24, 0.85);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-/* Zone 3: 4-Item Hairline Expedition Selector Rail */
+/* Zone 3: WORKS Title + 4-Item Archive Index */
 .swiss-col-rail {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 10px;
-  padding: clamp(0.8rem, 1.4vw, 1.4rem);
+  gap: 12px;
+  padding: 0;
   min-width: 0;
   box-sizing: border-box;
 }
 
+.swiss-rail-heading-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.swiss-rail-kicker {
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: var(--color-olive, #4A5844);
+  font-weight: 700;
+}
+
 .swiss-rail-display-title {
-  font-size: clamp(1.6rem, 2.4vw, 2.3rem);
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
   font-weight: 900;
   letter-spacing: -0.04em;
-  line-height: 0.95;
-  color: #121512;
-  margin-bottom: 2px;
+  line-height: 0.92;
+  color: var(--color-ink, #181A18);
 }
 
 .swiss-rail-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--color-olive, #4A5844);
+  color: rgba(24, 26, 24, 0.72);
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(18, 21, 18, 0.14);
+  border-bottom: 1px solid var(--hairline-base, rgba(24, 26, 24, 0.12));
 }
 
 .swiss-rail-list {
@@ -367,35 +267,31 @@
 .swiss-rail-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  min-height: 58px;
-  padding: 8px 10px;
+  min-height: 62px;
+  padding: 8px 12px;
   text-align: left;
-  background: rgba(250, 249, 246, 0.76);
-  border: 1px solid rgba(18, 21, 18, 0.14);
-  border-left: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--hairline-base, rgba(24, 26, 24, 0.12));
   border-radius: 4px;
   cursor: pointer;
   pointer-events: auto;
   transition:
     background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
     border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .swiss-rail-item.is-active {
   background: #FFFFFF;
-  border-color: #1A1A1A;
-  border-left-color: var(--color-olive, #4A5844);
-  transform: translateX(-10px);
-  box-shadow: 4px 4px 0 rgba(26, 26, 26, 0.06);
+  border: 1.5px solid var(--color-ink, #181A18);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .swiss-rail-item:not(.is-active):hover {
-    background: rgba(255, 255, 255, 0.6);
-    border-color: rgba(18, 21, 18, 0.28);
+    background: rgba(255, 255, 255, 0.82);
+    border-color: var(--hairline-strong, rgba(24, 26, 24, 0.25));
   }
 }
 
@@ -404,20 +300,21 @@
 }
 
 .swiss-rail-thumb {
-  width: 56px;
-  height: 36px;
+  width: 58px;
+  height: 38px;
   object-fit: cover;
   border-radius: 2px;
   flex-shrink: 0;
   background: #141714;
-  border: 1px solid rgba(18, 21, 18, 0.14);
+  border: 1px solid var(--hairline-base, rgba(24, 26, 24, 0.14));
 }
 
 .swiss-rail-meta {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
+  flex: 1;
 }
 
 .swiss-rail-idx {
@@ -425,16 +322,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 0.56rem;
+  font-size: 0.6rem;
   letter-spacing: 0.06em;
   color: var(--color-olive, #4A5844);
   font-weight: 700;
 }
 
 .swiss-rail-title {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 800;
-  color: #121512;
+  color: var(--color-ink, #181A18);
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -442,70 +339,23 @@
 }
 
 .swiss-rail-cat {
-  font-size: 0.56rem;
-  color: rgba(18, 21, 18, 0.6);
+  font-size: 0.6rem;
+  color: rgba(24, 26, 24, 0.72);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* ==========================================================================
-   LEFT PANEL: Dynamic Dossier Sidebar (Counter + Title + Specs + Tech Stack + Dossier Button)
-   ========================================================================== */
-
-.swiss-col-left {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(1rem, 1.8vw, 1.8rem) clamp(1rem, 1.6vw, 1.6rem);
-  border-right: 1px solid rgba(18, 21, 18, 0.2);
-  min-width: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(18, 21, 18, 0.2) transparent;
-  box-sizing: border-box;
-}
-
-.swiss-left-content {
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(10px, 1.4vh, 16px);
-  width: 100%;
-}
-
-.swiss-left-top {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* Odometer Reel Animation */
-.swiss-counter-reel {
-  height: clamp(3.6rem, 5.5vw, 5.2rem);
-  overflow: hidden;
-  position: relative;
-  margin-bottom: 0.2rem;
-}
-
-.swiss-counter-track {
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.52s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.swiss-counter-num {
-  height: clamp(3.6rem, 5.5vw, 5.2rem);
+.swiss-rail-footer {
   display: flex;
   align-items: center;
-  font-size: clamp(3.6rem, 5.5vw, 5.2rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  color: #121512;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--hairline-base, rgba(24, 26, 24, 0.16));
 }
 
-/* Project Title & Metadata placed directly below counter number */
+/* Project Title & Metadata */
 .swiss-left-project-info {
   display: flex;
   flex-direction: column;
@@ -755,11 +605,12 @@
 .swiss-col-stage {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: clamp(0.6rem, 1.4vw, 1.2rem);
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  padding: 0;
   position: relative;
-  background: rgba(255, 255, 255, 0.28);
+  background: transparent;
   min-width: 0;
   box-sizing: border-box;
   contain: layout style paint;
@@ -767,100 +618,13 @@
 
 .swiss-depth-carousel-wrapper {
   width: 100%;
-  max-width: 780px;
+  max-width: none;
   flex: 1;
-  min-height: clamp(220px, 34vh, 360px);
+  min-height: clamp(240px, 38vh, 410px);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  background: transparent;
-}
-
-/* Tactical Datum Bar beneath Stage */
-.swiss-stage-bottom-bar {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.6rem 0.6rem 0.2rem;
-  border-top: 1px dashed rgba(18, 21, 18, 0.18);
-  margin-top: 6px;
-  box-sizing: border-box;
-}
-
-.swiss-stage-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-/* Tactical Step Navigation - Accessible Target Size (≥44px) */
-.swiss-step-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: auto;
-  user-select: none;
-}
-
-.swiss-step-track {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.swiss-step-btn {
-  background: transparent;
-  border: none;
-  padding: 10px 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  min-height: 44px;
-  min-width: 44px;
-}
-
-.swiss-step-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  min-height: 44px;
-  min-width: 44px;
-  pointer-events: none;
-}
-
-/* Hardware-Accelerated ScaleX Step Dash (0 Layout Thrashing) */
-.swiss-step-dash {
-  width: 28px;
-  height: 2px;
-  background: rgba(18, 21, 18, 0.22);
-  border-radius: 1px;
-  transform: scaleX(0.45);
-  transform-origin: left center;
-  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.32s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .swiss-step-btn:hover .swiss-step-dash {
-    background: rgba(74, 88, 68, 0.6);
-    transform: scaleX(0.65);
-  }
-}
-
-.swiss-step-btn.is-active .swiss-step-dash {
-  transform: scaleX(1);
-  background: var(--color-olive);
-}
-
-.swiss-step-label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--color-olive);
 }
 
 .swiss-source-link {
@@ -868,91 +632,32 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  font-size: 0.68rem;
+  padding: 0 10px;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #121512;
+  color: var(--color-ink, #181A18);
   text-decoration: none;
-  border-bottom: 1px solid #121512;
-  padding-bottom: 2px;
-  transition: opacity 0.2s ease;
+  border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.2));
+  border-radius: 2px;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: auto;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .swiss-source-link:hover {
-    opacity: 0.7;
+    background: var(--color-ink, #181A18);
+    color: var(--color-canvas, #F7F6F2);
+    border-color: var(--color-ink, #181A18);
   }
 }
 
-/* Grand Archive CTA - Placed strictly on the final project (04) */
-.swiss-archive-highlight-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--color-olive, #4A5844);
-  color: #ECEBE8;
-  border: 1.5px solid #141714;
-  padding: 8px 14px;
-  min-height: 44px;
-  border-radius: 2px;
-  cursor: pointer;
-  text-align: left;
-  transition:
-    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    color 180ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
-  box-shadow: 0 4px 14px rgba(74, 88, 68, 0.22);
-  pointer-events: auto;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .swiss-archive-highlight-btn:hover {
-    background: #141714;
-    color: #ECEBE8;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(18, 21, 18, 0.3);
-  }
-
-  .swiss-archive-highlight-btn:hover .cta-arrow {
-    transform: translate(3px, -3px);
-  }
-}
-
-.swiss-archive-highlight-btn:active {
+.swiss-source-link:active {
   transform: scale(0.97);
-}
-
-.swiss-archive-highlight-btn .cta-kicker {
-  font-size: 0.58rem;
-  letter-spacing: 0.09em;
-  color: rgba(236, 235, 232, 0.75);
-  font-weight: 600;
-}
-
-.swiss-archive-highlight-btn .cta-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-
-.swiss-archive-highlight-btn .cta-arrow {
-  transition: transform 0.2s ease;
-  font-size: 0.82rem;
-}
-
-.swiss-archive-highlight-btn.inline-compact {
-  padding: 6px 12px;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-}
-
-.swiss-archive-highlight-btn.inline-compact .cta-kicker {
-  display: none;
 }
 
 /* ==========================================================================
@@ -1410,29 +1115,43 @@
 /* Responsive Media Queries */
 @media (max-width: 1080px) {
   .swiss-grid {
-    grid-template-columns: minmax(200px, 0.72fr) 1fr;
+    grid-template-columns: clamp(260px, 34vw, 330px) 1fr;
+    gap: 18px;
   }
 
   .swiss-col-rail {
     display: none;
   }
-
-  .swiss-depth-carousel-wrapper {
-    max-width: 640px;
-  }
 }
 
 @media (max-width: 900px) {
-  .cad-leader-overlay,
-  .cad-hud-angle {
+  .cad-leader-overlay {
     display: none;
   }
 
   .swiss-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
     overflow-y: auto;
-    padding-right: 0;
+    align-items: start;
+  }
+
+  .swiss-col-rail {
+    display: flex;
+    padding-bottom: 72px;
+  }
+
+  .swiss-rail-heading-block,
+  .swiss-rail-header,
+  .swiss-rail-list,
+  .cad-scroll-hint {
+    display: none;
+  }
+
+  .swiss-rail-footer {
+    border-top: none;
+    padding-top: 0;
   }
 
   .swiss-col-dial {

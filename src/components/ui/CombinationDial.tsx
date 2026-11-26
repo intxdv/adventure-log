@@ -87,7 +87,6 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       }
     }, []);
 
-    // Precompute static CAD geometry once
     const geometry = useMemo(() => {
       const cx = 300;
       const cy = 300;
@@ -165,7 +164,6 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
       return { knurlNotches, scaleTicks, midDegrees, numerals };
     }, [items, totalSweepDeg]);
 
-    // Rotate rotor + kick mechanical pawl on activeIndex change
     useEffect(() => {
       const rotor = rotorRef.current;
       const pawl = pawlRef.current;
@@ -252,7 +250,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
             dragStartRef.current = null;
           }}
         >
-          {/* LAYER A: Stationary Outer Machined Bezel & X-Ray Ghosted Rings */}
+          {/* LAYER A: Stationary Outer Machined Bezel */}
           <svg className="dial-layer layer-bezel" viewBox="0 0 600 600" fill="none">
             <defs>
               <linearGradient id="bezel-ao" x1="12%" y1="10%" x2="88%" y2="90%">
@@ -271,29 +269,18 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
               cy="300"
               r="290"
               fill="url(#bezel-ao)"
-              className="cad-fill"
-              stroke="#1A1A1A"
+              stroke="#181A18"
               strokeWidth="1.6"
             />
-            <circle cx="300" cy="300" r="282" stroke="#1A1A1A" strokeWidth="0.75" opacity="0.6" />
+            <circle cx="300" cy="300" r="282" stroke="#181A18" strokeWidth="0.75" opacity="0.6" />
             <circle
               cx="300"
               cy="300"
               r="272"
               fill="url(#bezel-recess)"
-              className="cad-fill"
-              stroke="#1A1A1A"
+              stroke="#181A18"
               strokeWidth="1.15"
             />
-
-            <g className="xray-only" stroke="#1A1A1A">
-              <circle cx="300" cy="300" r="296" strokeWidth="0.7" strokeDasharray="4 4" opacity="0.45" />
-              <circle cx="300" cy="300" r="204" strokeWidth="0.8" strokeDasharray="6 3" opacity="0.5" />
-              <circle cx="300" cy="300" r="118" strokeWidth="0.9" strokeDasharray="2 3" opacity="0.6" />
-              <circle cx="300" cy="300" r="88" strokeWidth="0.75" strokeDasharray="5 3" opacity="0.5" />
-              <line x1="300" y1="6" x2="300" y2="594" strokeWidth="0.65" strokeDasharray="4 4" opacity="0.4" />
-              <line x1="300" y1="300" x2="596" y2="300" strokeWidth="0.65" strokeDasharray="4 4" opacity="0.4" />
-            </g>
           </svg>
 
           {/* LAYER B: Rotating Knurled Ring + Engraved Scale + Index Numerals */}
@@ -316,17 +303,10 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
             </defs>
 
             <g ref={rotorRef} id="dial-rotor">
-              <circle
-                cx="300"
-                cy="300"
-                r="270"
-                fill="url(#knurl-metal)"
-                mask="url(#knurl-ring-mask)"
-                className="cad-fill"
-              />
-              <circle cx="300" cy="300" r="270" stroke="#1A1A1A" strokeWidth="1.35" />
-              <circle cx="300" cy="300" r="256" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.65" />
-              <circle cx="300" cy="300" r="236" stroke="#1A1A1A" strokeWidth="1.15" />
+              <circle cx="300" cy="300" r="270" fill="url(#knurl-metal)" mask="url(#knurl-ring-mask)" />
+              <circle cx="300" cy="300" r="270" stroke="#181A18" strokeWidth="1.35" />
+              <circle cx="300" cy="300" r="256" stroke="#181A18" strokeWidth="0.7" opacity="0.65" />
+              <circle cx="300" cy="300" r="236" stroke="#181A18" strokeWidth="1.15" />
 
               <g>
                 {geometry.knurlNotches.map((n, i) => (
@@ -336,24 +316,16 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                     y1={n.y1}
                     x2={n.x2}
                     y2={n.y2}
-                    stroke="#1A1A1A"
+                    stroke="#181A18"
                     strokeWidth={n.strokeWidth}
                     opacity={n.opacity}
                   />
                 ))}
               </g>
 
-              <circle
-                cx="300"
-                cy="300"
-                r="235"
-                fill="url(#scale-face)"
-                className="cad-fill"
-                stroke="#1A1A1A"
-                strokeWidth="1"
-              />
-              <circle cx="300" cy="300" r="214" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.55" />
-              <circle cx="300" cy="300" r="158" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.85" />
+              <circle cx="300" cy="300" r="235" fill="url(#scale-face)" stroke="#181A18" strokeWidth="1" />
+              <circle cx="300" cy="300" r="214" stroke="#181A18" strokeWidth="0.7" opacity="0.55" />
+              <circle cx="300" cy="300" r="158" stroke="#181A18" strokeWidth="0.95" opacity="0.85" />
 
               <g>
                 {geometry.scaleTicks.map((t, i) => (
@@ -363,7 +335,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                     y1={t.y1}
                     x2={t.x2}
                     y2={t.y2}
-                    stroke="#1A1A1A"
+                    stroke="#181A18"
                     strokeWidth={t.strokeWidth}
                     opacity={t.opacity}
                   />
@@ -378,7 +350,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                     y={m.y}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fill="#6E6D68"
+                    fill="#52514C"
                     fontSize="8.5"
                     fontFamily="JetBrains Mono, monospace"
                     transform={`rotate(${m.deg} ${m.x} ${m.y})`}
@@ -404,19 +376,19 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                         }
                       }}
                     >
-                      <circle cx={item.nx} cy={item.ny} r="20" fill="transparent" />
+                      <circle cx={item.nx} cy={item.ny} r="22" fill="transparent" />
                       <circle
                         cx={item.dotX}
                         cy={item.dotY}
                         r={isActive ? '3.5' : '2.6'}
-                        fill={isActive ? '#4A5844' : '#1A1A1A'}
+                        fill={isActive ? '#4A5844' : '#181A18'}
                       />
                       <text
                         x={item.nx}
                         y={item.ny}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        fill={isActive ? '#4A5844' : '#1A1A1A'}
+                        fill={isActive ? '#4A5844' : '#181A18'}
                         fontSize="21"
                         fontWeight="600"
                         letterSpacing="1"
@@ -441,39 +413,31 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                 <stop offset="100%" stopColor="#DDDCD2" />
               </radialGradient>
             </defs>
-            <circle
-              cx="300"
-              cy="300"
-              r="144"
-              fill="url(#hub-ao)"
-              className="cad-fill cad-fill-hub"
-              stroke="#1A1A1A"
-              strokeWidth="1.4"
-            />
-            <circle cx="300" cy="300" r="134" stroke="#1A1A1A" strokeWidth="0.7" strokeDasharray="3 3" opacity="0.55" />
+            <circle cx="300" cy="300" r="144" fill="url(#hub-ao)" stroke="#181A18" strokeWidth="1.4" />
+            <circle cx="300" cy="300" r="134" stroke="#181A18" strokeWidth="0.7" strokeDasharray="3 3" opacity="0.55" />
 
-            <circle cx="300" cy="300" r="10" fill="#F4F3EF" stroke="#1A1A1A" strokeWidth="1.2" />
+            <circle cx="300" cy="300" r="10" fill="#F4F3EF" stroke="#181A18" strokeWidth="1.2" />
             <circle cx="300" cy="300" r="3" fill="#4A5844" />
-            <line x1="312" y1="300" x2="438" y2="300" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.4" />
-            <line x1="300" y1="168" x2="300" y2="288" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.4" />
-            <line x1="300" y1="312" x2="300" y2="432" stroke="#1A1A1A" strokeWidth="0.7" opacity="0.4" />
+            <line x1="312" y1="300" x2="438" y2="300" stroke="#181A18" strokeWidth="0.7" opacity="0.4" />
+            <line x1="300" y1="168" x2="300" y2="288" stroke="#181A18" strokeWidth="0.7" opacity="0.4" />
+            <line x1="300" y1="312" x2="300" y2="432" stroke="#181A18" strokeWidth="0.7" opacity="0.4" />
 
             <g fontFamily="JetBrains Mono, monospace">
-              <text x="328" y="264" fill="#6E6D68" fontSize="9" letterSpacing="1.8">
+              <text x="328" y="264" fill="#52514C" fontSize="9" letterSpacing="1.8">
                 INDEX
               </text>
-              <text x="328" y="286" fill="#1A1A1A" fontSize="20" fontWeight="600" letterSpacing="0.8">
+              <text x="328" y="286" fill="#181A18" fontSize="20" fontWeight="600" letterSpacing="0.8">
                 {String(activeIndex + 1).padStart(2, '0')}/{String(count).padStart(2, '0')}
               </text>
 
-              <text x="328" y="320" fill="#6E6D68" fontSize="8.5" letterSpacing="1.6">
+              <text x="328" y="320" fill="#52514C" fontSize="8.5" letterSpacing="1.6">
                 ANGLE
               </text>
-              <text x="328" y="336" fill="#1A1A1A" fontSize="13" fontWeight="500">
+              <text x="328" y="336" fill="#181A18" fontSize="13" fontWeight="500">
                 {currentDeg.toFixed(1).padStart(5, '0')}°
               </text>
 
-              <text x="328" y="357" fill="#6E6D68" fontSize="8.5" letterSpacing="1.6">
+              <text x="328" y="357" fill="#52514C" fontSize="8.5" letterSpacing="1.6">
                 DETENT
               </text>
               <text x="328" y="372" fill="#4A5844" fontSize="12" fontWeight="600">
@@ -482,10 +446,10 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
             </g>
           </svg>
 
-          {/* LAYER D: Curved Aperture Window, Micro Vernier Ticks, Split-Tip Pawl & X-Ray Callouts */}
+          {/* LAYER D: Curved Aperture Window, Micro Vernier Ticks & Split-Tip Pawl */}
           <svg className="dial-layer" style={{ pointerEvents: 'none' }} viewBox="0 0 600 600" fill="none">
             <g id="vernier-reticle">
-              <g id="curved-aperture-window" stroke="#1A1A1A">
+              <g id="curved-aperture-window" stroke="#181A18">
                 <path d="M 464.18,275.46 A 166 166 0 0 1 464.18,324.54" strokeWidth="1.15" />
                 <path d="M 509.67,268.66 A 212 212 0 0 1 509.67,331.34" strokeWidth="1.15" />
                 <line x1="464.18" y1="275.46" x2="473.08" y2="274.13" strokeWidth="1.15" />
@@ -497,22 +461,22 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
               </g>
 
               <g id="micro-vernier-scale" fontFamily="JetBrains Mono, monospace">
-                <path d="M 591.48,261.62 A 294 294 0 0 1 591.48,338.38" stroke="#1A1A1A" strokeWidth="0.65" opacity="0.45" />
-                <line x1="588.41" y1="269.69" x2="597.36" y2="268.75" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.8" />
-                <text x="601" y="271.5" fill="#6E6D68" fontSize="7.5">
+                <path d="M 591.48,261.62 A 294 294 0 0 1 591.48,338.38" stroke="#181A18" strokeWidth="0.65" opacity="0.45" />
+                <line x1="588.41" y1="269.69" x2="597.36" y2="268.75" stroke="#181A18" strokeWidth="0.95" opacity="0.8" />
+                <text x="601" y="271.5" fill="#52514C" fontSize="7.5">
                   -2
                 </text>
-                <line x1="589.60" y1="284.82" x2="598.59" y2="284.35" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.85" />
-                <text x="602" y="286.5" fill="#6E6D68" fontSize="7">
+                <line x1="589.60" y1="284.82" x2="598.59" y2="284.35" stroke="#181A18" strokeWidth="0.95" opacity="0.85" />
+                <text x="602" y="286.5" fill="#52514C" fontSize="7">
                   -1
                 </text>
                 <line x1="585.50" y1="300.00" x2="603.50" y2="300.00" stroke="#4A5844" strokeWidth="1.65" />
-                <line x1="589.60" y1="315.18" x2="598.59" y2="315.65" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.85" />
-                <text x="602" y="317.8" fill="#6E6D68" fontSize="7">
+                <line x1="589.60" y1="315.18" x2="598.59" y2="315.65" stroke="#181A18" strokeWidth="0.95" opacity="0.85" />
+                <text x="602" y="317.8" fill="#52514C" fontSize="7">
                   +1
                 </text>
-                <line x1="588.41" y1="330.31" x2="597.36" y2="331.25" stroke="#1A1A1A" strokeWidth="0.95" opacity="0.8" />
-                <text x="601" y="333.5" fill="#6E6D68" fontSize="7.5">
+                <line x1="588.41" y1="330.31" x2="597.36" y2="331.25" stroke="#181A18" strokeWidth="0.95" opacity="0.8" />
+                <text x="601" y="333.5" fill="#52514C" fontSize="7.5">
                   +2
                 </text>
               </g>
@@ -523,7 +487,7 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                     d="M 610,293.8 L 535,298.35 L 544,299.35 L 605,297.15 Z"
                     fill="#F4F3EF"
                     fillOpacity="0.92"
-                    stroke="#1A1A1A"
+                    stroke="#181A18"
                     strokeWidth="1.15"
                     strokeLinejoin="round"
                   />
@@ -531,40 +495,20 @@ export const CombinationDial = forwardRef<CombinationDialHandle, CombinationDial
                     d="M 610,306.2 L 535,301.65 L 544,300.65 L 605,302.85 Z"
                     fill="#F4F3EF"
                     fillOpacity="0.92"
-                    stroke="#1A1A1A"
+                    stroke="#181A18"
                     strokeWidth="1.15"
                     strokeLinejoin="round"
                   />
-                  <line x1="582" y1="296.8" x2="582" y2="303.2" stroke="#1A1A1A" strokeWidth="0.9" />
-                  <line x1="564" y1="297.6" x2="564" y2="302.4" stroke="#1A1A1A" strokeWidth="0.75" opacity="0.75" />
+                  <line x1="582" y1="296.8" x2="582" y2="303.2" stroke="#181A18" strokeWidth="0.9" />
+                  <line x1="564" y1="297.6" x2="564" y2="302.4" stroke="#181A18" strokeWidth="0.75" opacity="0.75" />
                   <circle cx="531" cy="300" r="1.65" fill="#4A5844" />
                 </g>
 
-                <circle cx="618" cy="300" r="10.5" fill="#F4F3EF" stroke="#1A1A1A" strokeWidth="1.25" />
-                <circle cx="618" cy="300" r="6.2" fill="none" stroke="#1A1A1A" strokeWidth="0.8" opacity="0.8" />
+                <circle cx="618" cy="300" r="10.5" fill="#F4F3EF" stroke="#181A18" strokeWidth="1.25" />
+                <circle cx="618" cy="300" r="6.2" fill="none" stroke="#181A18" strokeWidth="0.8" opacity="0.8" />
                 <circle cx="618" cy="300" r="2.9" fill="#4A5844" />
-                <circle ref={pawlAnchorRef} id="pawl-pivot-anchor" cx="629" cy="300" r="1.4" fill="#1A1A1A" opacity="0.8" />
+                <circle ref={pawlAnchorRef} id="pawl-pivot-anchor" cx="629" cy="300" r="1.4" fill="#181A18" opacity="0.8" />
               </g>
-            </g>
-
-            <g className="xray-only" fontFamily="JetBrains Mono, monospace">
-              <circle cx="388" cy="48" r="2.8" fill="#1A1A1A" />
-              <polyline points="388,48 416,10 456,10" stroke="#1A1A1A" strokeWidth="0.9" strokeDasharray="3 3" />
-              <text x="462" y="13" fill="#1A1A1A" fontSize="9.5" letterSpacing="1.4">
-                [ 01 // KNURLED RING ]
-              </text>
-
-              <circle cx="372" cy="108" r="2.8" fill="#1A1A1A" />
-              <polyline points="372,108 408,36 456,36" stroke="#1A1A1A" strokeWidth="0.9" strokeDasharray="3 3" />
-              <text x="462" y="39" fill="#1A1A1A" fontSize="9.5" letterSpacing="1.4">
-                [ 02 // INDEX SCALE ]
-              </text>
-
-              <circle cx="430" cy="542" r="2.8" fill="#4A5844" />
-              <polyline points="430,542 456,580 492,580" stroke="#1A1A1A" strokeWidth="0.9" strokeDasharray="3 3" />
-              <text x="498" y="583" fill="#1A1A1A" fontSize="9.5" letterSpacing="1.4">
-                [ 03 // SPLIT-TIP PAWL ]
-              </text>
             </g>
           </svg>
         </div>

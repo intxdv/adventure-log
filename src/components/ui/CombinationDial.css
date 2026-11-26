@@ -1,13 +1,13 @@
 /* ==========================================================================
    CombinationDial: 4-Layer CAD Rotary Instrument
-   GPU-composited SVG rotation + X-Ray blueprint explode mode.
+   GPU-composited SVG rotation. Zero 3D / blur overhead.
    ========================================================================== */
 
 .cad-dial {
   position: relative;
-  width: clamp(480px, 72vh, 700px);
-  height: clamp(480px, 72vh, 700px);
-  margin-left: calc(clamp(480px, 72vh, 700px) * -0.46);
+  width: clamp(410px, 58vh, 550px);
+  height: clamp(410px, 58vh, 550px);
+  margin-left: calc(clamp(410px, 58vh, 550px) * -0.45);
   flex-shrink: 0;
   user-select: none;
   -webkit-user-select: none;
@@ -27,43 +27,6 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.38s ease;
-}
-
-.cad-fill {
-  transition: fill-opacity 0.4s ease;
-}
-
-.xray-only {
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-}
-
-.cad-dial.is-xray .cad-fill {
-  fill-opacity: 0.14 !important;
-}
-
-.cad-dial.is-xray .cad-fill-hub {
-  fill-opacity: 0.28 !important;
-}
-
-.cad-dial.is-xray .layer-bezel {
-  transform: translate(-12px, 6px) scale(0.99);
-}
-
-.cad-dial.is-xray .layer-rotor {
-  transform: translate(16px, 0px);
-}
-
-.cad-dial.is-xray .layer-hub {
-  transform: translate(28px, 4px);
-}
-
-.cad-dial.is-xray .xray-only {
-  opacity: 1;
 }
 
 .cad-dial__numeral-hit {
@@ -82,9 +45,9 @@
 
 @media (max-width: 1200px) {
   .cad-dial {
-    width: clamp(360px, 50vh, 480px);
-    height: clamp(360px, 50vh, 480px);
-    margin-left: calc(clamp(360px, 50vh, 480px) * -0.48);
+    width: clamp(340px, 46vh, 440px);
+    height: clamp(340px, 46vh, 440px);
+    margin-left: calc(clamp(340px, 46vh, 440px) * -0.46);
   }
 }
 
@@ -103,7 +66,7 @@
   }
 
   .cad-dial__mobile-kicker {
-    font-size: 0.62rem;
+    font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--color-olive, #4A5844);
@@ -120,9 +83,9 @@
     min-width: 44px;
     min-height: 44px;
     border-radius: 2px;
-    border: 1px solid rgba(18, 21, 18, 0.2);
+    border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.2));
     background: transparent;
-    color: #121512;
+    color: var(--color-ink, #181A18);
     font-size: 0.72rem;
     font-weight: 700;
     cursor: pointer;
@@ -135,9 +98,9 @@
   }
 
   .cad-dial__mobile-btn.is-active {
-    background-color: #121512;
-    color: #ECEBE8;
-    border-color: #4A5844;
+    background-color: var(--color-ink, #181A18);
+    color: var(--color-canvas, #F7F6F2);
+    border-color: var(--color-olive, #4A5844);
   }
 
   .cad-dial__mobile-btn:active {
@@ -146,9 +109,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dial-layer,
-  .cad-fill,
-  .xray-only,
   .cad-dial__mobile-btn {
     transition: none;
   }

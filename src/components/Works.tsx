@@ -175,8 +175,25 @@ export const Works: React.FC = () => {
     };
   }, [activeIndex, updateLeaderLine]);
 
-  // Modal keyboard accessibility (Escape key) & body scroll lock
+  // Modal keyboard accessibility (Escape, Tab focus-trap, focus restoration) & body scroll lock
   useEffect(() => {
+    if (!activeDossier && !isRepoModalOpen) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const originalBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const getTopDialog = () => {
+      const dialogs = document.querySelectorAll<HTMLElement>('.dossier-modal-container');
+      return dialogs[dialogs.length - 1] ?? null;
+    };
+
+    const focusFirst = requestAnimationFrame(() => {
+      const dialog = getTopDialog();
+      const closeBtn = dialog?.querySelector<HTMLElement>('.dossier-close-btn, .dossier-footer-close-btn');
+      closeBtn?.focus();
+    });
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (activeDossier) {
@@ -185,32 +202,51 @@ export const Works: React.FC = () => {
         } else if (isRepoModalOpen) {
           setIsRepoModalOpen(false);
         }
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const dialog = getTopDialog();
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
-    if (activeDossier || isRepoModalOpen) {
-      const originalBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
+    const preventBackgroundScroll = (e: WheelEvent | TouchEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('.dossier-modal-body, .grand-archive-body')) {
+        return;
+      }
+      e.preventDefault();
+    };
 
-      const preventBackgroundScroll = (e: WheelEvent | TouchEvent) => {
-        const target = e.target as HTMLElement | null;
-        if (target && target.closest('.dossier-modal-body, .grand-archive-body')) {
-          return;
-        }
-        e.preventDefault();
-      };
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('wheel', preventBackgroundScroll, { passive: false });
+    window.addEventListener('touchmove', preventBackgroundScroll, { passive: false });
 
-      window.addEventListener('wheel', preventBackgroundScroll, { passive: false });
-      window.addEventListener('touchmove', preventBackgroundScroll, { passive: false });
-
-      return () => {
-        document.body.style.overflow = originalBodyOverflow;
-        window.removeEventListener('keydown', handleKeyDown);
-        window.removeEventListener('wheel', preventBackgroundScroll);
-        window.removeEventListener('touchmove', preventBackgroundScroll);
-      };
-    }
+    return () => {
+      cancelAnimationFrame(focusFirst);
+      document.body.style.overflow = originalBodyOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('wheel', preventBackgroundScroll);
+      window.removeEventListener('touchmove', preventBackgroundScroll);
+      previouslyFocused?.focus?.();
+    };
   }, [activeDossier, isRepoModalOpen]);
 
   const currentExpedition = FEATURED_EXPEDITIONS[activeIndex] || FEATURED_EXPEDITIONS[0];
@@ -226,7 +262,7 @@ export const Works: React.FC = () => {
 
       {/* 1. Swiss Editorial Stage Container */}
       <div id="expeditions-swiss-container" className="expeditions-swiss-container">
-        {/* Technical Registration Crosshairs (+) matching Robert Aperios design */}
+        {/* Technical Registration Crosshairs (+) */}
         <span className="swiss-crosshair ch-tl" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-tc" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-tr" aria-hidden="true">+</span>
@@ -234,20 +270,7 @@ export const Works: React.FC = () => {
         <span className="swiss-crosshair ch-bc" aria-hidden="true">+</span>
         <span className="swiss-crosshair ch-br" aria-hidden="true">+</span>
 
-        {/* Top Header Datum Bar */}
-        <header className="swiss-header-row">
-          <div className="swiss-header-left font-mono">
-            <span className="designer-name">SELVAGANT</span>
-            <span className="header-sep">//</span>
-            <span className="role-tag">SELECTED WORKS</span>
-          </div>
-          <h2 className="swiss-main-title font-display">WORK</h2>
-          <div className="swiss-header-right font-mono">
-            <span>04 FEATURED</span>
-          </div>
-        </header>
-
-        {/* 2. Three-Zone CAD Rotary Dial Showcase */}
+        {/* Three-Zone CAD Rotary Dial Showcase */}
         <div ref={stageMainRef} className="swiss-grid">
           {/* Dynamic Connected CAD Leader Line Overlay */}
           <svg id="leader-overlay" className="cad-leader-overlay" aria-hidden="true">
@@ -255,12 +278,12 @@ export const Works: React.FC = () => {
               ref={leaderPathRef}
               d=""
               fill="none"
-              stroke="#1A1A1A"
+              stroke="#181A18"
               strokeWidth="1"
               strokeDasharray="4 4"
               opacity="0.72"
             />
-            <circle ref={leaderRingRef} cx="-20" cy="-20" r="4.5" fill="#F4F3EF" stroke="#1A1A1A" strokeWidth="1.15" />
+            <circle ref={leaderRingRef} cx="-20" cy="-20" r="4.5" fill="#ECEBE8" stroke="#181A18" strokeWidth="1.15" />
             <circle ref={leaderDotRef} cx="-20" cy="-20" r="2.1" fill="#4A5844" />
           </svg>
 
@@ -274,13 +297,13 @@ export const Works: React.FC = () => {
             />
           </div>
 
-          {/* ZONE 2: Center Spotlight Panel + CAD Blueprint Frame */}
+          {/* ZONE 2: Clean Center Spotlight Panel + CAD Blueprint Frame */}
           <div className="swiss-col-stage">
             <div ref={detailsRef} className="swiss-project-dynamic-details">
               <div className="swiss-stage-top-meta">
                 <div className="swiss-left-project-info font-mono">
                   <div className="swiss-project-status">
-                    <span className="status-dot">●</span>
+                    <span className="status-dot" aria-hidden="true">●</span>
                     <span>{currentExpedition.indexNumber} // {currentExpedition.year} // {currentExpedition.status.toUpperCase()}</span>
                   </div>
                   <h3 className="swiss-project-title font-display">
@@ -305,15 +328,17 @@ export const Works: React.FC = () => {
                     <span className="btn-arrow" aria-hidden="true">↗</span>
                   </button>
 
-                  <button
-                    type="button"
-                    className="swiss-all-projects-btn font-mono"
-                    onClick={() => setIsRepoModalOpen(true)}
-                    title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
-                  >
-                    <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
-                    <span className="btn-arrow" aria-hidden="true">↗</span>
-                  </button>
+                  {currentExpedition.repoUrl && (
+                    <a
+                      href={currentExpedition.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="swiss-source-link font-mono"
+                      title={`View ${currentExpedition.title} source on GitHub`}
+                    >
+                      <span>SOURCE ↗</span>
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -330,13 +355,13 @@ export const Works: React.FC = () => {
                   items={CAROUSEL_ITEMS}
                   activeIndex={activeIndex}
                   onChange={(idx) => goToProject(idx, true)}
-                  showControls={true}
+                  showControls={false}
                 />
               </div>
 
               <div className="swiss-stage-summary-row font-mono">
                 <p className="swiss-editorial-summary">
-                  {(currentExpedition.dossier?.englishSummary || currentExpedition.summary).toUpperCase()}
+                  {currentExpedition.dossier?.englishSummary || currentExpedition.summary}
                 </p>
                 <div className="swiss-stack-pills">
                   {currentExpedition.stack.slice(0, 4).map((tech) => (
@@ -347,78 +372,28 @@ export const Works: React.FC = () => {
                 </div>
               </div>
             </div>
-
-            {/* Tactical Datum Bar beneath Stage */}
-            <div className="swiss-stage-bottom-bar font-mono">
-              <div className="swiss-step-nav" role="tablist" aria-label="Expedition showcase navigation">
-                <div className="swiss-step-track">
-                  {FEATURED_EXPEDITIONS.map((exp, idx) => (
-                    <button
-                      key={exp.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeIndex === idx}
-                      aria-label={`Jump to expedition 0${idx + 1}: ${exp.title}`}
-                      className={`swiss-step-btn ${activeIndex === idx ? 'is-active' : ''}`}
-                      onClick={() => goToProject(idx, true)}
-                    >
-                      <span className="swiss-step-dash" />
-                    </button>
-                  ))}
-                </div>
-                <span className="swiss-step-label font-mono">
-                  0{activeIndex + 1} / 0{FEATURED_EXPEDITIONS.length}
-                </span>
-              </div>
-
-              <div className="swiss-stage-actions">
-                {currentExpedition.repoUrl && (
-                  <a
-                    href={currentExpedition.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="swiss-source-link"
-                    title={`View ${currentExpedition.title} source on GitHub`}
-                  >
-                    <svg
-                      className="github-svg"
-                      width="13"
-                      height="13"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        clipRule="evenodd"
-                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                      />
-                    </svg>
-                    <span>SOURCE REPOSITORY ↗</span>
-                  </a>
-                )}
-              </div>
-            </div>
           </div>
 
-          {/* ZONE 3: Right Work Cards Rail */}
-          <aside className="swiss-col-rail" aria-label="Featured expeditions index">
-            <div className="swiss-rail-display-title font-display" aria-hidden="true">
-              WORKS
+          {/* ZONE 3: Right WORKS Heading + 4-Item Archive Index */}
+          <aside className="swiss-col-rail" aria-label="Selected works index">
+            <div className="swiss-rail-heading-block">
+              <span className="swiss-rail-kicker font-mono">SELVAGANT // 04 FEATURED</span>
+              <h2 className="swiss-rail-display-title font-display">WORKS</h2>
             </div>
+
             <div className="swiss-rail-header font-mono">
               <span>ARCHIVE INDEX</span>
               <span>[ 0{FEATURED_EXPEDITIONS.length} ITEMS ]</span>
             </div>
-            <div className="swiss-rail-list" role="listbox" aria-label="Select featured expedition">
+
+            <div className="swiss-rail-list" aria-label="Select featured expedition">
               {FEATURED_EXPEDITIONS.map((exp, idx) => {
                 const isActive = idx === activeIndex;
                 return (
                   <button
                     key={exp.id}
                     type="button"
-                    role="option"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     className={`swiss-rail-item${isActive ? ' is-active' : ''}`}
                     onClick={() => goToProject(idx, true)}
                   >
@@ -444,7 +419,19 @@ export const Works: React.FC = () => {
                 );
               })}
             </div>
-            <div className="cad-scroll-hint font-mono">DRAG DIAL OR CLICK CARD ↕</div>
+
+            <div className="swiss-rail-footer">
+              <button
+                type="button"
+                className="swiss-all-projects-btn font-mono"
+                onClick={() => setIsRepoModalOpen(true)}
+                title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
+              >
+                <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
+                <span className="btn-arrow" aria-hidden="true">↗</span>
+              </button>
+              <span className="cad-scroll-hint font-mono">DRAG DIAL OR CLICK ↕</span>
+            </div>
           </aside>
         </div>
       </div>
