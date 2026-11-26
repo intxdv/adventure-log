@@ -75,7 +75,7 @@ const SidebarBrandHeader: React.FC = () => {
   );
 };
 
-const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || (import.meta.env.DEV ? '123157' : '');
+const ADMIN_PIN = ((import.meta.env.VITE_ADMIN_PIN as string | undefined) || (import.meta.env.DEV ? '123157' : '')).trim();
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
 
 export const AdminLogbook: React.FC = () => {
@@ -86,6 +86,7 @@ export const AdminLogbook: React.FC = () => {
   });
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
     if (isFirebaseConfigured) return false;
+    if (!ADMIN_PIN) return false;
     return sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
   });
   const [authChecking, setAuthChecking] = useState<boolean>(isFirebaseConfigured);
@@ -145,6 +146,10 @@ export const AdminLogbook: React.FC = () => {
 
   const handlePinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!ADMIN_PIN) {
+      setAuthError('Sandbox PIN is disabled because no curator PIN is configured.');
+      return;
+    }
     if (pinInput.trim() === ADMIN_PIN) {
       sessionStorage.setItem(SESSION_AUTH_KEY, '1');
       setIsAuthorized(true);
@@ -334,7 +339,7 @@ export const AdminLogbook: React.FC = () => {
                     <span>{isSigningIn ? 'SIGNING IN...' : 'SIGN IN WITH GOOGLE ↗'}</span>
                   </button>
                 </div>
-              ) : (
+              ) : ADMIN_PIN ? (
                 <form onSubmit={handlePinSubmit} className="admin-login-form">
                   <div className="admin-field">
                     <label htmlFor="admin-pin-input" className="admin-field-label font-mono">
@@ -361,6 +366,10 @@ export const AdminLogbook: React.FC = () => {
                     UNLOCK CURATION ↗
                   </button>
                 </form>
+              ) : (
+                <p className="admin-auth-error font-mono" role="alert">
+                  Authentication is not configured for this build. Configure Firebase Auth to unlock the console.
+                </p>
               )}
             </section>
           )}

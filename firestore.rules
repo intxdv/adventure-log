@@ -43,6 +43,7 @@ service cloud.firestore {
     // Check if the authenticated user is the admin
     function isAdmin() {
       return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
         request.auth.token.email == 'selvagant@gmail.com';
     }
 
