@@ -3,6 +3,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import gsap from 'gsap';
+import {
+  installAudioUnlock,
+  playCompassAssemble,
+  playCompassExplode,
+  playCompassWarpStep,
+} from '../utils/soundEngine';
 import './HeroCompass3D.css';
 
 interface HeroCompass3DProps {
@@ -45,6 +51,7 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
+    installAudioUnlock();
 
     // 1. Three.js Scene Setup
     const scene = new THREE.Scene();
@@ -189,6 +196,11 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
       }
 
       isManualExploded = !isManualExploded;
+      if (isManualExploded) {
+        void playCompassExplode();
+      } else {
+        void playCompassAssemble();
+      }
 
       // Update dynamic action label text on cursor
       const cursorAction = isManualExploded ? 'CLICK // ASSEMBLE' : 'CLICK // EXPLODE';
@@ -244,6 +256,9 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
         assembleProgress: 1.0,
         duration: 0.75,
         ease: 'power3.out',
+      });
+      assembleTimeline.call(() => {
+        void playCompassAssemble();
       });
     };
     triggerAssembleRef.current = triggerAssembly;
@@ -420,6 +435,7 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
     // Warp Transition State (Diving into Center Black Dot)
     let targetWarp = 0;
     let currentWarp = 0;
+    let lastWarpSoundStep = -1;
 
     const handleWarp = (e: Event) => {
       const customEvent = e as CustomEvent<{ progress: number; immediate?: boolean }>;
@@ -694,6 +710,16 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
 
       // Smooth interpolation of warp progress
       currentWarp += (targetWarp - currentWarp) * 0.12;
+
+      if (currentWarp > 0.03 && currentWarp < 0.96) {
+        const warpStep = Math.floor(Math.pow(currentWarp, 1.35) * 26);
+        if (warpStep > lastWarpSoundStep) {
+          lastWarpSoundStep = warpStep;
+          void playCompassWarpStep(currentWarp);
+        }
+      } else if (currentWarp <= 0.02) {
+        lastWarpSoundStep = -1;
+      }
 
       // If user scrolls during entrance, snap assembly immediately
       if (currentWarp > 0.02 && animState.assembleProgress < 1.0) {
