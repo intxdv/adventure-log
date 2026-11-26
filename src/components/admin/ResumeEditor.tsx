@@ -17,7 +17,7 @@ import { ResumeModal } from '../ResumeModal';
 import { PdfPreviewModal } from './PdfPreviewModal';
 import './ResumeEditor.css';
 
-type EditorSection =
+type EditorSectionId =
   | 'header'
   | 'summary'
   | 'education'
@@ -27,6 +27,22 @@ type EditorSection =
   | 'links';
 
 type EntryListKey = 'education' | 'experience' | 'projects';
+
+interface SectionMeta {
+  id: EditorSectionId;
+  index: string;
+  label: string;
+}
+
+const SECTION_META: SectionMeta[] = [
+  { id: 'header', index: '00', label: 'HEADER' },
+  { id: 'summary', index: '01', label: 'SUMMARY' },
+  { id: 'education', index: '02', label: 'EDUCATION' },
+  { id: 'experience', index: '03', label: 'EXPERIENCE' },
+  { id: 'projects', index: '04', label: 'PROJECTS' },
+  { id: 'skills', index: '05', label: 'SKILLS' },
+  { id: 'links', index: '06', label: 'LINKS' },
+];
 
 function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
   const target = index + direction;
@@ -43,6 +59,7 @@ function serializeComparable(data: ResumeData): string {
 }
 
 interface EntrySectionEditorProps {
+  sectionId: string;
   sectionTitle: string;
   sectionCode: string;
   addLabel: string;
@@ -56,6 +73,7 @@ interface EntrySectionEditorProps {
 }
 
 const EntrySectionEditor: React.FC<EntrySectionEditorProps> = ({
+  sectionId,
   sectionTitle,
   sectionCode,
   addLabel,
@@ -101,7 +119,7 @@ const EntrySectionEditor: React.FC<EntrySectionEditorProps> = ({
   };
 
   return (
-    <section className="re-panel" aria-label={sectionTitle}>
+    <section id={sectionId} className="re-panel" aria-label={sectionTitle}>
       <div className="re-panel-head">
         <div>
           <span className="re-section-code font-mono">{sectionCode}</span>
@@ -289,7 +307,7 @@ export const ResumeEditor: React.FC = () => {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
-  const [activeSection, setActiveSection] = useState<EditorSection>('header');
+  const [activeSection, setActiveSection] = useState<EditorSectionId>('header');
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isPdfPreviewOpen, setIsPdfPreviewOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -329,10 +347,58 @@ export const ResumeEditor: React.FC = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDraftDirty]);
 
+  // Tactical ScrollSpy for right-rail dot progress navigation
+  useEffect(() => {
+    if (isLoading) return;
+    let rafId: number | null = null;
+
+    const updateActiveSection = () => {
+      rafId = null;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight > 0 && window.scrollY >= docHeight - 40) {
+        setActiveSection('links');
+        return;
+      }
+
+      const threshold = window.innerHeight * 0.32;
+      let current: EditorSectionId = 'header';
+      for (const sec of SECTION_META) {
+        const el = document.getElementById(`re-sec-${sec.id}`);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = sec.id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [isLoading]);
+
+  const scrollToSection = (id: EditorSectionId) => {
+    setActiveSection(id);
+    const el = document.getElementById(`re-sec-${id}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const handleSaveDraft = useCallback(async () => {
     if (!draft.headline.trim()) {
       setStatusMessage({ type: 'error', text: 'Headline cannot be empty.' });
-      setActiveSection('header');
+      scrollToSection('header');
       return;
     }
 
@@ -342,6 +408,7 @@ export const ResumeEditor: React.FC = () => {
     if (res.ok && res.data) {
       setDraft(cloneResumeData(res.data));
       setSavedDraftSnapshot(cloneResumeData(res.data));
+      setConfirmReset(false);
       setStatusMessage({
         type: 'success',
         text: 'Draft saved privately. Click PUBLISH when ready to update the live site and downloadable PDF.',
@@ -358,7 +425,7 @@ export const ResumeEditor: React.FC = () => {
   const handlePublish = useCallback(async () => {
     if (!draft.headline.trim()) {
       setStatusMessage({ type: 'error', text: 'Headline cannot be empty.' });
-      setActiveSection('header');
+      scrollToSection('header');
       return;
     }
 
@@ -369,6 +436,7 @@ export const ResumeEditor: React.FC = () => {
       setDraft(cloneResumeData(res.data));
       setSavedDraftSnapshot(cloneResumeData(res.data));
       setPublishedSnapshot(cloneResumeData(res.data));
+      setConfirmReset(false);
       setStatusMessage({
         type: 'success',
         text: 'Published live! Public Resume modal and downloadable PDF are now updated.',
@@ -395,12 +463,12 @@ export const ResumeEditor: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleSaveDraft, isSavingDraft, isPublishing, isLoading]);
 
-  const handleResetToDefault = () => {
-    setDraft(cloneResumeData(DEFAULT_RESUME_DATA));
+  const handleResetUnsaved = () => {
+    setDraft(cloneResumeData(savedDraftSnapshot));
     setConfirmReset(false);
     setStatusMessage({
       type: 'success',
-      text: 'Loaded baseline default content into editor. Save draft or Publish to keep it.',
+      text: 'Unsaved edits discarded. Reverted to your last saved draft.',
     });
   };
 
@@ -454,15 +522,12 @@ export const ResumeEditor: React.FC = () => {
     }));
   };
 
-  const sectionTabs: { id: EditorSection; label: string; count?: number }[] = [
-    { id: 'header', label: '00 // HEADER', count: draft.specStrip.length },
-    { id: 'summary', label: '01 // SUMMARY' },
-    { id: 'education', label: '02 // EDUCATION', count: draft.education.length },
-    { id: 'experience', label: '03 // EXPERIENCE', count: draft.experience.length },
-    { id: 'projects', label: '04 // PROJECTS', count: draft.projects.length },
-    { id: 'skills', label: '05 // SKILLS', count: draft.skills.length },
-    { id: 'links', label: '06 // LINKS & PDF' },
-  ];
+  const activeIndex = Math.max(
+    0,
+    SECTION_META.findIndex((s) => s.id === activeSection)
+  );
+  const activeMeta = SECTION_META[activeIndex] ?? SECTION_META[0];
+  const progressPct = Math.round((activeIndex / Math.max(1, SECTION_META.length - 1)) * 100);
 
   const statusPillClass = isDraftDirty
     ? 'is-dirty'
@@ -517,7 +582,7 @@ export const ResumeEditor: React.FC = () => {
               <button
                 type="button"
                 className="re-btn re-btn-danger"
-                onClick={handleResetToDefault}
+                onClick={handleResetUnsaved}
               >
                 CONFIRM RESET
               </button>
@@ -533,10 +598,11 @@ export const ResumeEditor: React.FC = () => {
             <button
               type="button"
               className="re-btn re-btn-ghost is-danger-text"
-              disabled={isLoading}
+              disabled={!isDraftDirty || isBusy}
               onClick={() => setConfirmReset(true)}
+              title="Discard unsaved edits and revert to last saved draft"
             >
-              RESET DEFAULT
+              RESET
             </button>
           )}
         </div>
@@ -558,27 +624,65 @@ export const ResumeEditor: React.FC = () => {
         <div className="admin-empty font-mono">LOADING RESUME DOSSIER...</div>
       ) : (
         <>
-          {/* Section Navigation */}
-          <nav className="re-section-nav font-mono" aria-label="Resume sections">
-            {sectionTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                aria-current={activeSection === tab.id ? 'page' : undefined}
-                className={`re-nav-btn ${activeSection === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveSection(tab.id)}
-              >
-                <span>{tab.label}</span>
-                {typeof tab.count === 'number' && (
-                  <span className="re-nav-count">({tab.count})</span>
-                )}
-              </button>
-            ))}
+          {/* Mobile Dot Progress Bar */}
+          <nav className="re-mobile-dot-nav font-mono" aria-label="Resume sections">
+            <span className="re-mobile-dot-label">
+              [{activeMeta.index}] {activeMeta.label}
+            </span>
+            <div className="re-mobile-dots">
+              {SECTION_META.map((sec) => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => scrollToSection(sec.id)}
+                  className={`re-mobile-dot-btn ${activeSection === sec.id ? 'active' : ''}`}
+                  aria-label={`Jump to ${sec.label}`}
+                  aria-current={activeSection === sec.id ? 'true' : undefined}
+                >
+                  {sec.index}
+                </button>
+              ))}
+            </div>
           </nav>
 
-          {/* Active Editor Panel */}
-          {activeSection === 'header' && (
-            <section className="re-panel" aria-label="Header and Spec Strip">
+          {/* Desktop Right-Rail Tactical Dot Progress */}
+          <nav className="re-dot-rail font-mono" aria-label="Resume sections progress">
+            <div className="re-dot-header">
+              <span>SECTION</span>
+              <strong>[{activeMeta.index}/06]</strong>
+            </div>
+            <div className="re-dot-spine">
+              <div className="re-dot-track" aria-hidden="true">
+                <div
+                  className="re-dot-track-fill"
+                  style={{ height: `${progressPct}%` }}
+                />
+              </div>
+              {SECTION_META.map((sec) => {
+                const isActive = activeSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => scrollToSection(sec.id)}
+                    className={`re-dot-item ${isActive ? 'active' : ''}`}
+                    aria-label={`Jump to ${sec.label}`}
+                    aria-current={isActive ? 'true' : undefined}
+                  >
+                    <span className="re-dot-tooltip">
+                      <span className="re-dot-idx">[{sec.index}]</span> {sec.label}
+                    </span>
+                    <span className="re-dot-pip" />
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+
+          {/* Sequential Resume Sections */}
+          <div className="re-sections-flow">
+            {/* 00 // Header & Spec Strip */}
+            <section id="re-sec-header" className="re-panel" aria-label="Header and Spec Strip">
               <div className="re-panel-head">
                 <div>
                   <span className="re-section-code font-mono">00 // IDENTITY HEADER</span>
@@ -687,10 +791,9 @@ export const ResumeEditor: React.FC = () => {
                 ))}
               </div>
             </section>
-          )}
 
-          {activeSection === 'summary' && (
-            <section className="re-panel" aria-label="Professional Summary">
+            {/* 01 // Summary */}
+            <section id="re-sec-summary" className="re-panel" aria-label="Professional Summary">
               <div className="re-panel-head">
                 <div>
                   <span className="re-section-code font-mono">01 // OVERVIEW</span>
@@ -705,7 +808,7 @@ export const ResumeEditor: React.FC = () => {
                 </label>
                 <textarea
                   id="re-summary-input"
-                  rows={6}
+                  rows={5}
                   className="re-textarea"
                   value={draft.summary}
                   onChange={(e) => setDraft((prev) => ({ ...prev, summary: e.target.value }))}
@@ -713,10 +816,10 @@ export const ResumeEditor: React.FC = () => {
                 />
               </div>
             </section>
-          )}
 
-          {activeSection === 'education' && (
+            {/* 02 // Education */}
             <EntrySectionEditor
+              sectionId="re-sec-education"
               sectionCode="02 // ACADEMIC RECORD"
               sectionTitle="Education"
               addLabel="ADD EDUCATION"
@@ -728,10 +831,10 @@ export const ResumeEditor: React.FC = () => {
               prefix="edu"
               onChange={(next) => updateEntrySection('education', next)}
             />
-          )}
 
-          {activeSection === 'experience' && (
+            {/* 03 // Experience */}
             <EntrySectionEditor
+              sectionId="re-sec-experience"
               sectionCode="03 // WORK & LEADERSHIP"
               sectionTitle="Experience"
               addLabel="ADD EXPERIENCE"
@@ -743,10 +846,10 @@ export const ResumeEditor: React.FC = () => {
               prefix="exp"
               onChange={(next) => updateEntrySection('experience', next)}
             />
-          )}
 
-          {activeSection === 'projects' && (
+            {/* 04 // Selected Projects */}
             <EntrySectionEditor
+              sectionId="re-sec-projects"
               sectionCode="04 // SELECTED WORK"
               sectionTitle="Selected Projects"
               addLabel="ADD PROJECT"
@@ -758,10 +861,9 @@ export const ResumeEditor: React.FC = () => {
               prefix="proj"
               onChange={(next) => updateEntrySection('projects', next)}
             />
-          )}
 
-          {activeSection === 'skills' && (
-            <section className="re-panel" aria-label="Technical Skills">
+            {/* 05 // Technical Skills */}
+            <section id="re-sec-skills" className="re-panel" aria-label="Technical Skills">
               <div className="re-panel-head">
                 <div>
                   <span className="re-section-code font-mono">05 // CAPABILITIES</span>
@@ -863,10 +965,9 @@ export const ResumeEditor: React.FC = () => {
                 ))}
               </div>
             </section>
-          )}
 
-          {activeSection === 'links' && (
-            <section className="re-panel" aria-label="Links and PDF Export Settings">
+            {/* 06 // Links & PDF */}
+            <section id="re-sec-links" className="re-panel" aria-label="Links and PDF Export Settings">
               <div className="re-panel-head">
                 <div>
                   <span className="re-section-code font-mono">06 // ACTIONS &amp; EXPORT</span>
@@ -949,7 +1050,7 @@ export const ResumeEditor: React.FC = () => {
                 </div>
               </div>
             </section>
-          )}
+          </div>
 
           {/* Bottom Sticky Save & Publish Bar */}
           <div className="re-bottom-save-bar font-mono">
@@ -957,7 +1058,7 @@ export const ResumeEditor: React.FC = () => {
               {isDraftDirty
                 ? '● UNSAVED EDITS'
                 : hasUnpublishedChanges
-                  ? '● DRAFT SAVED · NOT PUBLISHED'
+                  ? '● DRAFT SAVED · UNPUBLISHED'
                   : '✓ LIVE PUBLISHED'}
             </span>
             <div className="re-toolbar-group">
@@ -978,23 +1079,20 @@ export const ResumeEditor: React.FC = () => {
               <button
                 type="button"
                 className="re-btn re-btn-outline"
-                disabled={isBusy}
+                disabled={!isDraftDirty || isBusy}
                 onClick={handleSaveDraft}
                 title="Save private draft without publishing (Ctrl+S)"
               >
-                {isSavingDraft ? 'SAVING DRAFT...' : isDraftDirty ? 'SAVE DRAFT' : 'DRAFT SAVED'}
+                {isSavingDraft ? 'SAVING...' : 'SAVE DRAFT'}
               </button>
               <button
                 type="button"
                 className="re-btn re-btn-primary"
-                disabled={isBusy}
+                disabled={(!hasUnpublishedChanges && !isDraftDirty) || isBusy}
                 onClick={handlePublish}
+                title="Publish changes live to public portfolio and downloadable PDF"
               >
-                {isPublishing
-                  ? 'PUBLISHING...'
-                  : hasUnpublishedChanges
-                    ? 'PUBLISH LIVE ↗'
-                    : 'PUBLISHED'}
+                {isPublishing ? 'PUBLISHING...' : 'PUBLISH ↗'}
               </button>
             </div>
           </div>
