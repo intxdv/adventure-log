@@ -273,12 +273,12 @@
   }
 
   .re-panel {
-    scroll-margin-top: 76px;
+    scroll-margin-top: 132px;
   }
 
   .re-mobile-dot-nav {
     position: sticky;
-    top: 8px;
+    top: 68px;
     z-index: 25;
     display: flex;
     align-items: center;

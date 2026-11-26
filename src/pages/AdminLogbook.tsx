@@ -11,11 +11,58 @@ import {
   updateMemoApproval,
 } from '../lib/firebase';
 import type { LogbookMemo } from '../types';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+  useSidebar,
+} from '../components/ui/Sidebar';
 import { ResumeEditor } from '../components/admin/ResumeEditor';
 import './AdminLogbook.css';
 
 type FilterTab = 'pending' | 'approved' | 'all';
 type AdminModule = 'logbook' | 'resume';
+
+const SidebarBrandHeader: React.FC = () => {
+  const { state, isMobile } = useSidebar();
+  const isIconMode = !isMobile && state === 'collapsed';
+
+  return (
+    <SidebarHeader>
+      <div className="admin-sb-brand-row">
+        {isIconMode ? (
+          <img
+            src="/logo/Logo SVG/Logo-deep-ink.svg"
+            alt="Selvagant"
+            className="admin-sb-logo-icon"
+            width={24}
+            height={14}
+          />
+        ) : (
+          <img
+            src="/logo/Logo SVG/Logo-text-deep-ink.svg"
+            alt="Selvagant"
+            className="admin-sb-logo-full"
+            width={134}
+            height={20}
+          />
+        )}
+      </div>
+    </SidebarHeader>
+  );
+};
 
 const ADMIN_PIN = (import.meta.env.VITE_ADMIN_PIN as string | undefined) || (import.meta.env.DEV ? '123157' : '');
 const SESSION_AUTH_KEY = 'adventure_admin_auth';
@@ -26,8 +73,6 @@ export const AdminLogbook: React.FC = () => {
     const tab = new URLSearchParams(window.location.search).get('tab');
     return tab === 'resume' ? 'resume' : 'logbook';
   });
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isSidebarHidden, setIsSidebarHidden] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
     if (isFirebaseConfigured) return false;
     return sessionStorage.getItem(SESSION_AUTH_KEY) === '1';
@@ -133,7 +178,6 @@ export const AdminLogbook: React.FC = () => {
 
   const handleModuleChange = (module: AdminModule) => {
     setActiveModule(module);
-    setIsMobileMenuOpen(false);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       if (module === 'resume') {
@@ -333,101 +377,151 @@ export const AdminLogbook: React.FC = () => {
   }
 
   return (
-    <div className={`admin-shell ${isSidebarHidden ? 'is-sidebar-hidden' : ''}`}>
-      {/* Left Sidebar Navigation */}
-      <aside className="admin-sidebar font-mono" aria-label="Admin sidebar navigation">
-        <div className="admin-sidebar-top">
-          <div className="admin-sidebar-brand">
-            <img
-              src="/logo/Logo SVG/Logo-text-deep-ink.svg"
-              alt="Selvagant"
-              className="admin-sidebar-logo"
-              width={134}
-              height={20}
-            />
-            <button
-              type="button"
-              className="admin-hide-sidebar-btn"
-              onClick={() => setIsSidebarHidden(true)}
-              aria-label="Hide sidebar"
-              title="Hide sidebar"
-            >
-              «
-            </button>
-            <button
-              type="button"
-              className="admin-mobile-menu-btn"
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="admin-sidebar-drawer"
-              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-            >
-              {isMobileMenuOpen ? 'CLOSE' : 'MENU'}
-            </button>
-          </div>
-        </div>
+    <SidebarProvider>
+      <Sidebar collapsible="icon" aria-label="Admin sidebar navigation">
+        <SidebarBrandHeader />
 
-        <div
-          id="admin-sidebar-drawer"
-          className={`admin-sidebar-drawer ${isMobileMenuOpen ? 'is-open' : ''}`}
-        >
-          <div className="admin-sidebar-upper">
-            <a href="/" className="admin-back-link">
-              ← BACK TO LOG
-            </a>
+        <SidebarContent>
+          {/* Top Navigation: Back to Public Portfolio */}
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton href="/" tooltip="Back to Adventure Log">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="19" y1="12" x2="5" y2="12" />
+                      <polyline points="12 19 5 12 12 5" />
+                    </svg>
+                    <span className="sb-btn-label">BACK TO LOG</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
-            <nav className="admin-sidebar-nav" aria-label="Admin modules">
-              <span className="admin-sidebar-section-label">WORKSPACE</span>
-              <button
-                type="button"
-                className={`admin-module-btn ${activeModule === 'logbook' ? 'active' : ''}`}
-                aria-current={activeModule === 'logbook' ? 'page' : undefined}
-                onClick={() => handleModuleChange('logbook')}
-              >
-                <span>01 // POSTBOX CURATION</span>
-                {pendingCount > 0 && <span className="admin-module-badge">{pendingCount}</span>}
-              </button>
-              <button
-                type="button"
-                className={`admin-module-btn ${activeModule === 'resume' ? 'active' : ''}`}
-                aria-current={activeModule === 'resume' ? 'page' : undefined}
-                onClick={() => handleModuleChange('resume')}
-              >
-                <span>02 // RESUME EDITOR</span>
-              </button>
-            </nav>
-          </div>
+          {/* Workspace Modules */}
+          <SidebarGroup>
+            <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={activeModule === 'logbook'}
+                    aria-current={activeModule === 'logbook' ? 'page' : undefined}
+                    tooltip="Postbox Curation"
+                    onClick={() => handleModuleChange('logbook')}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+                      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+                    </svg>
+                    <span className="sb-btn-label">POSTBOX CURATION</span>
+                    {pendingCount > 0 && <SidebarMenuBadge>{pendingCount}</SidebarMenuBadge>}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
 
-          <div className="admin-sidebar-footer">
-            {adminEmail && <span className="admin-user-pill">{adminEmail}</span>}
-            <button type="button" onClick={handleSignOut} className="admin-signout-btn">
-              {isFirebaseConfigured ? 'SIGN OUT' : 'LOCK CONSOLE'}
-            </button>
-          </div>
-        </div>
-      </aside>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    isActive={activeModule === 'resume'}
+                    aria-current={activeModule === 'resume' ? 'page' : undefined}
+                    tooltip="Resume Editor"
+                    onClick={() => handleModuleChange('resume')}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                    <span className="sb-btn-label">RESUME EDITOR</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
 
-      {/* Main Content */}
-      <main className="admin-main">
-        <div className="admin-main-inner">
-          {isSidebarHidden && (
-            <button
-              type="button"
-              className="admin-show-sidebar-btn font-mono"
-              onClick={() => setIsSidebarHidden(false)}
-              aria-label="Show sidebar"
-            >
-              <img
-                src="/logo/Logo SVG/Logo-deep-ink.svg"
-                alt=""
-                aria-hidden="true"
-                className="admin-show-sidebar-icon"
-                width={20}
-                height={12}
-              />
-              <span>» SHOW SIDEBAR</span>
-            </button>
+        {/* Footer: User Info & Sign Out */}
+        <SidebarFooter>
+          {adminEmail && (
+            <div className="admin-sb-user sb-hide-on-collapse font-mono" title={adminEmail}>
+              <span className="admin-sb-avatar">T</span>
+              <div className="admin-sb-user-meta">
+                <strong>Taki</strong>
+                <span>{adminEmail}</span>
+              </div>
+            </div>
           )}
-          {activeModule === 'resume' ? (
+
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                onClick={handleSignOut}
+                tooltip={isFirebaseConfigured ? 'Sign Out' : 'Lock Console'}
+                className="admin-sb-signout"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span className="sb-btn-label">
+                  {isFirebaseConfigured ? 'SIGN OUT' : 'LOCK CONSOLE'}
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+
+        <SidebarRail />
+      </Sidebar>
+
+      <SidebarInset>
+        <header className="admin-inset-header font-mono">
+          <div className="admin-inset-header-left">
+            <SidebarTrigger />
+            <span className="admin-inset-sep" aria-hidden="true" />
+            <span className="admin-inset-crumb">
+              {activeModule === 'resume' ? '02 // RESUME EDITOR' : '01 // POSTBOX CURATION'}
+            </span>
+          </div>
+        </header>
+
+        <main className="admin-main">
+          <div className="admin-main-inner">
+            {activeModule === 'resume' ? (
             <ResumeEditor />
           ) : (
             <>
@@ -643,9 +737,10 @@ export const AdminLogbook: React.FC = () => {
             )}
             </>
           )}
-        </div>
-      </main>
-    </div>
+          </div>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 };
 
