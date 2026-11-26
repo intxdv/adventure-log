@@ -165,8 +165,19 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
         return;
       }
 
+      // Jika elemen target ter-unmount oleh React saat diklik (mis. modal submit / toggle sidebar),
+      // mouseleave tidak pernah terpanggil dan getBoundingClientRect() menjadi (0,0) -> segera lepaskan lock.
+      if (!activeTarget.isConnected) {
+        currentLeaveHandler?.();
+        return;
+      }
+
       // Selalu perbarui posisi target secara dinamis (misal panel akordeon mekar atau popover muncul)
       const rect = activeTarget.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) {
+        currentLeaveHandler?.();
+        return;
+      }
       const { borderWidth, cornerSize } = constants;
       const { x: offsetX, y: offsetY } = getOffset();
       targetCornerPositionsRef.current = [
@@ -259,15 +270,24 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
       const directTarget = e.target as Element | null;
       if (!directTarget) return;
 
+      // Lepaskan target lama bila elemennya sudah terlepas dari DOM
+      if (activeTarget && !activeTarget.isConnected) {
+        currentLeaveHandler?.();
+      }
+
       // Sembunyikan dot taktikal saat berada di atas field ketik agar kursor I-beam bersih
       if (directTarget.closest(TEXT_FIELD_SELECTOR)) {
+        if (activeTarget) currentLeaveHandler?.();
         gsap.to(cursor, { opacity: 0, duration: 0.12, overwrite: 'auto' });
         return;
       }
       gsap.to(cursor, { opacity: 1, duration: 0.15, overwrite: 'auto' });
 
       // Khusus untuk elemen yang dikecualikan (Notch Dock), jangan picu efek target sama sekali
-      if (excludeSelector && directTarget.closest(excludeSelector)) return;
+      if (excludeSelector && directTarget.closest(excludeSelector)) {
+        if (activeTarget) currentLeaveHandler?.();
+        return;
+      }
 
       const target = directTarget.closest(targetSelector);
       if (!target || !cursorRef.current || !cornersRef.current) return;
@@ -276,7 +296,11 @@ export const TargetCursor: React.FC<TargetCursorProps> = ({
       if (activeTarget === target) return;
 
       if (activeTarget) {
-        cleanupTarget(activeTarget);
+        if (currentLeaveHandler) {
+          currentLeaveHandler();
+        } else {
+          cleanupTarget(activeTarget);
+        }
       }
       if (resumeTimeout) {
         clearTimeout(resumeTimeout as number);
