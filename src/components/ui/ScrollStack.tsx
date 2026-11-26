@@ -61,14 +61,22 @@ interface StackSettings {
   onProgressChange?: (progress: number) => void;
 }
 
-const resolveOffset = (value: number | string, size: number) => {
+const resolveOffset = (value: number | string, size: number, cardHeight = 0, stackSpread = 0) => {
   if (typeof value === 'number') return value;
-  const text = String(value).trim();
+  const text = String(value).trim().toLowerCase();
+  if (text === 'center') {
+    const centered = Math.round((size - cardHeight) * 0.5);
+    const maxSafe = Math.max(8, size - cardHeight - stackSpread - 6);
+    return Math.max(8, Math.min(centered, maxSafe));
+  }
   if (text.endsWith('%')) return (parseFloat(text) / 100) * size;
   return parseFloat(text) || 0;
 };
 
-const toLength = (value: number | string) => (typeof value === 'number' ? `${value}px` : value);
+const toLength = (value: number | string) => {
+  if (typeof value === 'number') return `${value}px`;
+  return String(value).trim().toLowerCase() === 'center' ? '0px' : value;
+};
 
 const scrollsInside = (node: Element | null, stop: Element, delta: number) => {
   for (let element: Element | null = node; element && element !== stop; element = element.parentElement) {
@@ -197,14 +205,21 @@ const ScrollStack = forwardRef<ScrollStackHandle, ScrollStackProps>(
 
         const viewHeight = windowed ? window.innerHeight : root.clientHeight;
         const viewTop = windowed ? 0 : root.getBoundingClientRect().top + root.clientTop;
-        const stackTop = resolveOffset(settings.stackPosition, viewHeight);
         const offset = settings.itemStackDistance;
         const heights = slots.map((slot) => slot.offsetHeight);
         const tops = slots.map((slot) => slot.getBoundingClientRect().top);
-        const lastPin = stackTop + (slots.length - 1) * offset;
+        const stackSpread = Math.max(0, (slots.length - 1) * offset);
+        const stackTop = resolveOffset(settings.stackPosition, viewHeight, heights[0] || 0, stackSpread);
+        const lastPin = stackTop + stackSpread;
         const padTop = windowed ? 0 : stackTop;
         const endHeight =
           settings.holdDistance + (windowed ? 0 : Math.max(0, viewHeight - lastPin - heights[heights.length - 1]));
+
+        slots.forEach((slot, i) => {
+          write(`slotTop${i}`, stackTop + i * offset, (value) => {
+            slot.style.top = `${value}px`;
+          });
+        });
 
         let moved = write('padTop', padTop, (value) => {
           inner.style.paddingTop = `${value}px`;

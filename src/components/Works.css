@@ -58,7 +58,7 @@
   padding-top: clamp(1.5rem, 3.2vh, 2.5rem);
   padding-bottom: clamp(0.6rem, 1.4vh, 1.1rem);
   padding-left: 0;
-  padding-right: clamp(2rem, 6.2vw, 5.8rem);
+  padding-right: clamp(4.8rem, 6.5vw, 6.2rem);
   display: flex;
   flex-direction: column;
   justify-content: stretch;
@@ -125,7 +125,12 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.swiss-stage-top-meta .swiss-left-project-info {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .swiss-stage-heading-badge {
