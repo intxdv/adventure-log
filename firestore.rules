@@ -17,7 +17,7 @@ service cloud.firestore {
     //   - created_at: timestamp | string (required, immutable on update) - Creation timestamp or ISO 8601 string
     //
     // Collection: site_content
-    // Document ID: 'resume' (singleton document)
+    // Document IDs: 'resume' (public singleton) and 'resume_draft' (admin-only draft singleton)
     // Fields:
     //   - headline: string (required, 1..140 chars) - Portfolio resume headline
     //   - specStrip: list (required, <= 12 items) - Key profile spec strip entries
@@ -201,6 +201,17 @@ service cloud.firestore {
       allow create, update: if isAdmin() && isValidResume(request.resource.data);
 
       // Only admins can delete the resume document
+      allow delete: if isAdmin();
+    }
+
+    match /site_content/resume_draft {
+      // Private draft only readable by authenticated admin, never public
+      allow read: if isAdmin();
+
+      // Only admins can create or update the resume draft with strict schema validation
+      allow create, update: if isAdmin() && isValidResume(request.resource.data);
+
+      // Only admins can delete the resume draft
       allow delete: if isAdmin();
     }
 

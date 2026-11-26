@@ -53,7 +53,9 @@ const COLLECTION_NAME = 'dispatches';
 const LOCAL_STORAGE_KEY = 'adventure_log_memos_v1';
 const RESUME_COLLECTION = 'site_content';
 const RESUME_DOC_ID = 'resume';
+const RESUME_DRAFT_DOC_ID = 'resume_draft';
 const LOCAL_RESUME_KEY = 'adventure_log_resume_v1';
+const LOCAL_RESUME_DRAFT_KEY = 'adventure_log_resume_draft_v1';
 const LOCAL_RESUME_CACHE_KEY = 'adventure_log_resume_cache_v1';
 
 function toIsoString(value: unknown): string {
@@ -345,7 +347,42 @@ export async function fetchResume(): Promise<{ data: ResumeData; source: ResumeD
   return { data: cloneResumeData(DEFAULT_RESUME_DATA), source: 'default' };
 }
 
-export async function saveResume(
+export interface AdminResumeState {
+  draft: ResumeData;
+  published: ResumeData;
+  hasSavedDraft: boolean;
+}
+
+export async function fetchAdminResumeState(): Promise<AdminResumeState> {
+  const publishedResult = await fetchResume();
+  const published = publishedResult.data;
+
+  if (db) {
+    try {
+      const draftSnap = await getDoc(doc(db, RESUME_COLLECTION, RESUME_DRAFT_DOC_ID));
+      if (draftSnap.exists()) {
+        const draft = normalizeResumeData(draftSnap.data());
+        writeStoredResume(LOCAL_RESUME_DRAFT_KEY, draft);
+        return { draft, published, hasSavedDraft: true };
+      }
+      return { draft: cloneResumeData(published), published, hasSavedDraft: false };
+    } catch {
+      const cachedDraft = readStoredResume(LOCAL_RESUME_DRAFT_KEY);
+      if (cachedDraft) {
+        return { draft: cachedDraft, published, hasSavedDraft: true };
+      }
+      return { draft: cloneResumeData(published), published, hasSavedDraft: false };
+    }
+  }
+
+  const localDraft = readStoredResume(LOCAL_RESUME_DRAFT_KEY);
+  if (localDraft) {
+    return { draft: localDraft, published, hasSavedDraft: true };
+  }
+  return { draft: cloneResumeData(published), published, hasSavedDraft: false };
+}
+
+export async function saveResumeDraft(
   payload: ResumeData
 ): Promise<{ ok: boolean; data?: ResumeData; error?: string }> {
   const normalized = normalizeResumeData({
@@ -355,8 +392,37 @@ export async function saveResume(
 
   if (db) {
     try {
-      await setDoc(doc(db, RESUME_COLLECTION, RESUME_DOC_ID), normalized);
+      await setDoc(doc(db, RESUME_COLLECTION, RESUME_DRAFT_DOC_ID), normalized);
+      writeStoredResume(LOCAL_RESUME_DRAFT_KEY, normalized);
+      return { ok: true, data: normalized };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Failed to save resume draft.',
+      };
+    }
+  }
+
+  writeStoredResume(LOCAL_RESUME_DRAFT_KEY, normalized);
+  return { ok: true, data: normalized };
+}
+
+export async function publishResume(
+  payload: ResumeData
+): Promise<{ ok: boolean; data?: ResumeData; error?: string }> {
+  const normalized = normalizeResumeData({
+    ...payload,
+    updatedAt: new Date().toISOString(),
+  });
+
+  if (db) {
+    try {
+      await Promise.all([
+        setDoc(doc(db, RESUME_COLLECTION, RESUME_DOC_ID), normalized),
+        setDoc(doc(db, RESUME_COLLECTION, RESUME_DRAFT_DOC_ID), normalized),
+      ]);
       writeStoredResume(LOCAL_RESUME_CACHE_KEY, normalized);
+      writeStoredResume(LOCAL_RESUME_DRAFT_KEY, normalized);
       return { ok: true, data: normalized };
     } catch (err) {
       return {
@@ -367,5 +433,6 @@ export async function saveResume(
   }
 
   writeStoredResume(LOCAL_RESUME_KEY, normalized);
+  writeStoredResume(LOCAL_RESUME_DRAFT_KEY, normalized);
   return { ok: true, data: normalized };
 }
