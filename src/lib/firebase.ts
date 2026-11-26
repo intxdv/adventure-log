@@ -270,7 +270,7 @@ export async function signInAdminWithGoogle(): Promise<{ ok: boolean; error?: st
       await signOut(auth);
       return {
         ok: false,
-        error: `Access denied for ${credential.user.email || 'this account'}. Only ${ALLOWED_ADMIN_EMAIL} is authorized.`,
+        error: 'Access denied. This account is not authorized.',
       };
     }
     return { ok: true };
