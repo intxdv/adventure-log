@@ -5,6 +5,7 @@ import { initialWorks } from '../data/works';
 import type { Expedition } from '../types';
 import ScrollStack, { ScrollStackItem, type ScrollStackHandle } from './ui/ScrollStack';
 import CombinationDial, { type CombinationDialHandle } from './ui/CombinationDial';
+import { playUiTick } from '../utils/soundEngine';
 import './Works.css';
 
 // 4 Top Featured Works matching Robert Aperios editorial showcase
@@ -43,6 +44,21 @@ export const Works: React.FC = () => {
   const activeVaultPreview = useMemo(
     () => filteredVaultWorks.find((w) => w.id === previewVaultId) ?? filteredVaultWorks[0] ?? initialWorks[0],
     [filteredVaultWorks, previewVaultId]
+  );
+
+  const openDossier = useCallback((target: Expedition, fromArchive = false) => {
+    void playUiTick('shutter');
+    setOpenedFromArchive(fromArchive);
+    setActiveDossier(target);
+  }, []);
+
+  const previewVaultRow = useCallback(
+    (id: string) => {
+      if (id === previewVaultId) return;
+      setPreviewVaultId(id);
+      void playUiTick('ledger');
+    },
+    [previewVaultId]
   );
 
   const detailsRef = useRef<HTMLDivElement | null>(null);
@@ -456,10 +472,7 @@ export const Works: React.FC = () => {
                 <button
                   type="button"
                   className="swiss-dossier-btn font-mono"
-                  onClick={() => {
-                    setOpenedFromArchive(false);
-                    setActiveDossier(currentExpedition);
-                  }}
+                  onClick={() => openDossier(currentExpedition, false)}
                   title={`Open technical dossier for ${currentExpedition.title}`}
                 >
                   <span>VIEW DOSSIER</span>
@@ -481,7 +494,10 @@ export const Works: React.FC = () => {
                 <button
                   type="button"
                   className="swiss-all-projects-btn font-mono"
-                  onClick={() => setIsRepoModalOpen(true)}
+                  onClick={() => {
+                    void playUiTick('shutter');
+                    setIsRepoModalOpen(true);
+                  }}
                   title={`Explore complete repository archive of all ${TOTAL_WORKS_COUNT} projects`}
                 >
                   <span>ALL PROJECTS [{TOTAL_WORKS_COUNT}]</span>
@@ -512,7 +528,12 @@ export const Works: React.FC = () => {
                     key={filter.id}
                     type="button"
                     className={`dial-vault-filter-btn ${isSelected ? 'is-active' : ''}`}
-                    onClick={() => setVaultFilter(filter.id)}
+                    onClick={() => {
+                      if (vaultFilter !== filter.id) {
+                        void playUiTick('shutter');
+                        setVaultFilter(filter.id);
+                      }
+                    }}
                   >
                     {filter.label}
                   </button>
@@ -533,12 +554,9 @@ export const Works: React.FC = () => {
                     type="button"
                     role="listitem"
                     className={`dial-vault-row ${isSelected ? 'is-selected' : ''}`}
-                    onMouseEnter={() => setPreviewVaultId(exp.id)}
-                    onFocus={() => setPreviewVaultId(exp.id)}
-                    onClick={() => {
-                      setOpenedFromArchive(false);
-                      setActiveDossier(exp);
-                    }}
+                    onMouseEnter={() => previewVaultRow(exp.id)}
+                    onFocus={() => previewVaultRow(exp.id)}
+                    onClick={() => openDossier(exp, false)}
                   >
                     <span className="dial-vault-row-num">{rowNum}</span>
                     <span className="dial-vault-row-title font-display">{exp.title}</span>
@@ -560,10 +578,7 @@ export const Works: React.FC = () => {
 
                 <div
                   className="dial-vault-preview-media"
-                  onClick={() => {
-                    setOpenedFromArchive(false);
-                    setActiveDossier(activeVaultPreview);
-                  }}
+                  onClick={() => openDossier(activeVaultPreview, false)}
                 >
                   <img
                     src={activeVaultPreview.image}
@@ -589,10 +604,7 @@ export const Works: React.FC = () => {
                     <button
                       type="button"
                       className="dial-vault-cta-primary"
-                      onClick={() => {
-                        setOpenedFromArchive(false);
-                        setActiveDossier(activeVaultPreview);
-                      }}
+                      onClick={() => openDossier(activeVaultPreview, false)}
                     >
                       <span>OPEN DOSSIER</span>
                       <span aria-hidden="true">↗</span>
@@ -619,11 +631,9 @@ export const Works: React.FC = () => {
       {isRepoModalOpen && (
         <CompleteArchiveModal
           expeditions={initialWorks}
-          onSelectDossier={(target) => {
-            setOpenedFromArchive(true);
-            setActiveDossier(target);
-          }}
+          onSelectDossier={(target) => openDossier(target, true)}
           onClose={() => {
+            void playUiTick('shutter');
             setIsRepoModalOpen(false);
             setActiveDossier(null);
             setOpenedFromArchive(false);
@@ -637,6 +647,7 @@ export const Works: React.FC = () => {
           expedition={activeDossier}
           isFromArchive={openedFromArchive}
           onClose={() => {
+            void playUiTick('shutter');
             setActiveDossier(null);
             setOpenedFromArchive(false);
           }}
