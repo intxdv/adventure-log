@@ -1044,17 +1044,18 @@
     font-size: 0.65rem;
   }
 
-  /* Bottom-Sheet Archive Modal on Mobile */
+  /* Fullscreen Dossier Modal on Mobile */
   .dossier-modal-backdrop {
-    align-items: flex-end;
+    align-items: stretch;
     padding: 0;
   }
 
   .dossier-modal-container {
-    max-height: 92dvh;
+    height: 100dvh;
+    max-height: 100dvh;
     min-height: 0;
-    border-radius: 14px 14px 0 0;
-    border-bottom: none;
+    border-radius: 0;
+    border: none;
   }
 
   .dossier-modal-top {
@@ -1619,9 +1620,9 @@
   }
 
   .dial-vault-mobile-thumb {
-    width: 88px;
-    height: 58px;
-    object-fit: cover;
+    width: 96px;
+    height: auto;
+    object-fit: contain;
     border-radius: 2px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     flex-shrink: 0;
