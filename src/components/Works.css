@@ -940,6 +940,10 @@
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+.works-mobile-carousel {
+  display: none;
+}
+
 /* Responsive Media Queries */
 @media (max-width: 960px) {
   .expeditions-perspective-stage {
@@ -968,6 +972,41 @@
     height: auto;
     background-color: #ECEBE8;
     padding: 3.25rem 16px 2.25rem;
+  }
+
+  .works-poster-stack-shell {
+    height: auto;
+    min-height: 0;
+  }
+
+  .works-scroll-stack {
+    display: none !important;
+  }
+
+  .works-mobile-carousel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .works-mobile-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .works-mobile-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background: var(--color-canvas-subtle, #EFECE4);
+    border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.22));
+    overflow: hidden;
+    cursor: pointer;
   }
 
   .cad-leader-overlay {

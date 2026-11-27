@@ -246,6 +246,8 @@ export const Works: React.FC = () => {
   const isFirstDetailsRenderRef = useRef(true);
   const dialRef = useRef<CombinationDialHandle | null>(null);
   const stackRef = useRef<ScrollStackHandle | null>(null);
+  const mobileCarouselRef = useRef<HTMLDivElement | null>(null);
+  const mobileSwipeRafRef = useRef<number | null>(null);
   const stageMainRef = useRef<HTMLDivElement | null>(null);
   const blueprintFrameRef = useRef<HTMLDivElement | null>(null);
   const leaderPathRef = useRef<SVGPathElement | null>(null);
@@ -294,9 +296,19 @@ export const Works: React.FC = () => {
     };
   }, []);
 
-  // Unified navigation: clicking dial/poster scrolls the single main page timeline smoothly
+  // Unified navigation: clicking dial/poster scrolls the single main page timeline smoothly (desktop) or snaps carousel (mobile)
   const goToProject = useCallback((newIndex: number) => {
     if (newIndex < 0 || newIndex >= FEATURED_EXPEDITIONS.length) return;
+    const isCompact = typeof window !== 'undefined' && window.matchMedia('(max-width: 960px)').matches;
+    if (isCompact) {
+      setActiveIndex(newIndex);
+      const el = mobileCarouselRef.current;
+      if (el) {
+        el.scrollTo({ left: newIndex * el.clientWidth, behavior: 'smooth' });
+      }
+      return;
+    }
+
     const stageWrapper = document.getElementById('hero-stage-wrapper');
     if (stageWrapper) {
       const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
@@ -305,6 +317,24 @@ export const Works: React.FC = () => {
       const targetScroll = stageWrapper.offsetTop + maxScroll * targetRatio;
       window.scrollTo({ top: targetScroll, behavior: 'smooth' });
     }
+  }, []);
+
+  const handleMobileCarouselScroll = useCallback(() => {
+    if (mobileSwipeRafRef.current) cancelAnimationFrame(mobileSwipeRafRef.current);
+    mobileSwipeRafRef.current = requestAnimationFrame(() => {
+      const el = mobileCarouselRef.current;
+      if (!el || el.clientWidth <= 0) return;
+      const idx = Math.max(
+        0,
+        Math.min(FEATURED_EXPEDITIONS.length - 1, Math.round(el.scrollLeft / el.clientWidth))
+      );
+      setActiveIndex((prev) => {
+        if (prev !== idx) {
+          void playUiTick('ledger');
+        }
+        return idx;
+      });
+    });
   }, []);
 
   // Drive ScrollStack synchronously from unified page-scroll works progress
@@ -674,6 +704,43 @@ export const Works: React.FC = () => {
                   </ScrollStackItem>
                 ))}
               </ScrollStack>
+
+              {/* Mobile Horizontal Touch-Swipe Carousel (<= 960px) */}
+              <div
+                ref={mobileCarouselRef}
+                className="works-mobile-carousel"
+                onScroll={handleMobileCarouselScroll}
+                role="region"
+                aria-label="Featured works carousel"
+              >
+                {FEATURED_EXPEDITIONS.map((exp, idx) => (
+                  <article
+                    key={exp.id}
+                    className="works-mobile-slide"
+                    onClick={() => openDossier(exp, false)}
+                  >
+                    <div className="works-poster-chrome font-mono">
+                      <span>FIG.0{idx + 1} // {exp.id.toUpperCase()}</span>
+                      <span>{exp.year} · {exp.title.toUpperCase()}</span>
+                    </div>
+                    <div className="works-poster-media">
+                      <img
+                        src={exp.image}
+                        alt={`${exp.title} showcase poster`}
+                        width={1440}
+                        height={810}
+                        loading={idx < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="works-poster-chrome works-poster-chrome--bottom font-mono">
+                      <span>SCALE 1:24</span>
+                      <span>SWIPE OR TAP DOSSIER ↔</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
 
             {/* BOTTOM: Keterangan Lain & Actions */}
