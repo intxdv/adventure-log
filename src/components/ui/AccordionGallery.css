@@ -468,7 +468,7 @@
     inset: 0;
     top: 0;
     left: 0;
-    transform: none;
+    transform: none !important;
   }
 
   /* In mobile collapsed view, spine is hidden as collapsed panels are hidden */
@@ -482,18 +482,34 @@
 
   .ag-panel__dossier {
     position: relative;
-    padding: 44px 16px 28px;
+    padding: 24px 14px 20px;
     height: auto;
     opacity: 1 !important;
     pointer-events: auto !important;
+    gap: 12px;
   }
 
   .ag-dossier__title {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
+  }
+
+  .ag-dossier__tagline {
+    font-size: 0.82rem;
+    margin-bottom: 4px;
+  }
+
+  .ag-dossier__desc {
+    font-size: 0.8rem;
+    line-height: 1.48;
   }
 
   .ag-dossier__skills-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .ag-skill-card {
+    padding: 8px 10px;
   }
 }
 
