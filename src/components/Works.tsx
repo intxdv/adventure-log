@@ -99,7 +99,14 @@ const DialVaultPanel = memo<DialVaultPanelProps>(({ onOpenDossier }) => {
                   className={`dial-vault-row ${isSelected ? 'is-selected' : ''}`}
                   onMouseEnter={() => previewVaultRow(exp.id)}
                   onFocus={() => previewVaultRow(exp.id)}
-                  onClick={() => onOpenDossier(exp, false)}
+                  onClick={() => {
+                    const isCompact = typeof window !== 'undefined' && window.matchMedia('(max-width: 960px)').matches;
+                    if (isCompact && !isSelected) {
+                      previewVaultRow(exp.id);
+                      return;
+                    }
+                    onOpenDossier(exp, false);
+                  }}
                 >
                   <span className="dial-vault-row-num">{rowNum}</span>
                   <span className="dial-vault-row-title font-display">{exp.title}</span>

@@ -1548,9 +1548,32 @@
   .dial-vault-grid {
     grid-template-columns: 1fr;
     align-items: start;
+    gap: 14px;
   }
 
   .dial-vault-preview {
-    display: none;
+    order: -1;
+    display: flex;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .dial-vault-preview-media {
+    max-height: 150px;
+  }
+
+  .dial-vault-preview-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .dial-vault-cta-primary,
+  .dial-vault-cta-secondary {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
