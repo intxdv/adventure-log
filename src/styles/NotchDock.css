@@ -153,16 +153,9 @@
   transform: translate(-50%, -50%) translateY(0);
 }
 
-/* Mobile Responsiveness */
-@media (max-width: 768px) {
-  .notch-dock-body {
-    height: 40px;
-    padding: 0 20px;
-  }
-  .notch-label-default {
-    font-size: 13px;
-  }
-  .notch-dock-body:hover {
-    transform: none; /* Disable tactile spring on touch screens */
+/* Mobile & Tablet Responsiveness: Hide hover-only NotchDock in favor of Bottom Tactical Bar */
+@media (max-width: 960px) {
+  .notch-header-container {
+    display: none !important;
   }
 }
