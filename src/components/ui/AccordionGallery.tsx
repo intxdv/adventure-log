@@ -281,6 +281,29 @@ export const AccordionGallery = ({
     }
   };
 
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (t) {
+      touchStartRef.current = { x: t.clientX, y: t.clientY };
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    const t = e.changedTouches[0];
+    if (!start || !t || count <= 1) return;
+
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      const next = dx < 0 ? (active + 1) % count : (active - 1 + count) % count;
+      handleActiveChange(next);
+    }
+  };
+
   const rootStyle = {
     '--ag-accent': accentColor,
     '--ag-overlay': overlayColor,
@@ -297,6 +320,8 @@ export const AccordionGallery = ({
       style={rootStyle}
       role="list"
       aria-label="Technical Arsenal Accordion Gallery"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {items.map((item, i) => {
         const isActive = i === active;
