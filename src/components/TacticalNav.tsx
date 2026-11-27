@@ -44,6 +44,7 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   const [altimeter, setAltimeter] = useState<number>(280);
   const [navFloatIdx, setNavFloatIdx] = useState<number>(0);
   const [pipCoords, setPipCoords] = useState<number[]>([22, 86, 150, 214, 278, 342]);
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const isSfxMuted = useSfxMuted();
 
   const spineRef = useRef<HTMLDivElement>(null);
@@ -185,6 +186,15 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
       window.removeEventListener('resize', onResize);
     };
   }, [sections, measurePips]);
+
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDrawerOpen]);
 
   const handleNavClick = (id: string) => {
     const stageWrapper = document.getElementById('hero-stage-wrapper');
@@ -342,36 +352,85 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         </div>
       </nav>
 
-      {/* Mobile Floating Telemetry Navigation Dock */}
-      <nav className="tactical-nav-mobile font-mono" aria-label="Mobile Section Navigation">
-        <button
-          ref={mobileSfxRef}
-          type="button"
-          className={`mobile-sfx-toggle ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''} ${isSfxMuted ? 'is-muted' : ''}`}
-          onClick={() => toggleSfxMuted()}
-          aria-pressed={!isSfxMuted}
-          aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
+      {/* Mobile Floating Compact Action Bar & Section Drawer (<= 960px) */}
+      <nav
+        className={`tactical-nav-mobile font-mono ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`}
+        aria-label="Mobile Section Navigation"
+      >
+        <div
+          className={`mobile-nav-drawer-backdrop ${isDrawerOpen ? 'is-open' : ''}`}
+          onClick={() => setIsDrawerOpen(false)}
+          aria-hidden="true"
+        />
+        <div
+          className={`mobile-nav-drawer ${isDrawerOpen ? 'is-open' : ''}`}
+          role="dialog"
+          aria-label="Jump to Section"
+          aria-hidden={!isDrawerOpen}
         >
-          <SfxWaveIcon />
-        </button>
-        <div className={`mobile-nav-pill ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`}>
-          <div className="mobile-nav-telemetry">
-            <span className="mobile-alt-val">+{altimeter}M</span>
-            <span className="mobile-sec-name">[{currentSection.index}] {MOBILE_LABELS[currentSection.id] || currentSection.label}</span>
-          </div>
-          <div className="mobile-pips-row">
-            {sections.map((sec) => (
+          {sections.map((sec) => {
+            const isActive = activeId === sec.id;
+            return (
               <button
                 key={sec.id}
-                onClick={() => handleNavClick(sec.id)}
-                className={`mobile-pip-btn ${activeId === sec.id ? 'active' : ''}`}
-                aria-label={`Jump to ${sec.label}`}
-                aria-current={activeId === sec.id ? 'true' : undefined}
+                type="button"
+                tabIndex={isDrawerOpen ? 0 : -1}
+                onClick={() => {
+                  setIsDrawerOpen(false);
+                  handleNavClick(sec.id);
+                }}
+                className={`mobile-drawer-item ${isActive ? 'active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
               >
-                <span>{sec.index}</span>
+                <span className="mobile-drawer-idx">[{sec.index}]</span>
+                <span className="mobile-drawer-label">{MOBILE_LABELS[sec.id] || sec.label}</span>
+                {isActive && <span className="mobile-drawer-dot" aria-hidden="true" />}
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
+
+        <div className="mobile-nav-bar">
+          <button
+            type="button"
+            className="mobile-bar-top-btn"
+            onClick={() => {
+              setIsDrawerOpen(false);
+              handleNavClick('hero');
+            }}
+            aria-label="Back to top"
+            title="Back to top"
+          >
+            ↑
+          </button>
+
+          <button
+            type="button"
+            className="mobile-bar-trigger"
+            onClick={() => setIsDrawerOpen((prev) => !prev)}
+            aria-expanded={isDrawerOpen}
+            aria-label={`Current section ${MOBILE_LABELS[currentSection.id] || currentSection.label}. Open section menu`}
+          >
+            <span className="mobile-alt-val">+{altimeter}M</span>
+            <span className="mobile-sec-sep" aria-hidden="true">·</span>
+            <span className="mobile-sec-name">
+              {currentSection.index} {MOBILE_LABELS[currentSection.id] || currentSection.label}
+            </span>
+            <span className="mobile-bar-caret" aria-hidden="true">
+              {isDrawerOpen ? '▴' : '▾'}
+            </span>
+          </button>
+
+          <button
+            ref={mobileSfxRef}
+            type="button"
+            className={`mobile-sfx-toggle ${isSfxMuted ? 'is-muted' : ''}`}
+            onClick={() => toggleSfxMuted()}
+            aria-pressed={!isSfxMuted}
+            aria-label={isSfxMuted ? 'Enable sound effects' : 'Mute sound effects'}
+          >
+            <SfxWaveIcon />
+          </button>
         </div>
       </nav>
     </>

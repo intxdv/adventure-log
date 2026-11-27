@@ -105,11 +105,12 @@
 }
 
 .ag-panel--active .ag-panel__overlay {
-  background:
-    linear-gradient(180deg, rgba(14, 17, 14, 0.88) 0%, rgba(14, 17, 14, 0.94) 100%),
-    rgba(14, 17, 14, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(14, 17, 14, 0.74) 0%, rgba(14, 17, 14, 0.9) 100%);
+}
+
+.ag-panel--active .ag-panel__media img {
+  filter: blur(4px);
+  transform: scale(1.06);
 }
 
 /* Top Tactical Telemetry Badge */
@@ -468,6 +469,9 @@
     height: 100%;
     position: absolute;
     inset: 0;
+    top: 0;
+    left: 0;
+    transform: none !important;
   }
 
   /* In mobile collapsed view, spine is hidden as collapsed panels are hidden */
@@ -481,18 +485,35 @@
 
   .ag-panel__dossier {
     position: relative;
-    padding: 44px 16px 28px;
+    padding: 24px 14px 20px;
     height: auto;
+    overflow: visible;
     opacity: 1 !important;
     pointer-events: auto !important;
+    gap: 12px;
   }
 
   .ag-dossier__title {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
+  }
+
+  .ag-dossier__tagline {
+    font-size: 0.82rem;
+    margin-bottom: 4px;
+  }
+
+  .ag-dossier__desc {
+    font-size: 0.8rem;
+    line-height: 1.48;
   }
 
   .ag-dossier__skills-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .ag-skill-card {
+    padding: 8px 10px;
   }
 }
 

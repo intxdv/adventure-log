@@ -4,9 +4,9 @@
    ========================================================================== */
 
 .arsenal-section {
-  margin-top: -100vh;
+  margin-top: -100dvh;
   padding-top: var(--space-4xl);
-  padding-bottom: var(--space-4xl);
+  padding-bottom: clamp(9rem, 18vh, 15rem);
   padding-left: 0;
   padding-right: 0;
   position: relative;
@@ -182,11 +182,17 @@
   width: 100%;
 }
 
+@media (max-width: 960px) {
+  .arsenal-section {
+    margin-top: -40dvh;
+  }
+}
+
 /* Mobile Adjustments (<= 768px) */
 @media (max-width: 768px) {
   .arsenal-section {
     padding-top: calc(var(--space-3xl) + 24px);
-    padding-bottom: var(--space-3xl);
+    padding-bottom: clamp(7rem, 14vh, 10rem);
     padding-left: 0;
     padding-right: 0;
   }
@@ -197,17 +203,24 @@
 
   .arsenal-nav-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
     gap: 6px;
   }
 
   .arsenal-tab-btn {
     width: 100%;
+    min-width: 0;
     justify-content: center;
-    padding: 8px 4px;
-    min-height: 40px;
-    font-size: clamp(0.58rem, 1.7vw, 0.68rem);
+    padding: 0 6px;
+    min-height: 44px;
+    font-size: clamp(0.62rem, 2.6vw, 0.72rem);
     white-space: nowrap;
+  }
+
+  .arsenal-tab-btn .tab-idx {
+    display: none;
   }
 }

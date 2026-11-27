@@ -64,6 +64,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       const aboutSection = document.getElementById('profile');
       const notchHeader = document.getElementById('top-notch-header');
       const expeditionsSection = document.getElementById('works');
+      const isCompactViewport = window.matchMedia('(max-width: 960px)').matches;
 
       if (stageWrapper && aboutSection) {
         let worksLeaderSynced = false;
@@ -82,7 +83,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
             trigger: stageWrapper,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: 0.9,
+            scrub: isCompactViewport ? 0.45 : 0.9,
             onRefresh: (self) => {
               self.animation?.progress(self.progress);
               dispatchCompassWarp(self.progress, true);
@@ -232,6 +233,14 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           { opacity: 0, y: 10 },
           { opacity: 1, y: 0, stagger: 0.006, duration: 0.20, ease: 'power2.out' },
           1.50
+        );
+
+        // Entrance tombol Bio Toggle & Resume CTA di Section 2
+        portalTimeline.fromTo(
+          '.about-bio-toggle, .about-actions',
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, stagger: 0.04, duration: 0.20, ease: 'power2.out' },
+          1.58
         );
 
         // Selvagant emblem logo badge
@@ -508,15 +517,15 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           9.97
         );
 
-        // Dissolve centered dial behind the expanding void
+        // Dissolve dial / mobile strip as the expanding void opens
         portalTimeline.to(
           '.swiss-col-dial',
           {
             autoAlpha: 0,
-            duration: 0.30,
+            duration: 0.25,
             ease: 'power2.in',
           },
-          10.33
+          9.95
         );
 
         // Enable Vault interactivity & reveal Swiss Ledger Index + Live Preview inside the darkroom (t = 10.67 -> 11.05)

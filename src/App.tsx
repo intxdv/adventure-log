@@ -23,6 +23,11 @@ const AdminLogbook = lazy(() =>
 
 const PortfolioExperience: React.FC = () => {
   const [isAppLoaded, setIsAppLoaded] = React.useState(false);
+  const shouldSkip3D = React.useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return Boolean(conn?.saveData);
+  }, []);
   useMotionEngine(isAppLoaded);
 
   return (
@@ -43,11 +48,13 @@ const PortfolioExperience: React.FC = () => {
           <Hero isAppLoaded={isAppLoaded} />
           <Profile />
           <Works />
-          <ErrorBoundary fallback={null}>
-            <Suspense fallback={null}>
-              <HeroCompass3D isVisible={isAppLoaded} />
-            </Suspense>
-          </ErrorBoundary>
+          {!shouldSkip3D && (
+            <ErrorBoundary fallback={null}>
+              <Suspense fallback={null}>
+                <HeroCompass3D isVisible={isAppLoaded} />
+              </Suspense>
+            </ErrorBoundary>
+          )}
         </div>
         <Skills />
         <Logbook />
@@ -59,8 +66,18 @@ const PortfolioExperience: React.FC = () => {
 
 export const App: React.FC = () => {
   const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/wanderer');
+  const isTouchOnly = React.useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const isCoarseOnly =
+      window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(pointer: fine)').matches;
+    const isMobileUA = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(
+      navigator.userAgent.toLowerCase()
+    );
+    return isCoarseOnly || (isMobileUA && window.innerWidth <= 768);
+  }, []);
 
-  const cursorLayer = (
+  const cursorLayer = isTouchOnly ? null : (
     <TargetCursor
       spinDuration={2}
       hideDefaultCursor={true}

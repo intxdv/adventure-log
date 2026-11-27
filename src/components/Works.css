@@ -940,8 +940,48 @@
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+.works-mobile-carousel {
+  display: none;
+}
+
 /* Responsive Media Queries */
-@media (max-width: 900px) {
+@media (max-width: 960px) {
+  .works-poster-stack-shell {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .works-scroll-stack {
+    display: none !important;
+  }
+
+  .works-mobile-carousel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .works-mobile-carousel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .works-mobile-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background: var(--color-canvas-subtle, #EFECE4);
+    border: 1px solid var(--hairline-strong, rgba(24, 26, 24, 0.22));
+    overflow: hidden;
+    cursor: pointer;
+  }
+
   .cad-leader-overlay {
     display: none;
   }
@@ -973,7 +1013,8 @@
   }
 
   .works-poster-stack-shell {
-    min-height: clamp(230px, 36dvh, 330px);
+    flex: 0 0 auto;
+    min-height: 0;
   }
 
   .swiss-stage-bottom-meta {
@@ -991,6 +1032,16 @@
   .swiss-stage-summary-col .swiss-editorial-summary {
     -webkit-line-clamp: 2;
     font-size: 0.68rem;
+    min-height: 2.8em;
+  }
+
+  .swiss-project-cat {
+    min-height: 2.6em;
+  }
+
+  .swiss-stack-pills {
+    min-height: 54px;
+    align-content: flex-start;
   }
 
   .expeditions-swiss-container {
@@ -1035,6 +1086,8 @@
     max-width: none;
     padding: 0.25rem 0.25rem 64px 0.25rem;
     align-items: stretch;
+    justify-content: center;
+    gap: 16px;
   }
 
   .swiss-source-link {
@@ -1044,14 +1097,18 @@
     font-size: 0.65rem;
   }
 
-  /* Compact & Airy Archive Modal on Mobile */
+  /* Fullscreen Dossier Modal on Mobile */
   .dossier-modal-backdrop {
-    padding: 12px;
+    align-items: stretch;
+    padding: 0;
   }
 
   .dossier-modal-container {
-    max-height: 84vh;
+    height: 100dvh;
+    max-height: 100dvh;
     min-height: 0;
+    border-radius: 0;
+    border: none;
   }
 
   .dossier-modal-top {
@@ -1094,7 +1151,7 @@
   }
 
   .dossier-modal-footer {
-    padding: 10px 14px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .dossier-modal-footer.mobile-only {
@@ -1382,6 +1439,15 @@
   text-align: right;
 }
 
+.dial-vault-row-item {
+  display: contents;
+}
+
+.dial-vault-row-chevron,
+.dial-vault-mobile-accordion {
+  display: none;
+}
+
 .dial-vault-row-arrow {
   font-size: 0.8rem;
   color: rgba(236, 235, 232, 0.45);
@@ -1519,7 +1585,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .works-dial-vault {
     padding: clamp(3.6rem, 7vh, 4.4rem) 16px 4.5rem;
     align-items: flex-start;
@@ -1531,36 +1597,126 @@
   }
 
   .dial-vault-filters {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-
-  .dial-vault-filters::-webkit-scrollbar {
-    display: none;
+    gap: 5px;
   }
 
   .dial-vault-filter-btn {
     min-height: 44px;
-    padding: 0 11px;
+    padding: 0 9px;
     flex-shrink: 0;
   }
 
   .dial-vault-grid {
     grid-template-columns: 1fr;
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
-  .dial-vault-ledger {
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    align-items: start;
+    gap: 14px;
   }
 
   .dial-vault-preview {
     display: none;
+  }
+
+  .dial-vault-row-item {
+    display: block;
+  }
+
+  .dial-vault-row-arrow {
+    display: none;
+  }
+
+  .dial-vault-row-chevron {
+    display: inline-block;
+    font-size: 0.72rem;
+    color: rgba(247, 246, 242, 0.45);
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease;
+    justify-self: end;
+  }
+
+  .dial-vault-row-chevron.is-expanded {
+    transform: rotate(180deg);
+    color: #9DB594;
+  }
+
+  .dial-vault-mobile-accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 220ms ease;
+  }
+
+  .dial-vault-mobile-accordion.is-expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .dial-vault-mobile-accordion-inner {
+    overflow: hidden;
+  }
+
+  .dial-vault-mobile-preview {
+    padding: 10px 10px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dial-vault-mobile-preview-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dial-vault-mobile-thumb {
+    width: 96px;
+    height: auto;
+    object-fit: contain;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  .dial-vault-mobile-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dial-vault-mobile-role {
+    font-size: 0.68rem;
+    color: #9DB594;
+    letter-spacing: 0.04em;
+  }
+
+  .dial-vault-mobile-summary {
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: rgba(247, 246, 242, 0.78);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .dial-vault-mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dial-vault-cta-primary,
+  .dial-vault-cta-secondary {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }

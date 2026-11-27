@@ -6,7 +6,7 @@
   position: relative;
   z-index: 10;
   background-color: var(--color-canvas);
-  padding: var(--space-4xl) 0 clamp(14rem, 26vh, 22rem);
+  padding: clamp(9rem, 18vh, 15rem) 0 clamp(24rem, 42vh, 36rem);
 }
 
 .logbook-container {
@@ -356,7 +356,7 @@
 /* Mobile Adjustments */
 @media (max-width: 768px) {
   .logbook-section {
-    padding: var(--space-3xl) 0 clamp(8rem, 16vh, 12rem);
+    padding: clamp(7rem, 14vh, 10rem) 0 clamp(16rem, 28vh, 22rem);
   }
 
   .logbook-header {

@@ -8,6 +8,7 @@ const ResumeModal = lazy(() =>
 export const Profile: React.FC = () => {
   const [hasImageError, setHasImageError] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isBioExpanded, setIsBioExpanded] = useState(false);
 
   // Idle-prefetch ResumeModal chunk so opening the modal has zero network wait
   useEffect(() => {
@@ -28,10 +29,11 @@ export const Profile: React.FC = () => {
 
   // Helper untuk membungkus tiap kata dalam span agar animasi GSAP entrance tetap berjalan halus
   const renderWords = (text: string) => {
-    return text.split(' ').map((word, idx) => (
-      <React.Fragment key={idx}>
-        <span className="about-word">{word}</span>{' '}
-      </React.Fragment>
+    const words = text.split(' ');
+    return words.map((word, idx) => (
+      <span key={idx} className="about-word">
+        {idx < words.length - 1 ? `${word} ` : word}
+      </span>
     ));
   };
 
@@ -101,7 +103,7 @@ export const Profile: React.FC = () => {
         </div>
 
         {/* Kolom Kanan: Bio Editorial Humanized (No em-dashes, no AI puffery) */}
-        <article className="about-article">
+        <article className={`about-article ${isBioExpanded ? 'is-bio-expanded' : ''}`}>
           <header>
             <div className="about-kicker font-mono">
               <span className="about-kicker-tag">[ 01 // PROFILE ]</span>
@@ -118,11 +120,25 @@ export const Profile: React.FC = () => {
             )}
           </p>
 
-          <p className="about-body">
-            {renderWords(
-              "I like connecting clean client-side interfaces with reliable backends, integrating applied AI models into everyday workflows, and keeping code simple so the tool just works."
-            )}
-          </p>
+          <div className="about-body-collapse">
+            <div className="about-body-collapse-inner">
+              <p className="about-body">
+                {renderWords(
+                  "I like connecting clean client-side interfaces with reliable backends, integrating applied AI models into everyday workflows, and keeping code simple so the tool just works."
+                )}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="about-bio-toggle font-mono"
+            onClick={() => setIsBioExpanded((prev) => !prev)}
+            aria-expanded={isBioExpanded}
+          >
+            <span>{isBioExpanded ? 'HIDE FULL BIO' : 'READ FULL BIO'}</span>
+            <span className={`about-bio-toggle-arrow ${isBioExpanded ? 'is-expanded' : ''}`} aria-hidden="true">↓</span>
+          </button>
 
           <div className="about-actions">
             <button
