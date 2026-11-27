@@ -309,7 +309,7 @@
     z-index: 950;
     width: calc(100% - 1.5rem);
     max-width: 380px;
-    pointer-events: auto;
+    pointer-events: none;
   }
 
   .mobile-nav-drawer-backdrop {
@@ -335,10 +335,12 @@
   }
 
   .mobile-nav-drawer {
-    position: relative;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
     z-index: 960;
     width: 100%;
-    margin-bottom: 8px;
     padding: 6px;
     background: rgba(247, 246, 242, 0.97);
     border: 1px solid var(--hairline-strong);
@@ -428,6 +430,7 @@
   .mobile-nav-bar {
     position: relative;
     z-index: 960;
+    pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
