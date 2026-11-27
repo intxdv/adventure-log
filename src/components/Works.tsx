@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, memo } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { initialWorks } from '../data/works';
@@ -26,11 +26,11 @@ const DIAL_ITEMS = FEATURED_EXPEDITIONS.map((exp, idx) => ({
   title: exp.title,
 }));
 
-export const Works: React.FC = () => {
-  const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
-  const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
-  const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
+interface DialVaultPanelProps {
+  onOpenDossier: (target: Expedition, fromArchive?: boolean) => void;
+}
+
+const DialVaultPanel = memo<DialVaultPanelProps>(({ onOpenDossier }) => {
   const [vaultFilter, setVaultFilter] = useState<'all' | Expedition['category']>('all');
   const [previewVaultId, setPreviewVaultId] = useState<string>(
     initialWorks[4]?.id ?? initialWorks[0]?.id ?? ''
@@ -46,20 +46,142 @@ export const Works: React.FC = () => {
     [filteredVaultWorks, previewVaultId]
   );
 
+  const previewVaultRow = useCallback(
+    (id: string) => {
+      if (id === previewVaultId) return;
+      void playUiTick('ledger');
+      setPreviewVaultId(id);
+    },
+    [previewVaultId]
+  );
+
+  return (
+    <div id="works-dial-vault" className="works-dial-vault">
+      <div className="dial-vault-inner">
+        <header className="dial-vault-header">
+          <div className="dial-vault-title-group">
+            <span className="dial-vault-kicker font-mono">[ 02.5 // VAULT · ALL {TOTAL_WORKS_COUNT} WORKS ]</span>
+            <h2 className="dial-vault-headline font-display">Complete Expedition Index.</h2>
+          </div>
+
+          <div className="dial-vault-filters font-mono" role="group" aria-label="Filter expedition archive">
+            {VAULT_FILTERS.map((filter) => {
+              const isSelected = vaultFilter === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  className={`dial-vault-filter-btn ${isSelected ? 'is-active' : ''}`}
+                  onClick={() => {
+                    if (vaultFilter !== filter.id) {
+                      void playUiTick('shutter');
+                      setVaultFilter(filter.id);
+                    }
+                  }}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        <div className="dial-vault-grid">
+          <div className="dial-vault-ledger font-mono" role="list" aria-label="Complete project index">
+            {filteredVaultWorks.map((exp) => {
+              const isSelected = activeVaultPreview?.id === exp.id;
+              const rowNum = exp.indexNumber.replace('EXP. ', '').split('/')[0]?.trim() || '01';
+              return (
+                <button
+                  key={exp.id}
+                  type="button"
+                  role="listitem"
+                  className={`dial-vault-row ${isSelected ? 'is-selected' : ''}`}
+                  onMouseEnter={() => previewVaultRow(exp.id)}
+                  onFocus={() => previewVaultRow(exp.id)}
+                  onClick={() => onOpenDossier(exp, false)}
+                >
+                  <span className="dial-vault-row-num">{rowNum}</span>
+                  <span className="dial-vault-row-title font-display">{exp.title}</span>
+                  <span className="dial-vault-row-cat">{exp.categoryLabel}</span>
+                  <span className="dial-vault-row-year">{exp.year}</span>
+                  <span className="dial-vault-row-arrow" aria-hidden="true">↗</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeVaultPreview && (
+            <aside className="dial-vault-preview" aria-label="Selected project live preview">
+              <div className="dial-vault-preview-chrome font-mono">
+                <span>{activeVaultPreview.indexNumber}</span>
+                <span>{activeVaultPreview.status.toUpperCase()} · {activeVaultPreview.period || activeVaultPreview.year}</span>
+              </div>
+
+              <div
+                className="dial-vault-preview-media"
+                onClick={() => onOpenDossier(activeVaultPreview, false)}
+              >
+                <img
+                  src={activeVaultPreview.image}
+                  alt={`${activeVaultPreview.title} preview poster`}
+                  width={1440}
+                  height={810}
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+
+              <div className="dial-vault-preview-meta">
+                <div className="dial-vault-preview-heading">
+                  <h3 className="dial-vault-preview-title font-display">{activeVaultPreview.title}</h3>
+                  <span className="dial-vault-preview-role font-mono">{activeVaultPreview.role}</span>
+                </div>
+
+                <p className="dial-vault-preview-summary font-mono">
+                  {activeVaultPreview.dossier?.englishSummary || activeVaultPreview.summary}
+                </p>
+
+                <div className="dial-vault-preview-actions font-mono">
+                  <button
+                    type="button"
+                    className="dial-vault-cta-primary"
+                    onClick={() => onOpenDossier(activeVaultPreview, false)}
+                  >
+                    <span>OPEN DOSSIER</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                  {activeVaultPreview.repoUrl && (
+                    <a
+                      href={activeVaultPreview.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="dial-vault-cta-secondary"
+                    >
+                      <span>SOURCE ↗</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </aside>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export const Works: React.FC = () => {
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [activeDossier, setActiveDossier] = useState<Expedition | null>(null);
+  const [isRepoModalOpen, setIsRepoModalOpen] = useState<boolean>(false);
+  const [openedFromArchive, setOpenedFromArchive] = useState<boolean>(false);
+
   const openDossier = useCallback((target: Expedition, fromArchive = false) => {
     void playUiTick('shutter');
     setOpenedFromArchive(fromArchive);
     setActiveDossier(target);
   }, []);
-
-  const previewVaultRow = useCallback(
-    (id: string) => {
-      if (id === previewVaultId) return;
-      setPreviewVaultId(id);
-      void playUiTick('ledger');
-    },
-    [previewVaultId]
-  );
 
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const footerMetaRef = useRef<HTMLDivElement | null>(null);
@@ -71,6 +193,40 @@ export const Works: React.FC = () => {
   const leaderPathRef = useRef<SVGPathElement | null>(null);
   const leaderRingRef = useRef<SVGCircleElement | null>(null);
   const leaderDotRef = useRef<SVGCircleElement | null>(null);
+
+  // Pre-decode all 8 expedition images while idle so ScrollStack 03-04 & Dial Vault hover have zero decode stall
+  useEffect(() => {
+    let cancelled = false;
+    const preDecodeImages = () => {
+      if (cancelled) return;
+      initialWorks.forEach((exp) => {
+        if (!exp.image) return;
+        const img = new Image();
+        img.src = exp.image;
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    };
+
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(preDecodeImages, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+    const timer = window.setTimeout(preDecodeImages, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   // Unified navigation: clicking dial/poster scrolls the single main page timeline smoothly
   const goToProject = useCallback((newIndex: number) => {
@@ -440,7 +596,7 @@ export const Works: React.FC = () => {
                         alt={`${exp.title} showcase poster`}
                         width={1440}
                         height={810}
-                        loading={idx <= 1 ? 'eager' : 'lazy'}
+                        loading="eager"
                         decoding="async"
                         draggable={false}
                       />
@@ -513,120 +669,7 @@ export const Works: React.FC = () => {
       {/* Dial Spin-Warp Expanding Center Void & Darkroom All-Projects Vault */}
       <div id="works-dial-vault-void" className="works-dial-vault-void" aria-hidden="true" />
 
-      <div id="works-dial-vault" className="works-dial-vault">
-        <div className="dial-vault-inner">
-          <header className="dial-vault-header">
-            <div className="dial-vault-title-group">
-              <span className="dial-vault-kicker font-mono">[ 02.5 // VAULT · ALL {TOTAL_WORKS_COUNT} WORKS ]</span>
-              <h2 className="dial-vault-headline font-display">Complete Expedition Index.</h2>
-            </div>
-
-            <div className="dial-vault-filters font-mono" role="group" aria-label="Filter expedition archive">
-              {VAULT_FILTERS.map((filter) => {
-                const isSelected = vaultFilter === filter.id;
-                return (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    className={`dial-vault-filter-btn ${isSelected ? 'is-active' : ''}`}
-                    onClick={() => {
-                      if (vaultFilter !== filter.id) {
-                        void playUiTick('shutter');
-                        setVaultFilter(filter.id);
-                      }
-                    }}
-                  >
-                    {filter.label}
-                  </button>
-                );
-              })}
-            </div>
-          </header>
-
-          <div className="dial-vault-grid">
-            {/* Left: Swiss Ledger Index Table */}
-            <div className="dial-vault-ledger font-mono" role="list" aria-label="Complete project index">
-              {filteredVaultWorks.map((exp) => {
-                const isSelected = activeVaultPreview?.id === exp.id;
-                const rowNum = exp.indexNumber.replace('EXP. ', '').split('/')[0]?.trim() || '01';
-                return (
-                  <button
-                    key={exp.id}
-                    type="button"
-                    role="listitem"
-                    className={`dial-vault-row ${isSelected ? 'is-selected' : ''}`}
-                    onMouseEnter={() => previewVaultRow(exp.id)}
-                    onFocus={() => previewVaultRow(exp.id)}
-                    onClick={() => openDossier(exp, false)}
-                  >
-                    <span className="dial-vault-row-num">{rowNum}</span>
-                    <span className="dial-vault-row-title font-display">{exp.title}</span>
-                    <span className="dial-vault-row-cat">{exp.categoryLabel}</span>
-                    <span className="dial-vault-row-year">{exp.year}</span>
-                    <span className="dial-vault-row-arrow" aria-hidden="true">↗</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right: Live Poster Preview */}
-            {activeVaultPreview && (
-              <aside className="dial-vault-preview" aria-label="Selected project live preview">
-                <div className="dial-vault-preview-chrome font-mono">
-                  <span>{activeVaultPreview.indexNumber}</span>
-                  <span>{activeVaultPreview.status.toUpperCase()} · {activeVaultPreview.period || activeVaultPreview.year}</span>
-                </div>
-
-                <div
-                  className="dial-vault-preview-media"
-                  onClick={() => openDossier(activeVaultPreview, false)}
-                >
-                  <img
-                    src={activeVaultPreview.image}
-                    alt={`${activeVaultPreview.title} preview poster`}
-                    width={1440}
-                    height={810}
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-
-                <div className="dial-vault-preview-meta">
-                  <div className="dial-vault-preview-heading">
-                    <h3 className="dial-vault-preview-title font-display">{activeVaultPreview.title}</h3>
-                    <span className="dial-vault-preview-role font-mono">{activeVaultPreview.role}</span>
-                  </div>
-
-                  <p className="dial-vault-preview-summary font-mono">
-                    {activeVaultPreview.dossier?.englishSummary || activeVaultPreview.summary}
-                  </p>
-
-                  <div className="dial-vault-preview-actions font-mono">
-                    <button
-                      type="button"
-                      className="dial-vault-cta-primary"
-                      onClick={() => openDossier(activeVaultPreview, false)}
-                    >
-                      <span>OPEN DOSSIER</span>
-                      <span aria-hidden="true">↗</span>
-                    </button>
-                    {activeVaultPreview.repoUrl && (
-                      <a
-                        href={activeVaultPreview.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="dial-vault-cta-secondary"
-                      >
-                        <span>SOURCE ↗</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </aside>
-            )}
-          </div>
-        </div>
-      </div>
+      <DialVaultPanel onOpenDossier={openDossier} />
 
       {/* Full 7-Expedition Repository Index Modal */}
       {isRepoModalOpen && (

@@ -159,6 +159,7 @@
   min-width: 0;
   overflow: visible;
   position: relative;
+  will-change: transform, opacity;
 }
 
 /* Zone 2 Top Header (`nama project`) */
@@ -1195,16 +1196,20 @@
 
 .works-dial-vault-void {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 250vmax;
+  height: 250vmax;
+  margin-left: -125vmax;
+  margin-top: -125vmax;
+  border-radius: 50%;
+  transform: scale(0);
+  transform-origin: center center;
+  will-change: transform, opacity;
   z-index: 25;
   pointer-events: none;
   opacity: 0;
   background-color: #0e100e;
-  background-image:
-    linear-gradient(to right, rgba(236, 235, 232, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 235, 232, 0.032) 1px, transparent 1px);
-  background-size: 60px 60px;
-  background-position: center center;
 }
 
 .works-dial-vault {
@@ -1213,6 +1218,12 @@
   z-index: 32;
   opacity: 0;
   pointer-events: none;
+  background-color: #0e100e;
+  background-image:
+    linear-gradient(to right, rgba(236, 235, 232, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 235, 232, 0.032) 1px, transparent 1px);
+  background-size: 60px 60px;
+  background-position: center center;
   display: flex;
   align-items: center;
   justify-content: center;
