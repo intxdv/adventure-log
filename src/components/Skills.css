@@ -220,4 +220,12 @@
     font-size: 0.75rem;
     white-space: nowrap;
   }
+
+  .arsenal-tab-btn:first-child {
+    margin-left: auto;
+  }
+
+  .arsenal-tab-btn:last-child {
+    margin-right: auto;
+  }
 }
