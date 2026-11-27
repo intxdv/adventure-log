@@ -110,8 +110,10 @@
 
 @media (max-width: 960px) {
   .about-section {
+    height: auto;
+    min-height: 100dvh;
     padding-top: calc(44px + 18px);
-    padding-bottom: 76px;
+    padding-bottom: 96px;
     overflow: hidden;
     justify-content: center;
   }
@@ -189,20 +191,26 @@
 
   .about-article .about-body {
     display: none;
-    order: 5;
+    order: 4;
     font-size: 0.84rem;
     line-height: 1.55;
     max-width: 44ch;
     margin: 0;
-    color: rgba(247, 246, 242, 0.72);
+    color: rgba(247, 246, 242, 0.78);
   }
 
   .about-article.is-bio-expanded .about-body {
     display: block;
   }
 
+  .about-article .about-word {
+    display: inline;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .about-bio-toggle {
-    order: 4;
+    order: 5;
     display: inline-flex;
     align-items: center;
     justify-content: center;
