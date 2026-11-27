@@ -196,18 +196,27 @@
   }
 
   .arsenal-nav-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     width: 100%;
-    gap: 6px;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+
+  .arsenal-nav-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .arsenal-tab-btn {
-    width: 100%;
+    flex: 0 0 auto;
+    width: auto;
     justify-content: center;
-    padding: 8px 4px;
-    min-height: 40px;
-    font-size: clamp(0.58rem, 1.7vw, 0.68rem);
+    padding: 0 14px;
+    min-height: 44px;
+    font-size: 0.75rem;
     white-space: nowrap;
   }
 }
