@@ -39,8 +39,38 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
 
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasWebGLError, setHasWebGLError] = useState(false);
+  const [showTouchHint, setShowTouchHint] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    if (!isTouch) return false;
+    try {
+      return window.sessionStorage.getItem('adventure_compass_hint_seen') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const triggerAssembleRef = useRef<(() => void) | null>(null);
   const toggleExplodedRef = useRef<(() => void) | null>(null);
+
+  const dismissTouchHint = () => {
+    setShowTouchHint(false);
+    try {
+      window.sessionStorage.setItem('adventure_compass_hint_seen', '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  useEffect(() => {
+    if (!showTouchHint) return;
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight * 0.35) {
+        dismissTouchHint();
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [showTouchHint]);
 
   // Trigger assembly once app has loaded and model is ready
   useEffect(() => {
@@ -1076,6 +1106,7 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
   const handleHitAreaClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    if (showTouchHint) dismissTouchHint();
     toggleExplodedRef.current?.();
   };
 
@@ -1179,6 +1210,12 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
           <text className="exploded-callout-text">[ 05 // SUSPENSION BOW ]</text>
         </g>
       </svg>
+
+      {isVisible && isLoaded && showTouchHint && (
+        <div className="compass-touch-hint font-mono" aria-hidden="true">
+          TAP COMPASS TO INSPECT
+        </div>
+      )}
     </div>
   );
 };

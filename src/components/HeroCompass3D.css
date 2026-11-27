@@ -146,6 +146,32 @@
   opacity: 0.85;
 }
 
+/* 7. Early-Game Diegetic Touch Hint (Touch-Only, Auto-Dismisses) */
+.compass-touch-hint {
+  position: absolute;
+  bottom: clamp(74px, 11vh, 96px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(24, 26, 24, 0.56);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: compassHintFadeIn 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes compassHintFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 /* 6. Interactive Click Hit Area */
 .compass-interactive-hit-area {
   fill: transparent;
