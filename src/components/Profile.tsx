@@ -1,10 +1,30 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import './Profile.css';
-import { ResumeModal } from './ResumeModal';
+
+const ResumeModal = lazy(() =>
+  import('./ResumeModal').then((m) => ({ default: m.ResumeModal }))
+);
 
 export const Profile: React.FC = () => {
   const [hasImageError, setHasImageError] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+
+  // Idle-prefetch ResumeModal chunk so opening the modal has zero network wait
+  useEffect(() => {
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const prefetch = () => {
+      void import('./ResumeModal');
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(prefetch, { timeout: 2500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetch, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Helper untuk membungkus tiap kata dalam span agar animasi GSAP entrance tetap berjalan halus
   const renderWords = (text: string) => {
@@ -120,10 +140,14 @@ export const Profile: React.FC = () => {
       </div>
 
       {/* Profile & Resume Modal */}
-      <ResumeModal
-        isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
-      />
+      {isProfileModalOpen && (
+        <Suspense fallback={null}>
+          <ResumeModal
+            isOpen={isProfileModalOpen}
+            onClose={() => setIsProfileModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };
