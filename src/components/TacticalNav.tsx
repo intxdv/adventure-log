@@ -357,40 +357,38 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         className={`tactical-nav-mobile font-mono ${isDarkTheme || activeId === 'profile' ? 'theme-dark' : ''}`}
         aria-label="Mobile Section Navigation"
       >
-        {isDrawerOpen && (
-          <>
-            <div
-              className="mobile-nav-drawer-backdrop"
-              onClick={() => setIsDrawerOpen(false)}
-              aria-hidden="true"
-            />
-            <div
-              className="mobile-nav-drawer"
-              role="dialog"
-              aria-label="Jump to Section"
-            >
-              {sections.map((sec) => {
-                const isActive = activeId === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => {
-                      setIsDrawerOpen(false);
-                      handleNavClick(sec.id);
-                    }}
-                    className={`mobile-drawer-item ${isActive ? 'active' : ''}`}
-                    aria-current={isActive ? 'true' : undefined}
-                  >
-                    <span className="mobile-drawer-idx">[{sec.index}]</span>
-                    <span className="mobile-drawer-label">{MOBILE_LABELS[sec.id] || sec.label}</span>
-                    {isActive && <span className="mobile-drawer-dot" aria-hidden="true" />}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        )}
+        <div
+          className={`mobile-nav-drawer-backdrop ${isDrawerOpen ? 'is-open' : ''}`}
+          onClick={() => setIsDrawerOpen(false)}
+          aria-hidden="true"
+        />
+        <div
+          className={`mobile-nav-drawer ${isDrawerOpen ? 'is-open' : ''}`}
+          role="dialog"
+          aria-label="Jump to Section"
+          aria-hidden={!isDrawerOpen}
+        >
+          {sections.map((sec) => {
+            const isActive = activeId === sec.id;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                tabIndex={isDrawerOpen ? 0 : -1}
+                onClick={() => {
+                  setIsDrawerOpen(false);
+                  handleNavClick(sec.id);
+                }}
+                className={`mobile-drawer-item ${isActive ? 'active' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                <span className="mobile-drawer-idx">[{sec.index}]</span>
+                <span className="mobile-drawer-label">{MOBILE_LABELS[sec.id] || sec.label}</span>
+                {isActive && <span className="mobile-drawer-dot" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="mobile-nav-bar">
           <button

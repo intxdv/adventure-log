@@ -29,10 +29,11 @@ export const Profile: React.FC = () => {
 
   // Helper untuk membungkus tiap kata dalam span agar animasi GSAP entrance tetap berjalan halus
   const renderWords = (text: string) => {
-    return text.split(' ').map((word, idx) => (
-      <React.Fragment key={idx}>
-        <span className="about-word">{word}</span>{' '}
-      </React.Fragment>
+    const words = text.split(' ');
+    return words.map((word, idx) => (
+      <span key={idx} className="about-word">
+        {idx < words.length - 1 ? `${word} ` : word}
+      </span>
     ));
   };
 
@@ -131,7 +132,8 @@ export const Profile: React.FC = () => {
             onClick={() => setIsBioExpanded((prev) => !prev)}
             aria-expanded={isBioExpanded}
           >
-            {isBioExpanded ? 'HIDE FULL BIO [ - ]' : 'READ FULL BIO [ + ]'}
+            <span>{isBioExpanded ? 'HIDE FULL BIO' : 'READ FULL BIO'}</span>
+            <span aria-hidden="true">{isBioExpanded ? '↑' : '↓'}</span>
           </button>
 
           <div className="about-actions">
