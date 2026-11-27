@@ -182,12 +182,6 @@
   width: 100%;
 }
 
-@media (max-width: 960px) {
-  .arsenal-section {
-    margin-top: 0;
-  }
-}
-
 /* Mobile Adjustments (<= 768px) */
 @media (max-width: 768px) {
   .arsenal-section {

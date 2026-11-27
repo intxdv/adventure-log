@@ -946,34 +946,6 @@
 
 /* Responsive Media Queries */
 @media (max-width: 960px) {
-  .expeditions-perspective-stage {
-    position: relative;
-    height: auto;
-    min-height: 0;
-    opacity: 1;
-    pointer-events: auto;
-    z-index: 2;
-    overflow: visible;
-  }
-
-  .expeditions-perspective-stage:not(.is-active),
-  .expeditions-perspective-stage:not(.is-active) * {
-    pointer-events: auto;
-  }
-
-  .expeditions-white-canvas,
-  .works-entrance-wordmark,
-  .works-dial-vault-void {
-    display: none !important;
-  }
-
-  .expeditions-swiss-container {
-    position: relative;
-    height: auto;
-    background-color: #ECEBE8;
-    padding: 3.25rem 16px 2.25rem;
-  }
-
   .works-poster-stack-shell {
     height: auto;
     min-height: 0;
@@ -1601,12 +1573,7 @@
 
 @media (max-width: 960px) {
   .works-dial-vault {
-    position: relative;
-    inset: auto;
-    opacity: 1;
-    pointer-events: auto;
-    z-index: 2;
-    padding: 3rem 16px 4.5rem;
+    padding: clamp(3.6rem, 7vh, 4.4rem) 16px 4.5rem;
     align-items: flex-start;
   }
 
