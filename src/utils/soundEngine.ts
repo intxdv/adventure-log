@@ -90,6 +90,12 @@ const getNoiseBuffer = (ctx: AudioContext): AudioBuffer => {
   return buffer;
 };
 
+const getRunningContextSync = (): AudioContext | null => {
+  if (isMuted) return null;
+  const ctx = getOrCreateAudioCtx();
+  return ctx && ctx.state === 'running' ? ctx : null;
+};
+
 const acquireRunningContext = async (): Promise<AudioContext | null> => {
   if (isMuted) return null;
   const ctx = getOrCreateAudioCtx();
@@ -211,7 +217,7 @@ export const toggleSfxMuted = (): boolean => {
   const next = !isMuted;
   setSfxMuted(next);
   if (!next) {
-    void playUiTick('shutter');
+    void playUiTick('toggle-on');
   }
   return next;
 };
@@ -224,10 +230,10 @@ export const playDialDetent = async (
   intensity = 0
 ): Promise<void> => {
   try {
-    if (kind === 'notch' && !canFire('dial-notch', 28)) return;
-    if (kind === 'ratchet' && !canFire('dial-ratchet', 18)) return;
+    if (kind === 'notch' && !canFire('dial-notch', 14)) return;
+    if (kind === 'ratchet' && !canFire('dial-ratchet', 9)) return;
 
-    const ctx = await acquireRunningContext();
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
     if (!ctx) return;
 
     const now = ctx.currentTime;
@@ -266,11 +272,10 @@ export const playDialDetent = async (
       );
     }
 
-    if (kind === 'station' || kind === 'vault-lock' || kind === 'ratchet') {
-      const bodyFreq =
-        kind === 'vault-lock' ? 145 : kind === 'ratchet' ? 420 + t * 260 : 310;
-      const bodyPeak = kind === 'vault-lock' ? 0.24 : kind === 'ratchet' ? 0.075 : 0.18;
-      const bodyEnd = kind === 'vault-lock' ? 0.042 : kind === 'ratchet' ? 0.011 : 0.022;
+    if (kind === 'station' || kind === 'vault-lock') {
+      const bodyFreq = kind === 'vault-lock' ? 145 : 310;
+      const bodyPeak = kind === 'vault-lock' ? 0.24 : 0.18;
+      const bodyEnd = kind === 'vault-lock' ? 0.042 : 0.022;
       scheduleModalBody(ctx, now, bodyFreq * jitter, bodyPeak, bodyEnd);
     }
   } catch {
@@ -279,43 +284,37 @@ export const playDialDetent = async (
 };
 
 /**
- * Brass & sapphire unlatch sound when expanding the 3D Hero compass into exploded view.
+ * Crisp mechanical switch click when expanding the 3D Hero compass into exploded view.
  */
 export const playCompassExplode = async (): Promise<void> => {
   try {
     if (!canFire('compass-toggle', 90)) return;
-    const ctx = await acquireRunningContext();
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const jitter = 0.95 + Math.random() * 0.1;
+    const jitter = 0.96 + Math.random() * 0.08;
 
-    // Brass latch release
-    scheduleNoiseBurst(ctx, now, 2600 * jitter, 2.3, 0.38, 0.022);
-    scheduleModalBody(ctx, now, 230 * jitter, 0.14, 0.026);
-    // Crisp tiered spring extension shimmer (sample-accurate offset)
-    scheduleNoiseBurst(ctx, now + 0.042, 3700 * jitter, 2.9, 0.22, 0.026);
-    scheduleNoiseBurst(ctx, now + 0.088, 4300 * jitter, 3.2, 0.14, 0.02);
+    scheduleNoiseBurst(ctx, now, 3600 * jitter, 3.2, 0.34, 0.008);
+    scheduleNoiseBurst(ctx, now + 0.014, 4800 * jitter, 3.6, 0.2, 0.006);
   } catch {
     // Ignore audio context issues
   }
 };
 
 /**
- * Magnetic brass lock sound when the 5 compass parts snap back together.
+ * Crisp single click when the 5 compass parts snap back together.
  */
 export const playCompassAssemble = async (): Promise<void> => {
   try {
     if (!canFire('compass-toggle', 90)) return;
-    const ctx = await acquireRunningContext();
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
     if (!ctx) return;
 
     const now = ctx.currentTime;
-    const jitter = 0.95 + Math.random() * 0.1;
+    const jitter = 0.96 + Math.random() * 0.08;
 
-    scheduleNoiseBurst(ctx, now, 1650 * jitter, 2.1, 0.46, 0.024);
-    scheduleNoiseBurst(ctx, now + 0.008, 4300 * jitter, 3.3, 0.3, 0.013);
-    scheduleModalBody(ctx, now, 195 * jitter, 0.22, 0.032);
+    scheduleNoiseBurst(ctx, now, 2900 * jitter, 2.5, 0.36, 0.008);
   } catch {
     // Ignore audio context issues
   }
@@ -327,7 +326,7 @@ export const playCompassAssemble = async (): Promise<void> => {
 export const playCompassWarpStep = async (warpProgress: number): Promise<void> => {
   try {
     if (!canFire('compass-warp', 24)) return;
-    const ctx = await acquireRunningContext();
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
     if (!ctx) return;
 
     const now = ctx.currentTime;
@@ -349,16 +348,23 @@ export const playCompassWarpStep = async (warpProgress: number): Promise<void> =
 /**
  * Subtle dry UI acoustic ticks for Dial Vault ledger navigation, filters, and modal shutters.
  */
-export const playUiTick = async (kind: 'ledger' | 'shutter' = 'shutter'): Promise<void> => {
+export const playUiTick = async (
+  kind: 'ledger' | 'shutter' | 'toggle-on' = 'shutter'
+): Promise<void> => {
   try {
-    if (kind === 'ledger' && !canFire('ui-ledger', 36)) return;
-    if (kind === 'shutter' && !canFire('ui-shutter', 45)) return;
+    if (kind === 'ledger' && !canFire('ui-ledger', 12)) return;
+    if ((kind === 'shutter' || kind === 'toggle-on') && !canFire('ui-shutter', 45)) return;
 
-    const ctx = await acquireRunningContext();
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
     if (!ctx) return;
 
     const now = ctx.currentTime;
     const jitter = 0.95 + Math.random() * 0.1;
+
+    if (kind === 'toggle-on') {
+      scheduleNoiseBurst(ctx, now, 3200 * jitter, 2.6, 0.34, 0.007);
+      return;
+    }
 
     if (kind === 'ledger') {
       scheduleNoiseBurst(ctx, now, 2250 * jitter, 2.2, 0.42, 0.015);
@@ -380,12 +386,100 @@ export const playUiTick = async (kind: 'ledger' | 'shutter' = 'shutter'): Promis
 export const playCompassNeedleTick = async (): Promise<void> => {
   try {
     if (!canFire('compass-needle', 42)) return;
-    const ctx = await acquireRunningContext();
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
     if (!ctx) return;
 
     const now = ctx.currentTime;
     const jitter = 0.95 + Math.random() * 0.1;
     scheduleNoiseBurst(ctx, now, 3800 * jitter, 2.8, 0.11, 0.008);
+  } catch {
+    // Ignore audio context issues
+  }
+};
+
+/**
+ * Fine drafting-caliper sweep tick while drawing the 360° reference circle before the compass appears.
+ */
+export const playDraftingArcTick = async (progress: number): Promise<void> => {
+  try {
+    if (!canFire('compass-draft', 32)) return;
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const jitter = 0.95 + Math.random() * 0.1;
+    const p = Math.min(1, Math.max(0, progress));
+    const freq = (3200 + Math.sin(p * Math.PI) * 1100) * jitter;
+    const peak = 0.13 + Math.sin(p * Math.PI) * 0.09;
+
+    scheduleNoiseBurst(ctx, now, freq, 2.7, peak, 0.009);
+  } catch {
+    // Ignore audio context issues
+  }
+};
+
+/**
+ * Mechanical typewriter keystroke, spacebar, and carriage-return bell for Memo Studio.
+ */
+export const playTypewriterKey = async (
+  kind: 'key' | 'space' | 'return' = 'key'
+): Promise<void> => {
+  try {
+    if (!canFire('typewriter', 16)) return;
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const jitter = 0.94 + Math.random() * 0.12;
+
+    if (kind === 'return') {
+      scheduleNoiseBurst(ctx, now, 1950 * jitter, 2.1, 0.58, 0.015);
+      scheduleModalBody(ctx, now, 1760 * jitter, 0.11, 0.095);
+      return;
+    }
+
+    if (kind === 'space') {
+      scheduleNoiseBurst(ctx, now, 1550 * jitter, 1.9, 0.52, 0.014);
+      scheduleModalBody(ctx, now, 210 * jitter, 0.16, 0.013);
+      return;
+    }
+
+    scheduleNoiseBurst(ctx, now, 2450 * jitter, 2.3, 0.58, 0.012);
+    scheduleNoiseBurst(ctx, now + 0.002, 4300 * jitter, 3.0, 0.38, 0.008);
+    scheduleModalBody(ctx, now, 290 * jitter, 0.14, 0.01);
+  } catch {
+    // Ignore audio context issues
+  }
+};
+
+/**
+ * Paper fold, postbox slot drop, and delivery indicator chime when sending a memo.
+ */
+export const playPostboxDrop = async (
+  phase: 'fold' | 'drop' | 'chime'
+): Promise<void> => {
+  try {
+    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const jitter = 0.96 + Math.random() * 0.08;
+
+    if (phase === 'fold') {
+      scheduleNoiseBurst(ctx, now, 1900 * jitter, 1.4, 0.28, 0.032);
+      scheduleNoiseBurst(ctx, now + 0.018, 3100 * jitter, 1.8, 0.18, 0.02);
+      return;
+    }
+
+    if (phase === 'drop') {
+      scheduleNoiseBurst(ctx, now, 1400 * jitter, 1.8, 0.34, 0.024);
+      scheduleModalBody(ctx, now + 0.006, 175 * jitter, 0.18, 0.035);
+      return;
+    }
+
+    scheduleModalBody(ctx, now, 660, 0.09, 0.09);
+    scheduleModalBody(ctx, now + 0.075, 880, 0.11, 0.14);
+    notifySfxActivity();
   } catch {
     // Ignore audio context issues
   }

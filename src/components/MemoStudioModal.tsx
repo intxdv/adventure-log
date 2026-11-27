@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { submitMemo } from '../lib/firebase';
 import { trackEvent } from '../lib/analytics';
+import { playPostboxDrop, playTypewriterKey } from '../utils/soundEngine';
 import './MemoStudioModal.css';
 
 export interface MemoStudioModalProps {
@@ -109,7 +110,18 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
   };
 
   const handleMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setMessage(e.target.value);
+    const nextVal = e.target.value;
+    if (nextVal !== message) {
+      const lastChar = nextVal.slice(-1);
+      if (nextVal.length > message.length && lastChar === '\n') {
+        void playTypewriterKey('return');
+      } else if (nextVal.length > message.length && lastChar === ' ') {
+        void playTypewriterKey('space');
+      } else {
+        void playTypewriterKey('key');
+      }
+    }
+    setMessage(nextVal);
     setActiveKeyPulse(true);
     if (keyPulseTimerRef.current) clearTimeout(keyPulseTimerRef.current);
     keyPulseTimerRef.current = setTimeout(() => {
@@ -150,15 +162,22 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
       const tl = gsap.timeline({ onComplete: resolve });
 
       if (prefersReducedMotion) {
+        void playPostboxDrop('drop');
         tl.fromTo(packet, { opacity: 1 }, { opacity: 0, duration: 0.2, ease: 'power1.out' });
         return;
       }
 
-      tl.fromTo(
-        packet,
-        { y: -30, scaleY: 1, rotateX: 0, opacity: 1 },
-        { y: 12, scaleY: 0.42, rotateX: 28, duration: 0.55, ease: 'power2.inOut' }
-      )
+      tl.call(() => {
+        void playPostboxDrop('fold');
+      }, undefined, 0.02)
+        .fromTo(
+          packet,
+          { y: -30, scaleY: 1, rotateX: 0, opacity: 1 },
+          { y: 12, scaleY: 0.42, rotateX: 28, duration: 0.55, ease: 'power2.inOut' }
+        )
+        .call(() => {
+          void playPostboxDrop('drop');
+        }, undefined, '+=0.02')
         .to(packet, {
           y: 128,
           scaleY: 0.36,
@@ -168,11 +187,13 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
         .to(packet, { opacity: 0, duration: 0.15 }, '-=0.15');
 
       if (flash) {
-        tl.fromTo(
+        tl.call(() => {
+          void playPostboxDrop('chime');
+        }, undefined, '-=0.05').fromTo(
           flash,
           { opacity: 0.3, scale: 0.9 },
           { opacity: 1, scale: 1.15, duration: 0.25, yoyo: true, repeat: 1 },
-          '-=0.1'
+          '<+0.05'
         );
       }
     });
@@ -237,7 +258,7 @@ export const MemoStudioModal: React.FC<MemoStudioModalProps> = ({
             <div className="memo-identity-header">
               <span className="memo-step-tag font-mono">STEP 01 // SENDER IDENTITY</span>
               <h3 className="memo-identity-title font-display">
-                Who is writing this <em className="font-serif">memo?</em>
+                Who is writing this <em>memo?</em>
               </h3>
               <p className="memo-identity-desc font-body">
                 Fill in your name before the paper rolls into the typewriter.

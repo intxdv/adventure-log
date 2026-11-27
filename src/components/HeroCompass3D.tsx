@@ -9,6 +9,7 @@ import {
   playCompassExplode,
   playCompassNeedleTick,
   playCompassWarpStep,
+  playDraftingArcTick,
 } from '../utils/soundEngine';
 import './HeroCompass3D.css';
 
@@ -225,10 +226,18 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
       });
 
       // 1. Drafting Compass 360 Circle Draw (~0.48s)
+      let lastDraftStep = -1;
       assembleTimeline.to(animState, {
         drawProgress: 1.0,
         duration: 0.48,
         ease: 'power2.inOut',
+        onUpdate: () => {
+          const step = Math.floor(animState.drawProgress * 12);
+          if (step !== lastDraftStep && animState.drawProgress > 0.02) {
+            lastDraftStep = step;
+            void playDraftingArcTick(animState.drawProgress);
+          }
+        },
       });
 
       // 1b. Hold Lingkaran Utuh Sejenak (Jeda tenang ~0.35s sebelum kompas mekar)
@@ -248,6 +257,9 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
         duration: 1.15,
         ease: 'power2.out',
       }, '<');
+      assembleTimeline.call(() => {
+        void playCompassExplode();
+      }, undefined, '<+0.04');
 
       // 3. Savor the Schematic Hold (~0.50s)
       assembleTimeline.to({}, { duration: 0.50 });

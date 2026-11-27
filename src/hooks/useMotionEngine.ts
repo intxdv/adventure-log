@@ -151,7 +151,7 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
         portalTimeline.set('.swiss-stage-top-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : -28 }, 0);
         portalTimeline.set('.swiss-stage-bottom-meta', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 30 }, 0);
         portalTimeline.set('.works-poster-stack-shell', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 88, scale: prefersReducedMotion ? 1 : 0.94 }, 0);
-        portalTimeline.set('#works-dial-vault-void', { clipPath: 'circle(0vmax at 50% 50%)', autoAlpha: 0 }, 0);
+        portalTimeline.set('#works-dial-vault-void', { scale: 0, autoAlpha: 0 }, 0);
         portalTimeline.set('#works-dial-vault', { autoAlpha: 0, y: prefersReducedMotion ? 0 : 18, pointerEvents: 'none' }, 0);
 
         // Konten kiri Hero (judul & bio) meredup lembut setelah keluar zona baca atas
@@ -495,13 +495,13 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           9.60
         );
 
-        // Center black dot blooms ONLY AFTER dial finishes centering (t = 9.97 -> 10.63)
+        // Center black dot blooms ONLY AFTER dial finishes centering (t = 9.97 -> 10.63) using GPU-composited scale
         portalTimeline.set('#works-dial-vault-void', { autoAlpha: 1 }, 9.96);
         portalTimeline.fromTo(
           '#works-dial-vault-void',
-          { clipPath: 'circle(3px at 50% 50%)' },
+          { scale: 0.002 },
           {
-            clipPath: 'circle(125vmax at 50% 50%)',
+            scale: 1,
             duration: 0.66,
             ease: 'power2.in',
           },

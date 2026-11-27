@@ -159,6 +159,10 @@
 }
 
 .memo-identity-title em {
+  font-family: 'Hitobito', var(--font-display);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.01em;
   color: var(--color-olive);
 }
 

@@ -1,9 +1,12 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useState, useCallback, useRef } from 'react';
 import { fetchApprovedMemos, formatRelativeTime } from '../lib/firebase';
 import { trackEvent } from '../lib/analytics';
 import type { LogbookMemo } from '../types';
-import { MemoStudioModal } from './MemoStudioModal';
 import './Logbook.css';
+
+const MemoStudioModal = lazy(() =>
+  import('./MemoStudioModal').then((m) => ({ default: m.MemoStudioModal }))
+);
 
 const PAPER_VARIANTS = ['paper-ivory', 'paper-cream', 'paper-olive'] as const;
 const TILT_ANGLES = [-1.8, 1.4, -1.1, 1.9, -1.4, 1.1];
@@ -33,6 +36,23 @@ export const Logbook: React.FC = () => {
   useEffect(() => {
     loadMemos();
   }, [loadMemos]);
+
+  // Idle-prefetch MemoStudioModal chunk so opening the studio has zero network wait
+  useEffect(() => {
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const prefetch = () => {
+      void import('./MemoStudioModal');
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(prefetch, { timeout: 3000 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetch, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (isLoading || memos.length === 0) return;
@@ -178,11 +198,15 @@ export const Logbook: React.FC = () => {
       </div>
 
       {/* Typewriter & Postbox Studio Modal */}
-      <MemoStudioModal
-        isOpen={isStudioOpen}
-        onClose={() => setIsStudioOpen(false)}
-        onSubmitted={loadMemos}
-      />
+      {isStudioOpen && (
+        <Suspense fallback={null}>
+          <MemoStudioModal
+            isOpen={isStudioOpen}
+            onClose={() => setIsStudioOpen(false)}
+            onSubmitted={loadMemos}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };
