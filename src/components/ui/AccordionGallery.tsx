@@ -340,7 +340,6 @@ export const AccordionGallery = ({
                   src={item.image}
                   alt={item.alt || item.label || ''}
                   draggable={false}
-                  loading="lazy"
                   decoding="async"
                 />
               </span>

@@ -105,9 +105,12 @@
 }
 
 .ag-panel--active .ag-panel__overlay {
-  background: linear-gradient(180deg, rgba(14, 17, 14, 0.72) 0%, rgba(14, 17, 14, 0.88) 100%);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(14, 17, 14, 0.74) 0%, rgba(14, 17, 14, 0.9) 100%);
+}
+
+.ag-panel--active .ag-panel__media img {
+  filter: blur(4px);
+  transform: scale(1.06);
 }
 
 /* Top Tactical Telemetry Badge */
