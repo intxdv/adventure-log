@@ -120,11 +120,15 @@ export const Profile: React.FC = () => {
             )}
           </p>
 
-          <p className="about-body">
-            {renderWords(
-              "I like connecting clean client-side interfaces with reliable backends, integrating applied AI models into everyday workflows, and keeping code simple so the tool just works."
-            )}
-          </p>
+          <div className="about-body-collapse">
+            <div className="about-body-collapse-inner">
+              <p className="about-body">
+                {renderWords(
+                  "I like connecting clean client-side interfaces with reliable backends, integrating applied AI models into everyday workflows, and keeping code simple so the tool just works."
+                )}
+              </p>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -133,7 +137,7 @@ export const Profile: React.FC = () => {
             aria-expanded={isBioExpanded}
           >
             <span>{isBioExpanded ? 'HIDE FULL BIO' : 'READ FULL BIO'}</span>
-            <span aria-hidden="true">{isBioExpanded ? '↑' : '↓'}</span>
+            <span className={`about-bio-toggle-arrow ${isBioExpanded ? 'is-expanded' : ''}`} aria-hidden="true">↓</span>
           </button>
 
           <div className="about-actions">
