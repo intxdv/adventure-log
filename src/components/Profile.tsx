@@ -8,6 +8,7 @@ const ResumeModal = lazy(() =>
 export const Profile: React.FC = () => {
   const [hasImageError, setHasImageError] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isBioExpanded, setIsBioExpanded] = useState(false);
 
   // Idle-prefetch ResumeModal chunk so opening the modal has zero network wait
   useEffect(() => {
@@ -101,7 +102,7 @@ export const Profile: React.FC = () => {
         </div>
 
         {/* Kolom Kanan: Bio Editorial Humanized (No em-dashes, no AI puffery) */}
-        <article className="about-article">
+        <article className={`about-article ${isBioExpanded ? 'is-bio-expanded' : ''}`}>
           <header>
             <div className="about-kicker font-mono">
               <span className="about-kicker-tag">[ 01 // PROFILE ]</span>
@@ -123,6 +124,15 @@ export const Profile: React.FC = () => {
               "I like connecting clean client-side interfaces with reliable backends, integrating applied AI models into everyday workflows, and keeping code simple so the tool just works."
             )}
           </p>
+
+          <button
+            type="button"
+            className="about-bio-toggle font-mono"
+            onClick={() => setIsBioExpanded((prev) => !prev)}
+            aria-expanded={isBioExpanded}
+          >
+            {isBioExpanded ? 'HIDE FULL BIO [ - ]' : 'READ FULL BIO [ + ]'}
+          </button>
 
           <div className="about-actions">
             <button
