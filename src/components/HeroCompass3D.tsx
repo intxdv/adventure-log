@@ -592,28 +592,13 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
       }
     };
 
-    // Auto-listen to device orientation & motion
+    // Auto-listen to device orientation & motion (without passive touchstart permission popup on iOS)
     if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
       window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
     }
     if (typeof window !== 'undefined' && 'DeviceMotionEvent' in window) {
       window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
     }
-
-    // iOS 13+ requires explicit user gesture permission request
-    const requestDevicePermission = () => {
-      if (typeof (DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }).requestPermission === 'function') {
-        (DeviceOrientationEvent as unknown as { requestPermission: () => Promise<string> }).requestPermission()
-          .then((state) => {
-            if (state === 'granted') {
-              window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
-              window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
-            }
-          })
-          .catch(() => {});
-      }
-    };
-    window.addEventListener('touchstart', requestDevicePermission, { once: true, passive: true });
 
     const handlePointerMove = (e: PointerEvent) => {
       lastPointerMoveAt = performance.now();
@@ -1068,7 +1053,6 @@ export const HeroCompass3D: React.FC<HeroCompass3DProps> = ({ isVisible = true }
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('deviceorientation', handleDeviceOrientation);
       window.removeEventListener('devicemotion', handleDeviceMotion);
-      window.removeEventListener('touchstart', requestDevicePermission);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
