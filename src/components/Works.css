@@ -947,6 +947,7 @@
 /* Responsive Media Queries */
 @media (max-width: 960px) {
   .works-poster-stack-shell {
+    flex: 0 0 auto;
     height: auto;
     min-height: 0;
   }
@@ -1012,7 +1013,8 @@
   }
 
   .works-poster-stack-shell {
-    min-height: clamp(230px, 36dvh, 330px);
+    flex: 0 0 auto;
+    min-height: 0;
   }
 
   .swiss-stage-bottom-meta {
@@ -1074,6 +1076,8 @@
     max-width: none;
     padding: 0.25rem 0.25rem 64px 0.25rem;
     align-items: stretch;
+    justify-content: center;
+    gap: 16px;
   }
 
   .swiss-source-link {
