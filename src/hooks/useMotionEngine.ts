@@ -517,15 +517,15 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           9.97
         );
 
-        // Dissolve centered dial behind the expanding void
+        // Dissolve dial / mobile strip as the expanding void opens
         portalTimeline.to(
           '.swiss-col-dial',
           {
             autoAlpha: 0,
-            duration: 0.30,
+            duration: 0.25,
             ease: 'power2.in',
           },
-          10.33
+          9.95
         );
 
         // Enable Vault interactivity & reveal Swiss Ledger Index + Live Preview inside the darkroom (t = 10.67 -> 11.05)

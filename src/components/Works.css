@@ -1032,6 +1032,16 @@
   .swiss-stage-summary-col .swiss-editorial-summary {
     -webkit-line-clamp: 2;
     font-size: 0.68rem;
+    min-height: 2.8em;
+  }
+
+  .swiss-project-cat {
+    min-height: 2.6em;
+  }
+
+  .swiss-stack-pills {
+    min-height: 54px;
+    align-content: flex-start;
   }
 
   .expeditions-swiss-container {
