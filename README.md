@@ -8,12 +8,11 @@
 > Digital Field Journal & Engineering Portfolio of **Syafiq Abiyyu Taqi (Taki)** — Software Developer & Builder specializing in Fullstack Web, Applied AI, and Developer Tools.
 
 <p align="center">
-  <a href="https://selvagant.is-a.dev">
-    <img src="https://img.shields.io/badge/LIVE_AT-selvagant.is--a.dev-3f4f3c?style=for-the-badge" alt="Live at selvagant.is-a.dev" />
-  </a>
-  <a href="https://github.com/intxdv/adventure-log/releases/tag/v1.3.0">
-    <img src="https://img.shields.io/badge/RELEASE-v1.3.0-181a18?style=for-the-badge" alt="Release v1.3.0" />
-  </a>
+  Live at <a href="https://selvagant.is-a.dev"><strong>selvagant.is-a.dev</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/intxdv/adventure-log/releases/tag/v1.3.0"><code>v1.3.0</code></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/intxdv/adventure-log/blob/main/CHANGELOG.md">Changelog</a>
 </p>
 
 ---
