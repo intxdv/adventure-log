@@ -276,10 +276,6 @@
   justify-self: start;
 }
 
-.about-bio-toggle {
-  display: none;
-}
-
 @media (max-width: 960px) {
   .field-card-wrapper {
     margin: 0 auto;
