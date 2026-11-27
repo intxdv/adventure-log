@@ -32,7 +32,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .tactical-nav-rail {
     display: none;
   }

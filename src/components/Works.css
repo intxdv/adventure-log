@@ -941,7 +941,7 @@
 }
 
 /* Responsive Media Queries */
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .cad-leader-overlay {
     display: none;
   }
@@ -1522,7 +1522,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .works-dial-vault {
     padding: clamp(3.6rem, 7vh, 4.4rem) 16px 4.5rem;
     align-items: flex-start;
