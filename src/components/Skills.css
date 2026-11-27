@@ -6,7 +6,7 @@
 .arsenal-section {
   margin-top: -100dvh;
   padding-top: var(--space-4xl);
-  padding-bottom: var(--space-4xl);
+  padding-bottom: clamp(6rem, 12vh, 10rem);
   padding-left: 0;
   padding-right: 0;
   position: relative;
@@ -192,7 +192,7 @@
 @media (max-width: 768px) {
   .arsenal-section {
     padding-top: calc(var(--space-3xl) + 24px);
-    padding-bottom: var(--space-3xl);
+    padding-bottom: clamp(4.5rem, 9vh, 7rem);
     padding-left: 0;
     padding-right: 0;
   }
