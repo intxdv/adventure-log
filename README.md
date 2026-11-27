@@ -7,6 +7,14 @@
 > **"A field journal where precision engineering meets organic exploration."**  
 > Digital Field Journal & Engineering Portfolio of **Syafiq Abiyyu Taqi (Taki)** — Software Developer & Builder specializing in Fullstack Web, Applied AI, and Developer Tools.
 
+<p align="center">
+  <a href="https://selvagant.is-a.dev"><strong>selvagant.is-a.dev</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/intxdv/adventure-log/releases/tag/v1.3.0"><code>v1.3.0</code></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://github.com/intxdv/adventure-log/blob/main/CHANGELOG.md">Changelog</a>
+</p>
+
 ---
 
 ## Key Highlights
