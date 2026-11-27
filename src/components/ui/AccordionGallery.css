@@ -105,11 +105,9 @@
 }
 
 .ag-panel--active .ag-panel__overlay {
-  background:
-    linear-gradient(180deg, rgba(14, 17, 14, 0.88) 0%, rgba(14, 17, 14, 0.94) 100%),
-    rgba(14, 17, 14, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(14, 17, 14, 0.72) 0%, rgba(14, 17, 14, 0.88) 100%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 /* Top Tactical Telemetry Badge */
@@ -468,6 +466,9 @@
     height: 100%;
     position: absolute;
     inset: 0;
+    top: 0;
+    left: 0;
+    transform: none;
   }
 
   /* In mobile collapsed view, spine is hidden as collapsed panels are hidden */
