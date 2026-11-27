@@ -201,12 +201,20 @@ export const Works: React.FC = () => {
   const leaderRingRef = useRef<SVGCircleElement | null>(null);
   const leaderDotRef = useRef<SVGCircleElement | null>(null);
 
-  // Pre-decode all 8 expedition images while idle so ScrollStack 03-04 & Dial Vault hover have zero decode stall
+  // Pre-decode project images while idle; on mobile/slow connections decode only active + adjacent
   useEffect(() => {
     let cancelled = false;
     const preDecodeImages = () => {
       if (cancelled) return;
-      initialWorks.forEach((exp) => {
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      const isSlowOrMobile =
+        Boolean(conn?.saveData) ||
+        conn?.effectiveType === 'slow-2g' ||
+        conn?.effectiveType === '2g' ||
+        window.matchMedia('(max-width: 960px)').matches;
+
+      const targets = isSlowOrMobile ? FEATURED_EXPEDITIONS.slice(0, 2) : initialWorks;
+      targets.forEach((exp) => {
         if (!exp.image) return;
         const img = new Image();
         img.src = exp.image;
