@@ -234,6 +234,14 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           1.50
         );
 
+        // Entrance tombol Bio Toggle & Resume CTA di Section 2
+        portalTimeline.fromTo(
+          '.about-bio-toggle, .about-actions',
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, stagger: 0.04, duration: 0.20, ease: 'power2.out' },
+          1.58
+        );
+
         // Selvagant emblem logo badge
         portalTimeline.fromTo(
           '.field-zine-logo-badge',
