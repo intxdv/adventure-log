@@ -35,6 +35,7 @@ const DialVaultPanel = memo<DialVaultPanelProps>(({ onOpenDossier }) => {
   const [previewVaultId, setPreviewVaultId] = useState<string>(
     initialWorks[4]?.id ?? initialWorks[0]?.id ?? ''
   );
+  const [expandedMobileId, setExpandedMobileId] = useState<string | null>(null);
 
   const filteredVaultWorks = useMemo(
     () => (vaultFilter === 'all' ? initialWorks : initialWorks.filter((w) => w.category === vaultFilter)),
@@ -90,30 +91,80 @@ const DialVaultPanel = memo<DialVaultPanelProps>(({ onOpenDossier }) => {
           <div className="dial-vault-ledger font-mono" role="list" aria-label="Complete project index">
             {filteredVaultWorks.map((exp) => {
               const isSelected = activeVaultPreview?.id === exp.id;
+              const isMobileExpanded = expandedMobileId === exp.id;
               const rowNum = exp.indexNumber.replace('EXP. ', '').split('/')[0]?.trim() || '01';
               return (
-                <button
-                  key={exp.id}
-                  type="button"
-                  role="listitem"
-                  className={`dial-vault-row ${isSelected ? 'is-selected' : ''}`}
-                  onMouseEnter={() => previewVaultRow(exp.id)}
-                  onFocus={() => previewVaultRow(exp.id)}
-                  onClick={() => {
-                    const isCompact = typeof window !== 'undefined' && window.matchMedia('(max-width: 960px)').matches;
-                    if (isCompact && !isSelected) {
-                      previewVaultRow(exp.id);
-                      return;
-                    }
-                    onOpenDossier(exp, false);
-                  }}
-                >
-                  <span className="dial-vault-row-num">{rowNum}</span>
-                  <span className="dial-vault-row-title font-display">{exp.title}</span>
-                  <span className="dial-vault-row-cat">{exp.categoryLabel}</span>
-                  <span className="dial-vault-row-year">{exp.year}</span>
-                  <span className="dial-vault-row-arrow" aria-hidden="true">↗</span>
-                </button>
+                <div key={exp.id} className="dial-vault-row-item" role="listitem">
+                  <button
+                    type="button"
+                    className={`dial-vault-row ${isSelected ? 'is-selected' : ''} ${isMobileExpanded ? 'is-mobile-expanded' : ''}`}
+                    aria-expanded={isMobileExpanded}
+                    onMouseEnter={() => previewVaultRow(exp.id)}
+                    onFocus={() => previewVaultRow(exp.id)}
+                    onClick={() => {
+                      const isCompact = typeof window !== 'undefined' && window.matchMedia('(max-width: 960px)').matches;
+                      if (isCompact) {
+                        void playUiTick('ledger');
+                        setPreviewVaultId(exp.id);
+                        setExpandedMobileId((prev) => (prev === exp.id ? null : exp.id));
+                        return;
+                      }
+                      onOpenDossier(exp, false);
+                    }}
+                  >
+                    <span className="dial-vault-row-num">{rowNum}</span>
+                    <span className="dial-vault-row-title font-display">{exp.title}</span>
+                    <span className="dial-vault-row-cat">{exp.categoryLabel}</span>
+                    <span className="dial-vault-row-year">{exp.year}</span>
+                    <span className="dial-vault-row-arrow" aria-hidden="true">↗</span>
+                    <span className={`dial-vault-row-chevron ${isMobileExpanded ? 'is-expanded' : ''}`} aria-hidden="true">▾</span>
+                  </button>
+
+                  <div className={`dial-vault-mobile-accordion ${isMobileExpanded ? 'is-expanded' : ''}`}>
+                    <div className="dial-vault-mobile-accordion-inner">
+                      <div className="dial-vault-mobile-preview">
+                        <div className="dial-vault-mobile-preview-top">
+                          {exp.image && (
+                            <img
+                              src={exp.image}
+                              alt={`${exp.title} thumbnail`}
+                              className="dial-vault-mobile-thumb"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          )}
+                          <div className="dial-vault-mobile-info">
+                            <span className="dial-vault-mobile-role">{exp.role}</span>
+                            <p className="dial-vault-mobile-summary">
+                              {exp.dossier?.englishSummary || exp.summary}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="dial-vault-mobile-actions">
+                          <button
+                            type="button"
+                            className="dial-vault-cta-primary"
+                            onClick={() => onOpenDossier(exp, false)}
+                          >
+                            <span>OPEN DOSSIER</span>
+                            <span aria-hidden="true">↗</span>
+                          </button>
+                          {exp.repoUrl && (
+                            <a
+                              href={exp.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="dial-vault-cta-secondary"
+                            >
+                              <span>SOURCE</span>
+                              <span aria-hidden="true">↗</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
