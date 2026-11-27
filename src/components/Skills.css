@@ -4,7 +4,7 @@
    ========================================================================== */
 
 .arsenal-section {
-  margin-top: -100vh;
+  margin-top: -100dvh;
   padding-top: var(--space-4xl);
   padding-bottom: var(--space-4xl);
   padding-left: 0;
