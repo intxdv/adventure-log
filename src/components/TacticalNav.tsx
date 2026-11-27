@@ -98,7 +98,28 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
         const currentAlt = Math.round(280 + (pct / 100) * (3142 - 280));
         setAltimeter(currentAlt);
 
+        const isCompact = window.matchMedia('(max-width: 960px)').matches;
         const stageWrapper = document.getElementById('hero-stage-wrapper');
+
+        if (isCompact) {
+          const probeY = window.innerHeight * 0.42;
+          let currentId = sections[0]?.id || 'hero';
+          for (const sec of sections) {
+            const el = document.getElementById(sec.id);
+            if (!el) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= probeY) {
+              currentId = sec.id;
+            }
+          }
+          setActiveId(currentId);
+          const vaultEl = document.getElementById('works-dial-vault');
+          const inVault = vaultEl
+            ? vaultEl.getBoundingClientRect().top <= probeY && vaultEl.getBoundingClientRect().bottom >= probeY
+            : false;
+          setIsDarkTheme(currentId === 'profile' || inVault);
+          return;
+        }
 
         // Continuous float progress across the 5 sections (0.0 -> 4.0)
         let floatProgress = 0;
@@ -197,9 +218,10 @@ export const TacticalNav: React.FC<{ sections?: NavSection[] }> = ({ sections = 
   }, [isDrawerOpen]);
 
   const handleNavClick = (id: string) => {
+    const isCompact = window.matchMedia('(max-width: 960px)').matches;
     const stageWrapper = document.getElementById('hero-stage-wrapper');
 
-    if (stageWrapper) {
+    if (!isCompact && stageWrapper) {
       const stageTop = stageWrapper.offsetTop;
       const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
 

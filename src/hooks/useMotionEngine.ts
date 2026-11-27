@@ -64,8 +64,10 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
       const aboutSection = document.getElementById('profile');
       const notchHeader = document.getElementById('top-notch-header');
       const expeditionsSection = document.getElementById('works');
+      const mm = gsap.matchMedia();
 
-      if (stageWrapper && aboutSection) {
+      mm.add('(min-width: 961px)', () => {
+        if (stageWrapper && aboutSection) {
         let worksLeaderSynced = false;
 
         const dispatchCompassWarp = (progress: number, immediate = false) => {
@@ -562,7 +564,64 @@ export const useMotionEngine = (isAppLoaded: boolean = true) => {
           },
           13.25
         );
-      }
+        }
+      });
+
+      mm.add('(max-width: 960px)', () => {
+        // Natural touch-scroll flow on mobile/tablet: keep 3D compass assembled at Hero
+        window.dispatchEvent(
+          new CustomEvent('adventure:compass-warp', {
+            detail: { progress: 0, immediate: true },
+          })
+        );
+
+        if (aboutSection) {
+          gsap.fromTo(
+            '.field-card-wrapper',
+            { opacity: 0, y: 20 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.55,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: aboutSection, start: 'top 80%', once: true },
+            }
+          );
+
+          gsap.fromTo(
+            '.about-headline .about-word, .about-lead .about-word',
+            { opacity: 0, y: 10 },
+            {
+              opacity: 1,
+              y: 0,
+              stagger: 0.012,
+              duration: 0.4,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: aboutSection, start: 'top 76%', once: true },
+            }
+          );
+
+          gsap.fromTo(
+            '.about-bio-toggle, .about-actions',
+            { opacity: 0, y: 10 },
+            {
+              opacity: 1,
+              y: 0,
+              stagger: 0.06,
+              duration: 0.4,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: aboutSection, start: 'top 70%', once: true },
+            }
+          );
+        }
+
+        if (expeditionsSection) {
+          gsap.set(
+            '#works-dial-vault, .works-white-canvas, .expeditions-swiss-container, .works-poster-stack-shell, .swiss-stage-top-meta, .swiss-left-project-info, .swiss-stage-heading-badge, .swiss-bottom-info',
+            { clearProps: 'transform,opacity,visibility,pointerEvents' }
+          );
+        }
+      });
 
       // ======================================================================
       // 4. SELECTED EXPEDITIONS -> FIELD ARSENAL TRANSITION (DOSSIER SHEET OVERLAP)

@@ -15,9 +15,10 @@ export const Footer: React.FC = () => {
     if (href.startsWith('#')) {
       e.preventDefault();
       const id = href.slice(1);
+      const isCompact = window.matchMedia('(max-width: 960px)').matches;
       const stageWrapper = document.getElementById('hero-stage-wrapper');
 
-      if (stageWrapper) {
+      if (!isCompact && stageWrapper) {
         const stageTop = stageWrapper.offsetTop;
         const maxScroll = stageWrapper.offsetHeight - window.innerHeight;
 

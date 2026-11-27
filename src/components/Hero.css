@@ -279,6 +279,20 @@
   }
 }
 
+@media (max-width: 960px) {
+  .hero-stage-wrapper {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-section {
+    position: relative;
+    height: 100dvh;
+    pointer-events: auto;
+  }
+}
+
 @media (max-width: 768px) {
   .hero-section {
     justify-content: flex-start;

@@ -41,6 +41,15 @@
   display: inline;
 }
 
+@media (max-width: 960px) {
+  .hero-compass-3d-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100dvh;
+  }
+}
+
 @media (max-width: 768px) {
   .hero-compass-3d-wrapper {
     align-items: flex-end;
