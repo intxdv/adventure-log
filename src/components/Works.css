@@ -1044,14 +1044,17 @@
     font-size: 0.65rem;
   }
 
-  /* Compact & Airy Archive Modal on Mobile */
+  /* Bottom-Sheet Archive Modal on Mobile */
   .dossier-modal-backdrop {
-    padding: 12px;
+    align-items: flex-end;
+    padding: 0;
   }
 
   .dossier-modal-container {
-    max-height: 84vh;
+    max-height: 92dvh;
     min-height: 0;
+    border-radius: 14px 14px 0 0;
+    border-bottom: none;
   }
 
   .dossier-modal-top {
@@ -1094,7 +1097,7 @@
   }
 
   .dossier-modal-footer {
-    padding: 10px 14px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .dossier-modal-footer.mobile-only {
