@@ -487,6 +487,7 @@
     position: relative;
     padding: 24px 14px 20px;
     height: auto;
+    overflow: visible;
     opacity: 1 !important;
     pointer-events: auto !important;
     gap: 12px;
