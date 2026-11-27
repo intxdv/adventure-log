@@ -317,6 +317,14 @@
     inset: 0;
     z-index: 940;
     background: rgba(18, 21, 18, 0.25);
+    opacity: 1;
+    transition: opacity 180ms ease-out;
+  }
+
+  @starting-style {
+    .mobile-nav-drawer-backdrop {
+      opacity: 0;
+    }
   }
 
   .mobile-nav-drawer {
@@ -334,6 +342,19 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    transform-origin: bottom center;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @starting-style {
+    .mobile-nav-drawer {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
   }
 
   .mobile-drawer-item {
@@ -424,11 +445,15 @@
     justify-content: center;
     flex-shrink: 0;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 0.15s ease,
+      color 0.15s ease;
   }
 
   .mobile-bar-top-btn:active {
     background: var(--color-canvas-subtle);
+    transform: scale(0.97);
   }
 
   .mobile-bar-trigger {
@@ -446,6 +471,11 @@
     justify-content: center;
     gap: 6px;
     -webkit-tap-highlight-color: transparent;
+    transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .mobile-bar-trigger:active {
+    transform: scale(0.97);
   }
 
   .mobile-alt-val {
@@ -719,5 +749,16 @@
   .mobile-sfx-toggle.is-sounding .sfx-wave-bar {
     animation: none;
     transform: scaleY(0.9);
+  }
+
+  .mobile-nav-drawer,
+  .mobile-nav-drawer-backdrop {
+    transition: opacity 120ms ease;
+    transform: none !important;
+  }
+
+  .mobile-bar-top-btn:active,
+  .mobile-bar-trigger:active {
+    transform: none;
   }
 }
