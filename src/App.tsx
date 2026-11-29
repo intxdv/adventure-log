@@ -11,6 +11,7 @@ import { Skills } from './components/Skills';
 import { Logbook } from './components/Logbook';
 import { Footer } from './components/Footer';
 import TargetCursor from './components/TargetCursor';
+import { installAudioUnlock } from './utils/soundEngine';
 
 // Lazy-load Three.js 3D Compass to keep main entry chunk lightweight
 const HeroCompass3D = lazy(() =>
@@ -65,6 +66,10 @@ const PortfolioExperience: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  React.useEffect(() => {
+    installAudioUnlock();
+  }, []);
+
   const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/wanderer');
   const isTouchOnly = React.useMemo(() => {
     if (typeof window === 'undefined') return false;
