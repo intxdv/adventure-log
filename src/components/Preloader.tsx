@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useAssetReadiness } from '../hooks/useAssetReadiness';
+import { unlockAudio } from '../utils/soundEngine';
 import './Preloader.css';
 
 interface PreloaderProps {
@@ -27,12 +28,14 @@ const markPreloaderSeenInSession = (): void => {
 export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const { isReady, progress: targetAssetProgress } = useAssetReadiness();
   const [displayedProgress, setDisplayedProgress] = useState(0);
+  const [isAwaitingEntry, setIsAwaitingEntry] = useState(false);
   const [isRevealing, setIsRevealing] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
   const isRepeatVisitRef = useRef(hasSeenPreloaderInSession());
   const hasTriggeredRevealRef = useRef(false);
   const currentProgressRef = useRef(0);
+  const enterButtonRef = useRef<HTMLButtonElement | null>(null);
   const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -47,19 +50,40 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     window.scrollTo(0, 0);
   }, []);
 
-  // Lock body scroll while preloader is active to prevent scroll leak
+  // Lock scroll input while preloader is active without toggling body overflow (avoids 17px scrollbar layout shift)
   useEffect(() => {
-    if (!isDismissed) {
-      document.body.style.overflow = 'hidden';
-      window.scrollTo(0, 0);
-    } else {
-      document.body.style.overflow = '';
-      window.scrollTo(0, 0);
-    }
-    return () => {
-      document.body.style.overflow = '';
+    if (isDismissed || isRevealing) return;
+
+    window.scrollTo(0, 0);
+
+    const preventScroll = (event: Event) => {
+      event.preventDefault();
     };
-  }, [isDismissed]);
+
+    const preventScrollKeys = (event: KeyboardEvent) => {
+      if (
+        event.key === 'ArrowUp' ||
+        event.key === 'ArrowDown' ||
+        event.key === 'PageUp' ||
+        event.key === 'PageDown' ||
+        event.key === 'Home' ||
+        event.key === 'End' ||
+        event.key === ' '
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    window.addEventListener('touchmove', preventScroll, { passive: false });
+    window.addEventListener('keydown', preventScrollKeys);
+
+    return () => {
+      window.removeEventListener('wheel', preventScroll);
+      window.removeEventListener('touchmove', preventScroll);
+      window.removeEventListener('keydown', preventScrollKeys);
+    };
+  }, [isDismissed, isRevealing]);
 
   const triggerRevealSequence = useCallback(() => {
     if (hasTriggeredRevealRef.current) return;
@@ -68,8 +92,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     setDisplayedProgress(100);
     markPreloaderSeenInSession();
 
-    // Release body overflow & reset scroll behind the still-opaque curtain during the hold window
-    document.body.style.overflow = '';
+    // Reset scroll behind the still-opaque curtain during the hold window
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     window.dispatchEvent(new CustomEvent('adventure:preloader-reset'));
 
@@ -89,9 +112,15 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     }, holdDuration);
   }, [onComplete]);
 
+  const handleEnter = useCallback(() => {
+    if (!isAwaitingEntry || hasTriggeredRevealRef.current) return;
+    unlockAudio();
+    triggerRevealSequence();
+  }, [isAwaitingEntry, triggerRevealSequence]);
+
   // Smoothly interpolate displayed progress across a measured ~2.0s curve, bound to true asset readiness
   useEffect(() => {
-    if (isDismissed) return;
+    if (isDismissed || isAwaitingEntry) return;
 
     let animationFrameId: number;
     let startTime: number | null = null;
@@ -119,7 +148,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       setDisplayedProgress(calculated);
 
       if (isReady && timeRatio >= 1 && calculated >= 100) {
-        triggerRevealSequence();
+        setIsAwaitingEntry(true);
       } else {
         animationFrameId = requestAnimationFrame(updateProgress);
       }
@@ -130,7 +159,26 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [isReady, targetAssetProgress, isDismissed, triggerRevealSequence]);
+  }, [isReady, targetAssetProgress, isDismissed, isAwaitingEntry]);
+
+  // Allow Enter or Space key to enter once loading reaches 100%
+  useEffect(() => {
+    if (!isAwaitingEntry || isRevealing || isDismissed) return;
+
+    enterButtonRef.current?.focus({ preventScroll: true });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handleEnter();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isAwaitingEntry, isRevealing, isDismissed, handleEnter]);
 
   // Cleanup timers on unmount
   useEffect(() => {
@@ -145,9 +193,9 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   return (
     <aside
       id="preloader-curtain"
-      className={`preloader-curtain ${isRevealing ? 'is-revealing' : ''}`}
+      className={`preloader-curtain ${isAwaitingEntry ? 'is-ready' : ''} ${isRevealing ? 'is-revealing' : ''}`}
       aria-label="Selvagant Archival Preloader"
-      role="status"
+      onClick={isAwaitingEntry && !isRevealing ? handleEnter : undefined}
     >
       {/* Centered Brand Stage */}
       <div className="preloader-stage" aria-hidden={isRevealing}>
@@ -184,6 +232,26 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         <span className="preloader-counter" aria-live="polite">
           {String(displayedProgress).padStart(2, '0')}%
         </span>
+
+        {/* Interactive Entry Prompt (unlocks Web Audio API on user gesture) */}
+        <div className={`preloader-entry-slot ${isAwaitingEntry ? 'is-visible' : ''}`}>
+          <button
+            ref={enterButtonRef}
+            type="button"
+            className="preloader-enter-btn"
+            onClick={(event) => {
+              event.stopPropagation();
+              handleEnter();
+            }}
+            disabled={!isAwaitingEntry || isRevealing}
+            tabIndex={isAwaitingEntry && !isRevealing ? 0 : -1}
+          >
+            ENTER EXPEDITION
+          </button>
+          <span className="preloader-entry-hint" aria-hidden="true">
+            CLICK ANYWHERE OR PRESS ENTER
+          </span>
+        </div>
       </div>
     </aside>
   );

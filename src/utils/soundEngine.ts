@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 const MUTE_STORAGE_KEY = 'adventure_sfx_muted';
-const MASTER_SFX_GAIN = 1.7;
+const MASTER_SFX_GAIN = 2.2;
 
 let audioCtx: AudioContext | null = null;
 let masterOutputNode: AudioNode | null = null;
@@ -50,10 +50,10 @@ const getOutputNode = (ctx: AudioContext): AudioNode => {
 
   if (typeof ctx.createDynamicsCompressor === 'function') {
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -5;
-    comp.knee.value = 6;
-    comp.ratio.value = 4;
-    comp.attack.value = 0.002;
+    comp.threshold.value = -4;
+    comp.knee.value = 4;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.0015;
     comp.release.value = 0.06;
     masterGain.connect(comp);
     comp.connect(ctx.destination);
@@ -96,18 +96,18 @@ const getRunningContextSync = (): AudioContext | null => {
   return ctx && ctx.state === 'running' ? ctx : null;
 };
 
-const acquireRunningContext = async (): Promise<AudioContext | null> => {
-  if (isMuted) return null;
-  const ctx = getOrCreateAudioCtx();
-  if (!ctx) return null;
-  if (ctx.state === 'suspended') {
-    try {
-      await ctx.resume();
-    } catch {
-      return null;
+/**
+ * Synchronously creates and resumes the shared AudioContext inside a user gesture.
+ */
+export const unlockAudio = (): void => {
+  try {
+    const ctx = getOrCreateAudioCtx();
+    if (ctx && ctx.state === 'suspended') {
+      void ctx.resume().catch(() => {});
     }
+  } catch {
+    // Ignore autoplay gate errors before explicit interaction
   }
-  return ctx.state === 'running' ? ctx : null;
 };
 
 const canFire = (channel: string, cooldownMs: number): boolean => {
@@ -173,21 +173,10 @@ export const installAudioUnlock = (): void => {
   if (typeof window === 'undefined' || unlockInstalled) return;
   unlockInstalled = true;
 
-  const unlock = () => {
-    try {
-      const ctx = getOrCreateAudioCtx();
-      if (ctx && ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
-    } catch {
-      // Ignore autoplay gate errors before explicit interaction
-    }
-  };
-
-  window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
-  window.addEventListener('click', unlock, { capture: true, passive: true });
-  window.addEventListener('touchstart', unlock, { capture: true, passive: true });
-  window.addEventListener('keydown', unlock, { capture: true, passive: true });
+  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('click', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
 };
 
 export const getSfxMuted = (): boolean => isMuted;
@@ -217,6 +206,7 @@ export const toggleSfxMuted = (): boolean => {
   const next = !isMuted;
   setSfxMuted(next);
   if (!next) {
+    unlockAudio();
     void playUiTick('toggle-on');
   }
   return next;
@@ -230,11 +220,11 @@ export const playDialDetent = async (
   intensity = 0
 ): Promise<void> => {
   try {
+    const ctx = getRunningContextSync();
+    if (!ctx) return;
+
     if (kind === 'notch' && !canFire('dial-notch', 14)) return;
     if (kind === 'ratchet' && !canFire('dial-ratchet', 9)) return;
-
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
-    if (!ctx) return;
 
     const now = ctx.currentTime;
     const jitter = 0.94 + Math.random() * 0.12;
@@ -288,15 +278,16 @@ export const playDialDetent = async (
  */
 export const playCompassExplode = async (): Promise<void> => {
   try {
-    if (!canFire('compass-toggle', 90)) return;
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    const ctx = getRunningContextSync();
     if (!ctx) return;
+    if (!canFire('compass-toggle', 90)) return;
 
     const now = ctx.currentTime;
     const jitter = 0.96 + Math.random() * 0.08;
 
-    scheduleNoiseBurst(ctx, now, 3600 * jitter, 3.2, 0.34, 0.008);
-    scheduleNoiseBurst(ctx, now + 0.014, 4800 * jitter, 3.6, 0.2, 0.006);
+    scheduleNoiseBurst(ctx, now, 2400 * jitter, 2.1, 0.62, 0.018);
+    scheduleNoiseBurst(ctx, now + 0.014, 4200 * jitter, 2.6, 0.42, 0.013);
+    scheduleModalBody(ctx, now, 220 * jitter, 0.28, 0.032);
   } catch {
     // Ignore audio context issues
   }
@@ -307,14 +298,16 @@ export const playCompassExplode = async (): Promise<void> => {
  */
 export const playCompassAssemble = async (): Promise<void> => {
   try {
-    if (!canFire('compass-toggle', 90)) return;
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    const ctx = getRunningContextSync();
     if (!ctx) return;
+    if (!canFire('compass-toggle', 90)) return;
 
     const now = ctx.currentTime;
     const jitter = 0.96 + Math.random() * 0.08;
 
-    scheduleNoiseBurst(ctx, now, 2900 * jitter, 2.5, 0.36, 0.008);
+    scheduleNoiseBurst(ctx, now, 2200 * jitter, 2.0, 0.65, 0.02);
+    scheduleNoiseBurst(ctx, now + 0.004, 3800 * jitter, 2.5, 0.38, 0.012);
+    scheduleModalBody(ctx, now, 185 * jitter, 0.32, 0.038);
   } catch {
     // Ignore audio context issues
   }
@@ -325,9 +318,9 @@ export const playCompassAssemble = async (): Promise<void> => {
  */
 export const playCompassWarpStep = async (warpProgress: number): Promise<void> => {
   try {
-    if (!canFire('compass-warp', 24)) return;
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    const ctx = getRunningContextSync();
     if (!ctx) return;
+    if (!canFire('compass-warp', 24)) return;
 
     const now = ctx.currentTime;
     const jitter = 0.94 + Math.random() * 0.12;
@@ -352,11 +345,11 @@ export const playUiTick = async (
   kind: 'ledger' | 'shutter' | 'toggle-on' = 'shutter'
 ): Promise<void> => {
   try {
+    const ctx = getRunningContextSync();
+    if (!ctx) return;
+
     if (kind === 'ledger' && !canFire('ui-ledger', 12)) return;
     if ((kind === 'shutter' || kind === 'toggle-on') && !canFire('ui-shutter', 45)) return;
-
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
-    if (!ctx) return;
 
     const now = ctx.currentTime;
     const jitter = 0.95 + Math.random() * 0.1;
@@ -385,9 +378,9 @@ export const playUiTick = async (
  */
 export const playCompassNeedleTick = async (): Promise<void> => {
   try {
-    if (!canFire('compass-needle', 42)) return;
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    const ctx = getRunningContextSync();
     if (!ctx) return;
+    if (!canFire('compass-needle', 42)) return;
 
     const now = ctx.currentTime;
     const jitter = 0.95 + Math.random() * 0.1;
@@ -402,17 +395,19 @@ export const playCompassNeedleTick = async (): Promise<void> => {
  */
 export const playDraftingArcTick = async (progress: number): Promise<void> => {
   try {
-    if (!canFire('compass-draft', 32)) return;
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    const ctx = getRunningContextSync();
     if (!ctx) return;
+    if (!canFire('compass-draft', 32)) return;
 
     const now = ctx.currentTime;
     const jitter = 0.95 + Math.random() * 0.1;
     const p = Math.min(1, Math.max(0, progress));
-    const freq = (3200 + Math.sin(p * Math.PI) * 1100) * jitter;
-    const peak = 0.13 + Math.sin(p * Math.PI) * 0.09;
+    const arcLift = Math.sin(p * Math.PI);
+    const freq = (2600 + arcLift * 950) * jitter;
+    const peak = 0.36 + arcLift * 0.16;
 
-    scheduleNoiseBurst(ctx, now, freq, 2.7, peak, 0.009);
+    scheduleNoiseBurst(ctx, now, freq, 2.0, peak, 0.015);
+    scheduleModalBody(ctx, now, (520 + p * 180) * jitter, 0.12 + arcLift * 0.06, 0.014);
   } catch {
     // Ignore audio context issues
   }
@@ -425,9 +420,9 @@ export const playTypewriterKey = async (
   kind: 'key' | 'space' | 'return' = 'key'
 ): Promise<void> => {
   try {
-    if (!canFire('typewriter', 16)) return;
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    const ctx = getRunningContextSync();
     if (!ctx) return;
+    if (!canFire('typewriter', 16)) return;
 
     const now = ctx.currentTime;
     const jitter = 0.94 + Math.random() * 0.12;
@@ -459,7 +454,7 @@ export const playPostboxDrop = async (
   phase: 'fold' | 'drop' | 'chime'
 ): Promise<void> => {
   try {
-    const ctx = getRunningContextSync() ?? (await acquireRunningContext());
+    const ctx = getRunningContextSync();
     if (!ctx) return;
 
     const now = ctx.currentTime;
