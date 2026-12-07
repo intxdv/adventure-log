@@ -110,7 +110,7 @@ export const Profile: React.FC = () => {
             </div>
             
             <h2 id="about-heading" className="about-headline font-display">
-              {renderWords("Software Developer & Builder.")}
+              {renderWords("Software Engineer & Builder.")}
             </h2>
           </header>
 

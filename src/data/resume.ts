@@ -8,15 +8,15 @@ import type {
 } from '../types';
 
 export const DEFAULT_RESUME_DATA: ResumeData = {
-  headline: 'Software Developer & Builder.',
+  headline: 'Software Engineer & Builder.',
   specStrip: [
     { id: 'spec-identity', label: 'IDENTITY', value: 'Syafiq Abiyyu Taqi (Taki)' },
     { id: 'spec-education', label: 'EDUCATION', value: 'Universitas Diponegoro (GPA 3.8/4.0)' },
-    { id: 'spec-focus', label: 'FOCUS', value: 'Fullstack · Applied AI · Dev Tools' },
+    { id: 'spec-focus', label: 'FOCUS', value: 'Mobile · Fullstack Web · Applied AI' },
     { id: 'spec-location', label: 'LOCATION', value: 'Semarang, Central Java, Indonesia' },
   ],
   summary:
-    'Computer Science student at Universitas Diponegoro and software developer working across fullstack web, applied AI, and developer tools, with practical mobile development experience in Flutter and Dart. Builds clean client-server architectures, offline-first mobile systems, and developer extensions.',
+    'Computer Science student at Universitas Diponegoro and Software Engineer working across mobile (Flutter), fullstack web (TypeScript/React), and applied AI. Builds clean client-server architectures, offline-first mobile systems, and developer tools.',
   education: [
     {
       id: 'edu-undip',
@@ -31,38 +31,47 @@ export const DEFAULT_RESUME_DATA: ResumeData = {
   ],
   experience: [
     {
-      id: 'exp-up2ti',
-      title: 'UP2TI Universitas Diponegoro',
-      location: 'Semarang, Indonesia',
-      subtitle: 'Mobile Developer (Flutter)',
-      period: 'Jan – May 2026',
-      bullets: [
-        'Built Lapor FSM, a mobile incident reporting app for students and campus staff to submit facility repair tickets directly to maintenance teams.',
-        'Implemented offline draft caching and local state management so reports submit reliably when campus Wi-Fi drops.',
-        'Integrated authenticated REST APIs with token refresh handling and client-side photo compression.',
-      ],
-    },
-    {
       id: 'exp-dipofeed',
       title: 'DipoFeed (FPP Undip & ACIAR)',
       location: 'Semarang, Indonesia',
-      subtitle: 'Mobile Developer (Flutter)',
+      subtitle: 'Mobile Engineer (Flutter)',
       period: 'Mar 2026 – Present',
       bullets: [
-        'Built an offline mobile feed calculator for smallholder dairy farmers in Central Java, in partnership with the Australian Centre for International Agricultural Research (ACIAR).',
-        'Implemented cattle feed formulation algorithms using local forage nutritional data, running calculations entirely on-device.',
+        'Built an offline-first mobile feed calculator for smallholder dairy farmers in Central Java, in partnership with ACIAR.',
+        'Implemented on-device cattle feed formulation evaluating NRC nutrient targets (DM, CP, TDN, Ca, P) and 60:40 forage-to-concentrate ratios.',
         'Designed high-contrast layouts and large touch targets for outdoor sunlight visibility and one-handed field use.',
       ],
     },
     {
       id: 'exp-dbs',
-      title: 'DBS Foundation Coding Camp',
+      title: 'Coding Camp powered by DBS Foundation',
       location: 'Remote',
-      subtitle: 'Front-End & Machine Learning Cohort (AWARE)',
-      period: 'Apr – Jun 2026',
+      subtitle: 'AI Engineer Cohort · Top 15 Best Capstone Project',
+      period: 'Feb – Jun 2026',
       bullets: [
-        'Built a computer vision fatigue screening tool using MediaPipe facial landmarks to track eye (EAR) and mouth (MAR) aspect ratios in real time.',
-        'Ran browser webcam inference with a responsive interface to flag signs of worker drowsiness in under 30 seconds.',
+        'Selected among Top 15 Best Capstone Projects (AWARE) for building a real-time computer vision fatigue screening tool using MediaPipe facial landmarks (EAR/MAR).',
+        'Ran in-browser webcam inference with a responsive interface to flag signs of worker drowsiness in under 30 seconds.',
+      ],
+    },
+    {
+      id: 'exp-up2ti',
+      title: 'UP2TI Universitas Diponegoro',
+      location: 'Semarang, Indonesia',
+      subtitle: 'Mobile Engineer (Flutter)',
+      period: 'Jan – Mar 2026',
+      bullets: [
+        'Built Lapor FSM, a mobile incident reporting app for students and campus staff to submit facility repair tickets directly to maintenance teams.',
+        'Implemented offline draft caching, authenticated REST APIs with token refresh, and client-side photo compression for unreliable campus Wi-Fi.',
+      ],
+    },
+    {
+      id: 'exp-ta-undip',
+      title: 'Universitas Diponegoro',
+      location: 'Semarang, Indonesia',
+      subtitle: 'Practicum Teaching Assistant (Algorithms, Data Structures, OOP)',
+      period: 'Mar 2025 – Jun 2026',
+      bullets: [
+        'Instructed 70+ undergraduate students across three core CS practicum courses using C and Java (Algorithms & Programming, Data Structures, Object-Oriented Programming).',
       ],
     },
   ],
@@ -106,19 +115,19 @@ export const DEFAULT_RESUME_DATA: ResumeData = {
     {
       id: 'skill-lang',
       category: 'LANGUAGES',
-      items: 'TypeScript, Dart, Python, JavaScript, HTML5/CSS3, SQL',
+      items: 'TypeScript, Dart, Python, Java, C, JavaScript, HTML5/CSS3, SQL',
     },
     {
       id: 'skill-frameworks',
       category: 'FRAMEWORKS & TOOLS',
       items:
-        'Flutter, React 19, Vite, Elysia (Bun), PostgreSQL, SQLite, WXT (Web Extensions), VS Code Extension API, MediaPipe, GSAP, REST APIs, Git',
+        'Flutter, React 19, Vite, Elysia (Bun), FastAPI, PostgreSQL, SQLite, MediaPipe, OpenCV, WXT (Web Extensions), VS Code API, Git',
     },
     {
       id: 'skill-arch',
       category: 'ARCHITECTURE',
       items:
-        'Clean Architecture, Offline-First Systems, Client-Server Architecture, State Management (BLoC / Riverpod / React Hooks)',
+        'Clean Architecture, Offline-First Systems, Client-Server Architecture, REST APIs, WebSockets, State Management (BLoC / Riverpod)',
     },
     {
       id: 'skill-spoken',
@@ -134,7 +143,7 @@ export const DEFAULT_RESUME_DATA: ResumeData = {
     githubUrl: 'https://github.com/intxdv',
     linkedinUrl: 'https://linkedin.com/in/syafiq-abiyyu-taqi',
   },
-  updatedAt: '2026-11-26T00:00:00.000Z',
+  updatedAt: '2026-12-06T00:00:00.000Z',
 };
 
 export function createResumeId(prefix: string): string {

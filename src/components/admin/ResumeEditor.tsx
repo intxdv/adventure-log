@@ -880,7 +880,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                   className="re-input re-input-lg"
                   value={draft.headline}
                   onChange={(e) => setDraft((prev) => ({ ...prev, headline: e.target.value }))}
-                  placeholder="Software Developer & Builder."
+                  placeholder="Software Engineer & Builder."
                 />
               </div>
 
