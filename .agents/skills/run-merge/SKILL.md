@@ -121,10 +121,12 @@ Setelah merge berhasil di sisi server GitHub:
      git reset --hard main
      git push origin dev --force-with-lease
      ```
-   - Jika menggunakan branch feature (`feature/*`), cabang feature lokal dapat dihapus setelah merge:
+   - Jika menggunakan branch feature (`feature/*`, `fix/*`, `chore/*`), hapus cabang lokal & rapikan remote-tracking ref setelah squash-merge:
      ```powershell
-     git branch -d <feature-branch>
+     git fetch --prune
+     git branch -D <feature-branch>
      ```
+     *(Gunakan `-D` karena squash-merge menghasilkan commit baru di `main`.)*
 3. **Pembaruan Task & Project Board**:
    - Pastikan GitHub Issue terkait tertutup (via `Closes #<issue>`) dan kartu di GitHub Project `#3` (`PVT_kwHOCKHIdc4Bu_jv`) berstatus `Done` (`738358e7`).
    - Laporkan ringkasan URL PR yang telah dimerge kepada developer.

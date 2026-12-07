@@ -64,10 +64,12 @@ Panggil `merge_pull_request` (`github-mcp-server`) atau `gh pr merge <pr_number>
 - **`commit_title`**: `{PR_Title} (#{pull_number})`
 
 ### Langkah 6: Sinkronisasi Lokal & Update Project Board (#3)
-1. Tarik pembaruan ke `main` lokal:
+1. Tarik pembaruan ke `main` lokal dan hapus branch fitur lokal (karena squash-merge menghasilkan commit baru di `main`, gunakan `-D`):
    ```powershell
    git checkout main
    git pull origin main
+   git fetch --prune
+   git branch -D <branch-name>
    ```
 2. Pastikan issue terkait tertutup dan kartu di Project `#3` (`PVT_kwHOCKHIdc4Bu_jv`) berstatus `Done` (`738358e7`).
 3. Laporkan ringkasan URL PR yang telah di-merge kepada developer.

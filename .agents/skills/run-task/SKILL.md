@@ -90,8 +90,11 @@ Skill ini dipanggil dengan slash command `/run-task` disertai nomor atau URL Git
 4. **Squash & Merge**:
    - Eksekusi squash-merge (`gh pr merge <pr-number> --repo intxdv/adventure-log --squash --delete-branch` atau MCP `merge_pull_request`).
    - Issue otomatis tertutup dan kartu di Project `#3` berpindah ke `Done` (`738358e7`) — pastikan statusnya `Done` jika belum otomatis.
-5. **Sinkronisasi Lokal**:
+5. **Sinkronisasi Lokal & Pembersihan Branch**:
    ```bash
    git checkout main
    git pull origin main
+   git fetch --prune
+   git branch -D <branch-name>
    ```
+   *(Gunakan `-D` karena squash-merge menghasilkan commit baru di `main` sehingga branch lokal tidak dianggap fast-forward merged oleh `-d`.)*
