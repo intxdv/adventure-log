@@ -542,7 +542,7 @@ export const AdminLogbook: React.FC = () => {
                 <div>
                   <span className="admin-eyebrow font-mono">DISPATCH MODERATION</span>
                   <h1 className="admin-title font-display">
-                    Incoming <em className="font-serif">Dispatches.</em>
+                    Incoming <em>Dispatches.</em>
                   </h1>
                   <p className="admin-subtitle font-body">
                     Approve notes for the public Scrapbook Wall, star standout dispatches to pin

@@ -410,8 +410,10 @@
 }
 
 .admin-title em {
+  font-family: 'Hitobito', var(--font-display);
+  font-style: normal;
+  font-weight: 400;
   color: var(--color-olive);
-  font-weight: 500;
 }
 
 .admin-subtitle {

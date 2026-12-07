@@ -721,7 +721,7 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
         <div>
           <span className="admin-eyebrow font-mono">DOSSIER &amp; CV MANAGEMENT</span>
           <h1 className="admin-title font-display">
-            Resume <em className="font-serif">Editor.</em>
+            Resume <em>Editor.</em>
           </h1>
           <p className="admin-subtitle font-body">
             Preview updates live as you type. Save Draft to store work privately, or Publish to
