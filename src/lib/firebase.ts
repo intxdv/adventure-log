@@ -144,6 +144,24 @@ export async function fetchAllMemos(): Promise<LogbookMemo[]> {
   return sortMemos(readLocalMemos(), false);
 }
 
+function notifyMemoByEmail(payload: {
+  name: string;
+  handle: string | null;
+  message: string;
+  created_at: string;
+}): void {
+  if (typeof fetch !== 'function') return;
+
+  void fetch('/api/notify-memo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    keepalive: true,
+  }).catch(() => {
+    // Best-effort notification; Firestore persistence already succeeded.
+  });
+}
+
 export async function submitMemo(payload: {
   name: string;
   handle?: string;
@@ -167,6 +185,12 @@ export async function submitMemo(payload: {
         message: cleanMessage,
         is_approved: false,
         is_pinned: false,
+        created_at: createdAt,
+      });
+      notifyMemoByEmail({
+        name: cleanName,
+        handle: cleanHandle,
+        message: cleanMessage,
         created_at: createdAt,
       });
       return { ok: true };
