@@ -1,0 +1,23 @@
+---
+description: "Workflow untuk melakukan atomic git commit langsung untuk perubahan ad-hoc di luar task aktif pada repo core project."
+---
+
+# Workflow: Commit Now
+
+Gunakan workflow ini saat developer meminta commit langsung (`/commit-now` atau "commit perubahan ini").
+
+> [!IMPORTANT]
+> **Git Execution Scope**:
+> Seluruh perintah git WAJIB dieksekusi di dalam **folder core project** (`Cwd: <core-project-folder>` atau `git -C <core-project-folder>`).
+> DILARANG menjalankan git di root workspace!
+
+---
+
+## Steps Execution
+1. Evaluasi file yang berubah di dalam folder core project menggunakan `git status` dan `git diff` (`Cwd: <core-project-folder>`).
+2. Pastikan perubahan terisolasi, logis, dan bersih dari debug artifacts.
+3. Buat commit message dengan format:
+   ```bash
+   git -C <core-project-folder> commit -m "<type>(<scope>): <deskripsi ringkas>"
+   ```
+4. Laporkan commit hash dan ringkasan perubahan kepada developer.

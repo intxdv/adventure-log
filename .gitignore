@@ -33,3 +33,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Workspace heavy assets & local working files
+/resource/Apple Dev Academy/
+/resource/assets/
+/resource/Post/
+/resource/notes/
+/resource/pr-notes/
+/resource/references/
+/resource/skills/
+/tasks/
+/anti-slop/
