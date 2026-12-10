@@ -92,6 +92,7 @@ export interface ResumeLinks {
   pdfMode: ResumePdfMode;
   customPdfUrl: string;
   pdfFileName: string;
+  includeUpdatedDateInFileName: boolean;
   email: string;
   githubUrl: string;
   linkedinUrl: string;
