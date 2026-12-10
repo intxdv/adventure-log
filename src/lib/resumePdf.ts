@@ -1,5 +1,5 @@
 import { PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
-import { sanitizeExternalUrl } from '../data/resume';
+import { resolveResumePdfFileName, sanitizeExternalUrl } from '../data/resume';
 import type { ResumeData, ResumeEntry } from '../types';
 
 const PAGE_WIDTH = 595.28; // A4 width in pt
@@ -562,7 +562,7 @@ export async function buildResumePdfBlob(
   const pdfBytes = await doc.save();
   const safeBuffer = new Uint8Array(pdfBytes);
   const blob = new Blob([safeBuffer], { type: 'application/pdf' });
-  const filename = data.links.pdfFileName.trim() || 'Resume_Syafiq_Abiyyu_Taqi.pdf';
+  const filename = resolveResumePdfFileName(data);
 
   return { blob, bytes: safeBuffer, filename };
 }

@@ -718,6 +718,42 @@
   color: var(--color-ink-muted);
 }
 
+.re-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 2px;
+  background-color: var(--color-canvas-subtle);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.re-checkbox-row:hover {
+  border-color: var(--color-ink-muted);
+}
+
+.re-checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-olive);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.re-field-meta {
+  font-size: 0.7rem;
+  color: var(--color-ink-muted);
+  word-break: break-all;
+}
+
 .re-input,
 .re-textarea {
   width: 100%;

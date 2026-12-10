@@ -139,6 +139,7 @@ export const DEFAULT_RESUME_DATA: ResumeData = {
     pdfMode: 'ats-print',
     customPdfUrl: '/resume-syafiq-abiyyu-taqi.pdf',
     pdfFileName: 'Resume_Syafiq_Abiyyu_Taqi.pdf',
+    includeUpdatedDateInFileName: true,
     email: 'selvagant@gmail.com',
     githubUrl: 'https://github.com/intxdv',
     linkedinUrl: 'https://linkedin.com/in/syafiq-abiyyu-taqi',
@@ -277,10 +278,40 @@ function normalizeLinks(raw: unknown, fallback: ResumeLinks): ResumeLinks {
     pdfMode,
     customPdfUrl: asString(record.customPdfUrl, fallback.customPdfUrl),
     pdfFileName: asString(record.pdfFileName, fallback.pdfFileName) || fallback.pdfFileName,
+    includeUpdatedDateInFileName:
+      typeof record.includeUpdatedDateInFileName === 'boolean'
+        ? record.includeUpdatedDateInFileName
+        : fallback.includeUpdatedDateInFileName,
     email: asString(record.email, fallback.email),
     githubUrl: asString(record.githubUrl, fallback.githubUrl),
     linkedinUrl: asString(record.linkedinUrl, fallback.linkedinUrl),
   };
+}
+
+export function formatResumeUpdatedDate(updatedAt: string): string {
+  const parsed = new Date(updatedAt);
+  if (Number.isNaN(parsed.getTime())) {
+    return '';
+  }
+  return parsed.toISOString().slice(0, 10);
+}
+
+export function resolveResumePdfFileName(
+  data: Pick<ResumeData, 'links' | 'updatedAt'>
+): string {
+  const rawName = data.links.pdfFileName.trim() || DEFAULT_RESUME_DATA.links.pdfFileName;
+  const stem = rawName.toLowerCase().endsWith('.pdf') ? rawName.slice(0, -4) : rawName;
+
+  if (!data.links.includeUpdatedDateInFileName) {
+    return `${stem}.pdf`;
+  }
+
+  const dateStamp = formatResumeUpdatedDate(data.updatedAt);
+  if (!dateStamp || stem.endsWith(`_${dateStamp}`) || stem.endsWith(`-${dateStamp}`)) {
+    return `${stem}.pdf`;
+  }
+
+  return `${stem}_${dateStamp}.pdf`;
 }
 
 export function normalizeResumeData(raw: unknown): ResumeData {

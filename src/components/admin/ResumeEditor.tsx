@@ -7,6 +7,7 @@ import {
   createEmptySkillGroup,
   createEmptySpecItem,
   normalizeResumeData,
+  resolveResumePdfFileName,
 } from '../../data/resume';
 import {
   fetchAdminResumeState,
@@ -1161,6 +1162,27 @@ export const ResumeEditor: React.FC<ResumeEditorProps> = ({
                     }
                     placeholder="Resume_Syafiq_Abiyyu_Taqi.pdf"
                   />
+                  <label htmlFor="re-pdf-include-date" className="re-checkbox-row font-mono">
+                    <input
+                      id="re-pdf-include-date"
+                      type="checkbox"
+                      className="re-checkbox"
+                      checked={draft.links.includeUpdatedDateInFileName}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          links: {
+                            ...prev.links,
+                            includeUpdatedDateInFileName: e.target.checked,
+                          },
+                        }))
+                      }
+                    />
+                    <span>INCLUDE LAST UPDATED DATE (YYYY-MM-DD)</span>
+                  </label>
+                  <div className="re-field-meta font-mono" aria-live="polite">
+                    OUTPUT: {resolveResumePdfFileName(draft)}
+                  </div>
                 </div>
                 <div className="re-field">
                   <label htmlFor="re-email" className="re-label font-mono">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { sanitizeExternalUrl } from '../data/resume';
+import { resolveResumePdfFileName, sanitizeExternalUrl } from '../data/resume';
 import { fetchResume, getCachedResumeSnapshot } from '../lib/firebase';
 import type { ResumeData, ResumeEntry } from '../types';
 
@@ -251,7 +251,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose, previ
             ) : (
               <a
                 href={safeCustomPdfUrl}
-                download={data.links.pdfFileName || 'Resume.pdf'}
+                download={resolveResumePdfFileName(data)}
                 target={safeCustomPdfUrl.startsWith('http') ? '_blank' : undefined}
                 rel={safeCustomPdfUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
                 className="dossier-action-btn primary"
